@@ -1,0 +1,677 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using static UnityEngine.GraphicsBuffer;
+
+/// <summary>
+/// 魔物
+/// </summary>
+// 基础
+public partial class Monster : MonoBehaviour
+{
+    #region 基础属性
+    
+    public readonly EventAggregator eventAggregator = new();
+
+    [Header("基础属性")]
+    public Data maxHealth = new(500);   //最大生命值
+    public Data maxMagic = new(120);    //最大魔力值
+    public Data attack = new(60);       //攻击力
+    public Data defense = new(50);      //防御力
+    public Data reMagic = new(40);      //魔力恢复
+    public Data cure = new(50);         //治愈力
+    public Data critRate = new(0.1f);   //暴击率(f)
+    public Data critDamage = new(1.5f); //暴击伤害倍率(f)
+    public Data relief = new(0.2f);     //伤害减免（所到的伤害=伤害-防御力*伤害减免）(f)
+    public Data luck = new(1);          //幸运值(f)
+    public Data dodge = new(0);         //闪避率(%)
+    public Data hitRate = new(100);     //命中率(%)
+
+    public int exp = 0;//经验
+    public int level
+    {
+        //只读，从n-1级升到n级需要经验n点
+        get
+        {
+            if (exp <= 0) return 0;
+            int n = (int)((Mathf.Sqrt(1 + 8 * exp) - 1) / 2);
+            return n;
+        }
+    }
+
+
+    public string mName = "父类";
+    public bool alreadyAttacked;
+
+    [Header("当前状态")]
+    public int health;
+    public int magic;
+    public int shield;
+    public bool isAlive;
+
+    [Header("元素属性")]
+    public readonly List<DamageType> weaknesses = new List<DamageType>();
+    public readonly List<DamageType> resistances = new List<DamageType>();
+
+    public BuffManager buffManager;
+    public readonly List<Skill> SkillList = new List<Skill>();//技能列表
+    public readonly List<Skill> AllSkillList = new List<Skill>();//总技能池
+
+    public int maxRelicCount = 3; // 最大携带遗物数量
+    public readonly List<Relic> equippedRelics = new List<Relic>(); // 已装备的遗物列表
+
+
+
+    #endregion
+    public Monster() { }
+    /// <summary>
+    /// 魔物初始化
+    /// </summary>
+    public virtual void Initialize()
+    {
+        maxHealth.ClearAllAdditives();
+        maxMagic.ClearAllAdditives();
+        attack.ClearAllAdditives();
+        defense.ClearAllAdditives();
+        reMagic.ClearAllAdditives();
+        cure.ClearAllAdditives();
+        critRate.ClearAllAdditives();
+        critDamage.ClearAllAdditives();
+        relief.ClearAllAdditives();
+        luck.ClearAllAdditives();
+        dodge.ClearAllAdditives();
+        hitRate.ClearAllAdditives();
+
+        isAlive = true;
+        health = maxHealth.ValueI();
+        magic = maxMagic.ValueI();
+        shield = 0;
+
+        buffManager = new BuffManager(this);
+        buffManager.initialize();
+
+    }
+
+    /// <summary>
+    /// 回合开始
+    /// </summary>
+    public virtual void RoundStart()
+    {
+        if (!isAlive) return;
+        RoundStartEventArgs e = new RoundStartEventArgs();
+        eventAggregator.Publish(ref e);
+        AddMagic(this, reMagic.Value());
+    }
+
+    /// <summary>
+    /// 战斗开始
+    /// </summary>
+    public virtual void BattleStart()
+    {
+        Initialize();
+    }
+
+    /// <summary>
+    /// 战斗结束
+    /// </summary>
+    public virtual void BattleEnd() { }
+
+    //private void Start() { }
+}
+
+//常用方法
+public partial class Monster : MonoBehaviour, ITeamOrMonster
+{
+    #region 基础方法
+    /// <summary>
+    /// 受伤
+    /// </summary>
+    /// <param name="cause">造成伤害的魔物</param>
+    /// <param name="damage">伤害</param>
+    public void Hurt(Monster cause, Damage damage,bool needPublish = true)
+    {
+        cause ??= Attacker.Instance;
+        float damageValue = damage.value;
+
+        //闪避
+        if (damage.canDodge && Lucky(dodge * luck, "闪避")) 
+        {
+            print($" {mName} 躲开了 {cause.mName} 的攻击!");
+            return;
+        }
+
+        if (!damage.ignoreDefense)//没有无视防御力的话
+            damageValue = Mathf.Floor(damageValue - defense * relief);//自身防御力减伤
+
+        //根据伤害类型修正伤害
+        //每个弱点类型伤害x1.5
+        float coef = 1;
+        int weaknessCount = 0;
+        int resistanceCount = 0;
+
+        //计算每种伤害类型对应的弱点和抗性数量
+        foreach (DamageType damageType in damage.type)
+        {
+            if (weaknesses.Contains(damageType))
+                weaknessCount++;
+            if (resistances.Contains(damageType))
+                resistanceCount++;
+        }
+        if (weaknessCount - resistanceCount > 0)
+            coef = 1.5f;
+        else if (weaknessCount - resistanceCount < 0) 
+            coef = 0.5f;
+       
+        damageValue *= coef;
+        damage.value = damageValue;
+
+        /*触发受伤的其他事件
+        HurtEvents?.Invoke(cause, out damage);//这样写可以省去判断null*/
+        if(needPublish)
+        {
+            var hurtArgs = new MonsterHurtEventArgs { cause = cause, damage = damage };
+            eventAggregator.Publish(ref hurtArgs);
+            damage = hurtArgs.damage;
+        }
+
+        damage.value = Mathf.Max(0, damage.value);
+
+        print($" {mName} 受到了 {cause.mName} 的 {damageValue} 点伤害");
+
+        if (!damage.ignoreSheil)//如果没有无视护盾值
+        {
+            //扣血、盾
+            if (shield >= damage.value)//盾够承受伤害
+                shield -= (int)damage.value;
+            else//盾不够承受伤害
+            {
+                health -= (int)damage.value - shield;
+                shield = 0;
+            }
+        }
+        else
+            health -= (int)damage.value;
+
+        if (health < 0)
+            Die();
+    }
+
+    /// <summary>
+    /// 攻击某个魔物
+    /// </summary>
+    /// <param name="target">目标魔物</param>
+    /// <param name="damage">攻击数据</param>
+    public void Attack(Monster target, Damage damage)
+    {
+        if (!Lucky(hitRate * luck, "命中"))
+        {
+            print($" {mName} 打歪了...");
+            return;
+        }
+
+        /*触发攻击的其他事件
+        AttackEvents?.Invoke(target, out damage);*/
+        var attackArgs = new MonsterAttackEventArgs { target = target, damage = damage };
+        eventAggregator.Publish(ref attackArgs);
+        damage = attackArgs.damage;
+
+        damage.value = Mathf.Floor(damage.value);
+        print($" {mName} 对 {target.mName} 发动了伤害为 {damage.value} 的攻击!");
+        target.Hurt(this, damage);
+    }
+
+    /// <summary>
+    /// 治疗
+    /// </summary>
+    /// <param name="cause">治疗发起者</param>
+    /// <param name="hp">治疗的血量</param>
+    public void Heal(Monster cause, float hp)
+    {
+        if (!isAlive) return;
+
+        /*触发治疗的其他事件
+        HealEvents?.Invoke(cause, out hp);*/
+        var healArgs = new MonsterHealEventArgs { cause = cause, hp = hp };
+        eventAggregator.Publish(ref healArgs);
+        hp = healArgs.hp;
+
+        print($" {cause.mName} 为 {mName} 恢复了 {hp} 点生命值!");
+        health += (int)hp;
+        health = Math.Min(health, maxHealth.ValueI());
+    }
+
+    /// <summary>
+    /// 添加护盾值
+    /// </summary>
+    /// <param name="cause">因为谁加的护盾</param>
+    /// <param name="s">添加的护盾值</param>
+    public void AddShield(Monster cause, float s)
+    {
+        if (!isAlive) return;
+
+        /*触发添加护盾值的其他事件
+        AddSheilEvents?.Invoke(cause, out s);*/
+        var addSheilArgs = new MonsterAddSheilEventArgs { cause = cause, sheil = s };
+        eventAggregator.Publish(ref addSheilArgs);
+        s = addSheilArgs.sheil;
+
+        print($" {cause.mName} 为 {mName} 添加了 {s} 点护盾值!");
+        shield += (int)s;
+        shield = Math.Min(shield, maxHealth.ValueI());
+    }
+
+    /// <summary>
+    /// 添加魔力值
+    /// </summary>
+    /// <param name="cause">因为谁加的魔力值</param>
+    /// <param name="m">添加的魔力值</param>
+    public void AddMagic(Monster cause, float m)
+    {
+        if (!isAlive) return;
+
+        /*触发添加魔力值的其他事件
+        AddMagicEvents?.Invoke(cause, out m);*/
+        var addMagicArgs = new MonsterAddMagicEventArgs { cause = cause, magic = m };
+        eventAggregator.Publish(ref addMagicArgs);
+        m = addMagicArgs.magic;
+
+        print($" {cause.mName} 为 {mName} 添加了 {m} 点魔法值!");
+        magic += (int)m;
+        magic = Math.Min(magic, maxMagic.ValueI());
+    }
+
+    /// <summary>
+    /// 花费魔力
+    /// </summary>
+    /// <param name="m">使用的魔力点数</param>
+    public void MagicExpend(float m)
+    {
+        /*触发花费魔力的其他事件
+        MagicExpendEvents?.Invoke(out m);*/
+        var magicExpendArgs = new MonsterMagicExpendEventArgs { magic = m };
+        eventAggregator.Publish(ref magicExpendArgs);
+        m = magicExpendArgs.magic;
+
+        print($" {mName} 消耗了 {m} 点魔法值");
+        magic -= (int)m;
+        magic = Math.Max(0, magic);
+    }
+
+    /// <summary>
+    /// 魔物死亡逻辑
+    /// </summary>
+    public virtual void Die()
+    {
+        isAlive = false;
+        print($" {mName} 已永远离开了我们");
+
+        /*触发死亡的其他事件
+        DeathEvents?.Invoke();*/
+        MonsterDeathEventArgs e = new();
+        eventAggregator.Publish(ref e);
+    }
+    #endregion
+    #region Buff相关方法
+    /// <summary>
+    /// 添加指定类型的Buff
+    /// </summary>
+    /// <param name="cause">因为谁加的Buff</param>
+    /// <param name="type">Buff类型</param>
+    /// <param name="maxLevel_ADD">最大等级（默认为1）</param>
+    /// <param name="times">持续回合（默认-1表示永久）</param>
+    public void AddBuff(Monster cause, BuffType type, int maxLevel_ADD = 0, int times = -1)
+    {
+        /*触发添加Buff的其他事件
+        AddBuffEvents?.Invoke(cause, out buff);*/
+        var addBuffArgs = new MonsterAddBuffEventArgs { cause = cause, type = type, times = times, maxLevel_ADD = maxLevel_ADD };
+        eventAggregator.Publish(ref addBuffArgs);
+        type = addBuffArgs.type;
+        times = addBuffArgs.times;
+        maxLevel_ADD = addBuffArgs.maxLevel_ADD;
+
+        print($" {cause.mName} 为 {mName} 添加了 \"{type}\" 效果");
+        buffManager.AddBuff(type, maxLevel_ADD, times);
+    }
+
+    /// <summary>
+    /// 移除指定类型的Buff
+    /// </summary>
+    /// <param name="cause">因为谁移除的Buff</param>
+    /// <param name="type">要移除的 Buff 类型</param>
+    public void RemoveBuff(Monster cause, BuffType type)
+    {
+        //触发移除Buff的其他事件
+        var removeBuffArgs = new MonsterRemoveBuffEventArgs { cause = cause, type = type };
+        eventAggregator.Publish(ref removeBuffArgs);
+        type = removeBuffArgs.type;
+
+        print($" {cause.mName} 为 {mName} 移除了 \"{type}\" 效果");
+        buffManager.RemoveBuff(type);
+    }
+    #endregion
+    #region 技能相关方法
+    /// <summary>
+    /// 添加技能到技能列表
+    /// </summary>
+    /// <typeparam name="TSkill">技能类型（必须继承 Skill，且有 Monster 为参数的构造函数）</typeparam>
+    /// <returns>添加成功返回true</returns>
+    public bool AddSkill<TSkill>() where TSkill : Skill
+    {
+        Type skillType = typeof(TSkill);
+        // 是否已拥有该类型技能
+        if (SkillList.Exists(skill => skill.GetType() == skillType))
+        {
+            Debug.Log($"{mName} 已学会「{skillType.Name}」，无需重复学习！");
+            return false;
+        }
+
+        // 查找构造函数（参数为 Monster）
+        var constructor = skillType.GetConstructor(new[] { typeof(Monster) });
+        if (constructor == null)
+        {
+            Debug.LogError($"{skillType.Name} 缺少「public 构造函数(Monster owner)」，无法创建实例！");
+            return false;
+        }
+
+        //动态创建技能实例
+        Skill newSkill = (Skill)constructor.Invoke(new object[] { this });
+
+        var addSkillArgs = new MonsterAddSkillEventArgs
+        {
+            monster = this,
+            skillType = skillType
+        };
+        eventAggregator.Publish(ref addSkillArgs);
+
+        //添加到列表
+        SkillList.Add(newSkill);
+        Debug.Log($"{mName} 成功学会技能：{newSkill.skillName}");
+        return true;
+    }
+
+    /// <summary>
+    /// 删除技能（遗忘技能）
+    /// </summary>
+    /// <typeparam name="TSkill">要删除的技能类型（必须继承 Skill）</typeparam>
+    /// <returns>删除成功返回true，未找到返回false</returns>
+    public bool RemoveSkill<TSkill>() where TSkill : Skill
+    {
+        Type skillType = typeof(TSkill);
+
+        // 查找技能列表中该类型的技能
+        Skill skillToRemove = SkillList.Find(skill => skill.GetType() == skillType);
+        if (skillToRemove == null)
+        {
+            Debug.Log($"{mName} 未拥有技能「{skillType.Name}」，无法删除！");
+            return false;
+        }
+
+        // 从列表中移除
+        SkillList.Remove(skillToRemove);
+        Debug.Log($"{mName} 成功遗忘技能：{skillToRemove.skillName}");
+        return true;
+    }
+
+    /// <summary>
+    /// 删除技能重载：通过技能索引删除技能
+    /// </summary>
+    /// <param name="skillIndex">技能列表中的索引</param>
+    /// <returns>删除成功返回true</returns>
+    public bool RemoveSkill(int skillIndex)
+    {
+        if (skillIndex < 0 || skillIndex >= SkillList.Count)
+        {
+            return false;
+        }
+
+        Skill removedSkill = SkillList[skillIndex];
+        SkillList.RemoveAt(skillIndex);
+        Debug.Log($"{mName} 成功遗忘技能：{removedSkill.skillName}");
+        return true;
+    }
+
+    /// <summary>
+    /// 使用指定技能
+    /// </summary>
+    /// <param name="target">技能目标（单体魔物）</param>
+    /// <returns>使用成功返回true，失败返回false</returns>
+    public bool UseSkill<TSkill,T>(T target) 
+        where T : class, ITeamOrMonster 
+        where TSkill : Skill, ISkill<T>
+    {
+
+        // 查找技能列表中该类型的技能
+        Skill targetSkill = SkillList.Find(skill => skill.GetType() == typeof(TSkill));
+        if (targetSkill == null)
+        {
+            Debug.Log($"{mName} 未学会该技能！");
+            return false;
+        }
+
+        // 泛型约束已保证是 ISkill <T>，直接强转
+        ISkill<T> skillWithExecute = (ISkill<T>)targetSkill;
+        Debug.Log($"{mName} 尝试使用技能「{targetSkill.skillName}」！");
+
+        // 关键修改：先执行技能，再根据结果决定是否发布事件
+        bool skillExecuteSuccess = skillWithExecute.Execute(target);
+
+        // 只有技能执行成功，才发布「技能使用事件」（触发回血）
+        if (skillExecuteSuccess)
+        {
+            // 发布“使用技能”事件
+            var useSkillArgs = new MonsterUseSkillEventArgs
+            {
+                monster = this,
+                skillType = typeof(TSkill),
+                target = target
+            };
+            eventAggregator.Publish(ref useSkillArgs);
+            Debug.Log($"{mName} 技能「{targetSkill.skillName}」使用成功！");
+            return true;
+        }
+        else
+        {
+            Debug.Log($"{mName} 技能「{targetSkill.skillName}」使用失败！");
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// 使用指定技能重载：通过技能索引使用技能
+    /// </summary>
+    /// <param name="skillIndex">技能列表中的索引（从0开始）</param>
+    /// <param name="target">技能目标</param>
+    /// <returns>使用成功返回true</returns>
+    public bool UseSkill<T>(int skillIndex, T target) where T : class, ITeamOrMonster
+    {
+        if (skillIndex < 0 || skillIndex >= SkillList.Count)
+        {
+            Debug.Log($"{mName} 技能索引无效！索引：{skillIndex}，技能总数：{SkillList.Count}");
+            return false;
+        }
+
+        Skill targetSkill = SkillList[skillIndex];
+
+       
+
+        // 泛型约束已保证是 ISkill <T>，直接强转
+        ISkill<T> skillWithExecute = (ISkill<T>)targetSkill;
+        Debug.Log($"{mName} 尝试使用技能「{targetSkill.skillName}」！");
+
+        // 先执行技能，再判断是否发布事件
+        bool skillExecuteSuccess = skillWithExecute.Execute(target);
+
+        if (skillExecuteSuccess)
+        {
+            // 发布“使用技能”事件
+            var useSkillArgs = new MonsterUseSkillEventArgs
+            {
+                monster = this,
+                skillType = targetSkill.GetType(),
+                target = target
+            };
+            eventAggregator.Publish(ref useSkillArgs);
+            Debug.Log($"{mName} 技能「{targetSkill.skillName}」使用成功！");
+            return true;
+        }
+        else
+        {
+            Debug.Log($"{mName} 技能「{targetSkill.skillName}」使用失败！");
+            return false;
+        }
+    }
+    #endregion
+    #region 遗物相关方法
+    /// <summary>
+    /// 泛型添加遗物（参考 AddSkill 逻辑）
+    /// 自动创建遗物实例+装备，无需传入实例，直接用类型调用
+    /// </summary>
+    /// <typeparam name="TRelic">要添加的遗物类型（必须继承 Relic）</typeparam>
+    /// <returns>添加+装备成功返回true，失败返回false</returns>
+    public bool AddRelic<TRelic>() where TRelic : Relic
+    {
+        Type relicType = typeof(TRelic);
+
+        //是否超出最大携带数量
+        if (equippedRelics.Count >= maxRelicCount)
+        {
+            Debug.LogWarning($"{mName} 无法添加「{relicType.Name}」：已装备 {equippedRelics.Count}/{maxRelicCount} 个遗物，数量超限！");
+            return false;
+        }
+        //是否重复装备同一类型遗物
+        if (equippedRelics.Exists(r => r.GetType() == relicType))
+        {
+            Debug.LogWarning($"{mName} 已装备「{relicType.Name}」，无需重复添加！");
+            return false;
+        }
+        //遗物类型是否有公开无参构造函数
+        var constructor = relicType.GetConstructor(Type.EmptyTypes);
+        if (constructor == null)
+        {
+            Debug.LogError($"{relicType.Name} 缺少公开无参构造函数，无法创建实例！");
+            return false;
+        }
+
+        //创建遗物实例（自动挂载到临时GameObject）
+        GameObject relicObj = new GameObject(relicType.Name); // 遗物的GameObject名称=类型名
+        TRelic newRelic = relicObj.AddComponent<TRelic>(); // 给GameObject添加遗物组件
+
+        //绑定到当前魔物
+        bool equipSuccess = newRelic.OnEquip(this);
+        if (equipSuccess)
+        {
+            equippedRelics.Add(newRelic);
+            Debug.Log($"{mName} 获得遗物：{newRelic.relicName}！");
+            return true;
+        }
+        else
+        {
+            // 装备失败时，销毁创建的遗物对象，避免内存泄漏
+            Destroy(relicObj);
+            Debug.LogError($"{mName} 添加「{relicType.Name}」失败！");
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// 泛型卸下遗物（参考 RemoveSkill 逻辑）
+    /// 通过类型卸下对应遗物，无需传入实例
+    /// </summary>
+    /// <typeparam name="TRelic">要卸下的遗物类型</typeparam>
+    /// <returns>卸下成功返回true，未找到返回false</returns>
+    public bool RemoveRelic<TRelic>() where TRelic : Relic
+    {
+        Type relicType = typeof(TRelic);
+
+        // 是否已装备的该类型遗物
+        Relic relicToRemove = equippedRelics.Find(r => r.GetType() == relicType);
+        if (relicToRemove == null)
+        {
+            Debug.LogWarning($"{mName} 未装备「{relicType.Name}」，无法卸下！");
+            return false;
+        }
+        // 调用之前的卸下方法
+        bool unequipSuccess = relicToRemove.OnUnequip();
+        if (unequipSuccess)
+        {
+            // 卸下后销毁遗物对象
+            equippedRelics.Remove(relicToRemove);
+            Destroy(relicToRemove.gameObject);
+            Debug.Log($"{mName} 成功卸下遗物：{relicToRemove.relicName}！");
+            return true;
+        }
+        return false;
+    }
+    #endregion
+}
+
+
+//一些小方法
+public partial class Monster : MonoBehaviour
+{
+    /// <summary>
+    /// 有x%的概率返还true
+    /// </summary>
+
+    public bool Lucky(float x, string e)
+    {
+        float a = UnityEngine.Random.Range(0f, 100f);
+        if (a < x)
+        {
+            print($" {mName} 触发了概率为 {x}% 的 {e} 事件");
+            return true;
+        }
+        else
+            return false;
+    }
+
+    /// <summary>
+    /// 输出怪物的基本信息
+    /// </summary>
+    public void PrintMonsterInfo()
+    {
+        print($"怪物名称: {mName}");
+        print($"最大生命值: {maxHealth.ValueI()}");
+        print($"当前生命值: {health}");
+        print($"最大魔法值: {maxMagic.ValueI()}");
+        print($"当前魔法值: {magic}");
+        print($"攻击力: {attack.ValueI()}");
+        print($"防御力: {defense.ValueI()}");
+        print($"护盾值: {shield}");
+        print($"暴击率: {critRate.Value()}");
+        print($"暴击伤害: {critDamage.Value()}");
+        print($"伤害减免率: {relief.Value()}");
+        print($"幸运值: {luck.Value()}");
+        print($"闪避率: {dodge.Value()}");
+        print($"命中率: {hitRate.Value()}");
+        print($"弱点属性: {string.Join(", ", weaknesses)}");
+        print($"抗性属性: {string.Join(", ", resistances)}");
+        print($"是否存活: {isAlive}");
+    }
+
+    /// <summary>
+    /// 攻击某个魔物（重载）
+    /// </summary>
+    /// <param name="target">目标魔物</param>
+    /// <param name="ignoreDefense">是否无视防御力(x)</param>
+    /// <param name="ignoreSheil">是否无视护盾值(x)</param>
+    /// <param name="canDodge">是否可以闪避(√)</param>
+    /// <param name="damageTypes">伤害类型，可以传多个</param>
+    public void Attack(Monster target, float damage_, bool ignoreDefense = false, bool ignoreSheil = false, bool canDodge = true, params DamageType[] damageTypes)
+    {
+        Attack(target, new(damage_, ignoreDefense, ignoreSheil, canDodge, damageTypes));
+    }
+
+    public Monster(string name)
+    {
+        this.mName = name;
+    }
+
+
+    /*public void Attack(Monster target, float damage_, params DamageType[] damageTypes)
+    {
+        Attack(target, new(damage_, damageTypes));
+    }
+    */
+}

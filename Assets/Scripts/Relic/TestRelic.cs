@@ -1,51 +1,57 @@
-using System;
+ï»¿using System;
 using UnityEngine;
 
 /// <summary>
-/// »ØÑªÒÅÎï£ºÃ¿´ÎÊ¹ÓÃ¼¼ÄÜ»Ö¸´10Ñª
+/// å›è¡€é—ç‰©ï¼šæ¯æ¬¡ä½¿ç”¨æŠ€èƒ½æ¢å¤10è¡€
 /// </summary>
 public class TestRelic : Relic
 {
-    [Header("»ØÑªÅäÖÃ")]
-    public int healAmount = 10; //Ã¿´ÎÊ¹ÓÃ¼¼ÄÜ»Ö¸´µÄÑªÁ¿
+    public int healAmount = 10; //æ¯æ¬¡ä½¿ç”¨æŠ€èƒ½æ¢å¤çš„è¡€é‡
+    public override string description
+    {
+        get
+        {
+            return $"æ¯æ¬¡ä½¿ç”¨æŠ€èƒ½åï¼Œæ¢å¤{healAmount}ç‚¹ç”Ÿå‘½å€¼";
+        }
+    }
 
-    // ¹¹Ôìº¯Êı£º³õÊ¼»¯ÒÅÎïĞÅÏ¢
+    // æ„é€ å‡½æ•°ï¼šåˆå§‹åŒ–é—ç‰©ä¿¡æ¯
     private void Awake()
     {
-        relicName = "²âÊÔÒÅÎï";
-        description = "Ã¿´ÎÊ¹ÓÃ¼¼ÄÜºó£¬»Ö¸´10µãÉúÃüÖµ";
+        relicName = "æµ‹è¯•é—ç‰©";
+        rarity = Rarity.Green;
         price = 1615;
     }
 
     /// <summary>
-    /// ¶©ÔÄ×°±¸ÕßµÄ¡¸¼¼ÄÜÊ¹ÓÃÊÂ¼ş¡¹
+    /// è®¢é˜…è£…å¤‡è€…çš„ã€ŒæŠ€èƒ½ä½¿ç”¨äº‹ä»¶ã€
     /// </summary>
     protected override void SubscribeToOwnerEvents()
     {
         if (owner == null) return;
-        // ¶©ÔÄ¼¼ÄÜÊ¹ÓÃÊÂ¼ş
+        // è®¢é˜…æŠ€èƒ½ä½¿ç”¨äº‹ä»¶
         owner.eventAggregator.Subscribe<MonsterUseSkillEventArgs>(OnOwnerUseSkill);
     }
 
     /// <summary>
-    /// È¡Ïû¶©ÔÄÊÂ¼ş
+    /// å–æ¶ˆè®¢é˜…äº‹ä»¶
     /// </summary>
     protected override void UnsubscribeFromOwnerEvents()
     {
         if (owner == null) return;
-        // È¡Ïû¶©ÔÄ¼¼ÄÜÊ¹ÓÃÊÂ¼ş
+        // å–æ¶ˆè®¢é˜…æŠ€èƒ½ä½¿ç”¨äº‹ä»¶
         owner.eventAggregator.Unsubscribe<MonsterUseSkillEventArgs>(OnOwnerUseSkill);
     }
 
     /// <summary>
-    /// ×°±¸ÕßÊ¹ÓÃ¼¼ÄÜÊ±´¥·¢£º»ØÑª
+    /// è£…å¤‡è€…ä½¿ç”¨æŠ€èƒ½æ—¶è§¦å‘ï¼šå›è¡€
     /// </summary>
     private void OnOwnerUseSkill(MonsterUseSkillEventArgs args)
     {
         if (owner == null || !owner.isAlive) return;
 
-        // µ÷ÓÃ×°±¸ÕßµÄ»ØÑª·½·¨
+        // è°ƒç”¨è£…å¤‡è€…çš„å›è¡€æ–¹æ³•
         owner.Heal(owner, healAmount);
-        Debug.Log($"[{relicName}] {owner.mName} Ê¹ÓÃ¼¼ÄÜºó»Ö¸´ {healAmount} Ñª£¡µ±Ç°ÑªÁ¿£º{owner.health}");
+        Debug.Log($"[{relicName}] {owner.mName} ä½¿ç”¨æŠ€èƒ½åæ¢å¤ {healAmount} è¡€ï¼å½“å‰è¡€é‡ï¼š{owner.health}");
     }
 }

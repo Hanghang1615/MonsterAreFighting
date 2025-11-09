@@ -1,24 +1,24 @@
-using System.Collections;
+ï»¿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Ôì³É·ÇÊµÌåÉËº¦Ê±µÄcause
+/// é€ æˆéå®ä½“ä¼¤å®³æ—¶çš„cause
 /// </summary>
 public class Attacker : Monster
 {
     public Attacker(string name) : base(name)
     {
-        mName = "Ó¦ÓĞ";//xxÊÜµ½ÁË[Ó¦ÓĞ]µÄxµãÉËº¦
+        mName = "åº”æœ‰";//xxå—åˆ°äº†[åº”æœ‰]çš„xç‚¹ä¼¤å®³
     }
     private static Attacker instance;
     public static Attacker Instance
     {
         get
         {
-            if (instance == null)//µÚÒ»´Îµ÷ÓÃÊ±´´½¨ÊµÀı
-                instance = new Attacker("Ó¦ÓĞ");
-            return instance;//ºóĞøµ÷ÓÃÖ±½Ó·µ»ØÒÑÓĞÊµÀı
+            if (instance == null)//ç¬¬ä¸€æ¬¡è°ƒç”¨æ—¶åˆ›å»ºå®ä¾‹
+                instance = new Attacker("åº”æœ‰");
+            return instance;//åç»­è°ƒç”¨ç›´æ¥è¿”å›å·²æœ‰å®ä¾‹
         }
     }
 

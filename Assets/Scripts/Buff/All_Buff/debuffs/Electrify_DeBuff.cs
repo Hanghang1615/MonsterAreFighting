@@ -1,31 +1,36 @@
-using System.Collections;
+ï»¿using System.Collections;
 using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
 
 public class Electrify_DeBuff : Buff
 {
+    public override string description
+    {
+        get
+        {
+            return $"æ¯æ¬¡å—åˆ°ä¼¤å®³ä¼šé¢å¤–å—åˆ°[50%æœ¬æ¬¡ä¼¤å®³]ç‚¹[é£ç³»ã€å‡ç›Š]ä¼¤å®³\n"
+             + "æ¯æ¬¡å¸¦ç”µé€ æˆçš„ä¼¤å®³ä¸ä¼šè¶…è¿‡æœ€å¤§ç”Ÿå‘½å€¼çš„10%\n"
+             + $"å½“å‰ç­‰çº§ï¼š{level}/{maxLevel}\n"
+             + "ï¼ˆæ— è§†é˜²å¾¡åŠ›å‡ä¼¤ï¼›ä¸æ— è§†æŠ¤ç›¾å€¼ï¼›ä¸å¯é—ªé¿ï¼‰";
+        }
+    }
     public Electrify_DeBuff(Monster onwer, BuffType type, int maxLevel = 1, int times = -1) : base(onwer, type, maxLevel, times)
     {
-        description = "Ã¿´ÎÊÜµ½ÉËº¦»á¶îÍâÊÜµ½[50%±¾´ÎÉËº¦]µã[·çÏµ¡¢¼õÒæ]ÉËº¦£¬Ã¿´Î´øµçÔì³ÉµÄÉËº¦²»»á³¬¹ı×î´óÉúÃüÖµµÄ10%¡££¨ÎŞÊÓ·ÀÓùÁ¦¼õÉË£»²»ÎŞÊÓ»¤¶ÜÖµ£»²»¿ÉÉÁ±Ü£©";
-        buffname = "´øµç";
+        buffname = "å¸¦ç”µ";
     }
 
-    // ´¦ÀíÊÜÉËÊÂ¼şµÄĞ§¹ûÂß¼­
+    // å¤„ç†å—ä¼¤äº‹ä»¶çš„æ•ˆæœé€»è¾‘
     private void Effect(MonsterHurtEventArgs args)
     {
         if (level > 0)
         {
-            //»ù´¡¶îÍâÉËº¦£¨Ô­ÉËº¦µÄ50%£©
-            float baseExtraDamage = args.damage.value * 0.5f;
-            //×î´óÔÊĞíÉËº¦£¨µ±Ç°¹ÖÎï×î´óÉúÃüÖµµÄ10%£©
-            float maxAllowedDamage = owner.maxHealth * 0.1f;
-            //È¡Á½ÕßÖĞµÄ½ÏĞ¡Öµ×÷Îª×îÖÕ¶îÍâÉËº¦
-            float damage = Mathf.Min(baseExtraDamage, maxAllowedDamage);
+            //[åŸä¼¤å®³çš„50%ã€å½“å‰æ€ªç‰©æœ€å¤§ç”Ÿå‘½å€¼çš„10%]å–ä¸¤è€…ä¸­çš„è¾ƒå°å€¼ä½œä¸ºæœ€ç»ˆé¢å¤–ä¼¤å®³
+            float damage = Mathf.Min(args.damage.value * 0.5f, owner.maxHealth * 0.1f);
             Damage extraDamage = new Damage(damage, true, false, false, DamageType.Wind, DamageType.Debuff);
             owner.Hurt(null, extraDamage, false);
 
-            if (level > 1)//Ò»¼¶ÒÔºóÃ¿²ãĞ§¹û¼õ°ë
+            if (level > 1)//ä¸€çº§ä»¥åæ¯å±‚æ•ˆæœå‡åŠ
             {
                 damage *= 0.5f;
                 for (int i = 2; i <= level; i++)
@@ -39,7 +44,6 @@ public class Electrify_DeBuff : Buff
 
     public override void AddEffect()
     {
-        base.AddEffect();
         if (!isSubscribed)
         {
             owner.eventAggregator.Subscribe<MonsterHurtEventArgs>(Effect);
@@ -49,7 +53,6 @@ public class Electrify_DeBuff : Buff
 
     public override void RemoveEffect()
     {
-        base.RemoveEffect();
         if (isSubscribed)
         {
             owner.eventAggregator.Unsubscribe<MonsterHurtEventArgs>(Effect);

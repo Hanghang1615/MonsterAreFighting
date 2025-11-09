@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections;
 using System.Collections.Generic;
 using Unity.VisualScripting.FullSerializer;
@@ -6,51 +6,58 @@ using UnityEngine;
 using static UnityEngine.GraphicsBuffer;
 
 /// <summary>
-/// Ğ§¹û£¨·ÖÎªÔöÒæºÍ¼õÒæ£©
+/// æ•ˆæœï¼ˆåˆ†ä¸ºå¢ç›Šå’Œå‡ç›Šï¼‰
 /// </summary>
-public class Buff : MonoBehaviour
+public abstract class Buff : MonoBehaviour
 {
-    public int level = 0;//µ±Ç°µÈ¼¶
-    public int maxLevel = 1;//×î´óµÈ¼¶
+    public int level = 0;//å½“å‰ç­‰çº§
+    public int maxLevel = 1;//æœ€å¤§ç­‰çº§
     /// <summary>
-    /// Ê£Óà»ØºÏ,-1±íÊ¾ÓÀ¾Ã
+    /// å‰©ä½™å›åˆ,-1è¡¨ç¤ºæ°¸ä¹…
     /// </summary>
     public int times = 0;           
     /// <summary>
-    /// ÊÇ·ñ¿ÉÒÔ¶Ñµş
+    /// æ˜¯å¦å¯ä»¥å †å 
     /// </summary>
     //public bool isStackable = true;
     /// <summary>
-    /// trueÎªÔöÒæ£¬falseÎª¼õÒæ
+    /// trueä¸ºå¢ç›Šï¼Œfalseä¸ºå‡ç›Š
     /// </summary>
     public bool isPositive = true;
     /// <summary>
-    /// BuffÃû³Æ
+    /// Buffåç§°
     /// </summary>
-    public string buffname = "Î´ÖªBuff";
+    public string buffname = "æœªçŸ¥Buff";
     /// <summary>
-    /// ÃèÊö
+    /// æè¿°
     /// </summary>
-    public string description = "Î´ÖªĞ§¹û";
+    public virtual string description
+    {
+        get
+        { 
+            return "æœªçŸ¥æ•ˆæœ";
+        }
+
+    }
     /// <summary>
-    /// Buff³ÖÓĞÕß
+    /// BuffæŒæœ‰è€…
     /// </summary>
     public Monster owner;
     /// <summary>
-    /// BuffÀàĞÍ
+    /// Buffç±»å‹
     /// </summary>
     public BuffType type = BuffType.none;
 
-    /// <summary> ÊÇ·ñ¶©ÔÄÊÂ¼ş</summary>
+    /// <summary> æ˜¯å¦è®¢é˜…äº‹ä»¶</summary>
     public bool isSubscribed = false;
 
     /// <summary>
-    /// Buff¹¹Ôìº¯Êı
+    /// Buffæ„é€ å‡½æ•°
     /// </summary>
-    /// <param name="owner">BuffÓµÓĞÕß</param>
-    /// <param name="type">BuffÖÖÀà</param>
-    /// <param name="maxLevel">×î´óµÈ¼¶(Ä¬ÈÏÎª1)</param>
-    /// <param name="times">³ÖĞø»ØºÏ(-1ÎªÎŞÏŞ)</param>
+    /// <param name="owner">Buffæ‹¥æœ‰è€…</param>
+    /// <param name="type">Buffç§ç±»</param>
+    /// <param name="maxLevel">æœ€å¤§ç­‰çº§(é»˜è®¤ä¸º1)</param>
+    /// <param name="times">æŒç»­å›åˆ(-1ä¸ºæ— é™)</param>
     public Buff(Monster owner, BuffType type, int maxLevel = 1, int times = -1)
     {
         this.owner = owner;
@@ -64,22 +71,19 @@ public class Buff : MonoBehaviour
             isPositive = false;
     }
 
-    /// <summary> BuffÊÇ·ñÉúĞ§(levelÊÇ·ñ´óÓÚ0) </summary>
+    /// <summary> Buffæ˜¯å¦ç”Ÿæ•ˆ(levelæ˜¯å¦å¤§äº0) </summary>
     public bool IsActive()
     {
         return level > 0;
     }
 
     /// <summary>
-    /// Ìí¼ÓBuffÊ±
+    /// æ·»åŠ Buffæ—¶
     /// </summary>
-    public virtual void AddEffect()
-    {
-
-    }
+    public abstract void AddEffect();
 
     /// <summary>
-    /// ³ÖĞøÊ±¼ä½áÊø
+    /// æŒç»­æ—¶é—´ç»“æŸ
     /// </summary>
     public virtual void TimesEnd()
     {
@@ -87,16 +91,13 @@ public class Buff : MonoBehaviour
     }
 
     /// <summary>
-    /// ÒÆ³ı´ËĞ§¹û
+    /// ç§»é™¤æ­¤æ•ˆæœ
     /// </summary>
-    public virtual void RemoveEffect()
-    {
-
-    }
+    public abstract void RemoveEffect();
 
 
     /// <summary>
-    /// »ØºÏ½áÊøÊ±
+    /// å›åˆç»“æŸæ—¶
     /// </summary>
     public virtual void OnRoundStart(RoundStartEventArgs e)
     {

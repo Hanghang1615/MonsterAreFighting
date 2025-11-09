@@ -1,14 +1,27 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
 public class Fire_DeBuff : Buff
 {
-    public Fire_DeBuff(Monster onwer, BuffType type, int maxLevel = 1, int times = -1) : base(onwer, type, maxLevel, times)
+    int baseDamageValue = 5;
+    public override string description
     {
-        description = "ÿ�غ����[20+Ŀ��20%������+Ŀ��5%����ֵ]��[��ϵ������]]�˺������ӷ��������ˣ������ӻ���ֵ���������ܣ�";
-        buffname = "�Ż�";
+        get
+        {
+            return $"每回合造成[等级*{baseDamageValue}]({level * baseDamageValue})点[火系、减益]伤害\n"
+             + "对护盾造成2倍伤害，造成伤害以后等级减半\n"
+             + $"当前等级：{level}/{maxLevel}\n"
+             + "（无视防御力减伤；不无视护盾值；不可闪避）";
+        }
+    }
+
+
+    public Fire_DeBuff(Monster onwer, BuffType type, int baseDamage = 5,int maxLevel = 10, int times = -1) : base(onwer, type, maxLevel, times)
+    {
+        baseDamageValue = baseDamage;
+        buffname = "着火";
     }
 
     public override void OnRoundStart(RoundStartEventArgs e)
@@ -16,17 +29,39 @@ public class Fire_DeBuff : Buff
         base.OnRoundStart(e);
         if (level > 0)
         {
-            float damage_ = 20 + owner.defense * 0.2f + owner.shield * 0.05f;
-            if (level > 1)//һ���Ժ�ÿ��Ч������
-                damage_ = damage_ + damage_ * (level - 1) * 0.5f;
-            Damage damage = new Damage(damage_, true, false, false, DamageType.Fire, DamageType.Debuff);
-            owner.Hurt(null, damage, false);
+            //对护盾的伤害翻倍
+            //比如2层着火默认10伤害，如果有8护盾值，那只扣除4伤害去打护盾（4*2=8），剩下6点打生命值
+            float totalDamageValue = level * baseDamageValue;
+            float healthDamageValue = totalDamageValue;
+            if (owner.shield > 0)
+            {
+                //要么全打护盾，要么只需要算准到底需要多少去打护盾就行了
+                float shieldBaseValue = Mathf.Min(totalDamageValue, owner.shield / 2);
+                float actualValue = shieldBaseValue * 2;
+                Damage shieldDamage = new Damage(actualValue, true, false, false, DamageType.Fire, DamageType.Debuff);
+                owner.Hurt(null, shieldDamage, false);//打护盾
+
+                // 剩余伤害转生命值伤害
+                healthDamageValue = totalDamageValue - actualValue;
+            }
+            if (healthDamageValue > 0)
+            {
+                Damage healthDamage = new Damage(healthDamageValue, true, false, false, DamageType.Fire, DamageType.Debuff);
+                owner.Hurt(null, healthDamage, false);//打生命
+            }
+
+            level /= 2;
+            if (level <= 0)
+            {
+                level = 0;
+                RemoveEffect();
+            }
         }
     }
+    
 
     public override void AddEffect()
     {
-        base.AddEffect();
         if (!isSubscribed)
         {
             owner.eventAggregator.Subscribe<RoundStartEventArgs>(OnRoundStart);
@@ -36,7 +71,6 @@ public class Fire_DeBuff : Buff
 
     public override void RemoveEffect()
     {
-        base.RemoveEffect();
         if (isSubscribed)
         {
             owner.eventAggregator.Unsubscribe<RoundStartEventArgs>(OnRoundStart);

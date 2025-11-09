@@ -1,13 +1,13 @@
-using System.Collections;
+锘縰sing System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
 public struct Damage
 {
     public float value;
-    public bool ignoreDefense;//是否无视防御力？
-    public bool ignoreSheil;//是否无视护盾值？
-    public bool canDodge;//是否可以闪避?
+    public bool ignoreDefense;//鏄惁鏃犺闃插尽鍔涳紵
+    public bool ignoreSheil;//鏄惁鏃犺鎶ょ浘鍊硷紵
+    public bool canDodge;//鏄惁鍙互闂伩?
     public List<DamageType> type;
 
     public Damage(float value, bool ignoreDefense = false, bool ignoreSheil = false, bool canDodge = true, params DamageType[] types)

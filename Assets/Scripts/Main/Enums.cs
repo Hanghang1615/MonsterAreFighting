@@ -1,56 +1,69 @@
-using System.Collections;
+ï»¿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
 public enum DamageType
 {
-    Wind,       // ·ç
-    Fire,       // »ğ
-    Dirt,      // ÍÁ
-    Water,      // Ë®
-    Physical,   // ÎïÀí
-    Magic,      // Ä§·¨
-    Debuff,     // ¼õÒæ
-    None,       // ÎŞ
+    Wind,       // é£
+    Fire,       // ç«
+    Dirt,      // åœŸ
+    Water,      // æ°´
+    Physical,   // ç‰©ç†
+    Magic,      // é­”æ³•
+    Debuff,     // å‡ç›Š
+    None,       // æ— 
 }
 
-// ¼Ó³ÉÀàĞÍÃ¶¾Ù£¨±ê¼Ç¼Ó³ÉÊôÓÚÄÄÀà¼ÆËã½×¶Î£©
+// åŠ æˆç±»å‹æšä¸¾ï¼ˆæ ‡è®°åŠ æˆå±äºå“ªç±»è®¡ç®—é˜¶æ®µï¼‰
 public enum AdditiveType
 {
-    PreAdd,   // ³ËÇøÇ°¼Ó·¨
-    Multi,    // ³ËÇø£¨ÏµÊı£¬×îÖÕ¼ÆËãÎª 1 + ËùÓĞMulti×ÜºÍ£©
-    PostAdd   // ³ËÇøºó¼Ó·¨
+    PreAdd,   // ä¹˜åŒºå‰åŠ æ³•
+    Multi,    // ä¹˜åŒºï¼ˆç³»æ•°ï¼Œæœ€ç»ˆè®¡ç®—ä¸º 1 + æ‰€æœ‰Multiæ€»å’Œï¼‰
+    PostAdd   // ä¹˜åŒºååŠ æ³•
 }
 
 
 public enum SkillType
 {
-    SingleAtk,      //µ¥ÌåÉËº¦
-    TeamAtk,        //ÈºÌåÉËº¦
-    SingleBuff,     //µ¥ÌåÔöÒæ
-    TeamBuff,       //ÈºÌåÔöÒæ
+    SingleAtk,      //å•ä½“ä¼¤å®³
+    TeamAtk,        //ç¾¤ä½“ä¼¤å®³
+    SingleBuff,     //å•ä½“å¢ç›Š
+    TeamBuff,       //ç¾¤ä½“å¢ç›Š
 }
 
+public enum Rarity
+{
+    White = 0,  //ç™½è‰²
+    Green = 1,  //æ™®é€šï¼ˆç»¿è‰²ï¼‰
+    Blue = 2,   //ç¨€æœ‰ï¼ˆè“è‰²ï¼‰
+    Gold = 3,   //å²è¯—ï¼ˆé‡‘è‰²ï¼‰
+}
+
+public enum ChooseMonsterType
+{
+    HealthMax,//ç”Ÿå‘½å€¼æœ€å¤§è€…
+    HealthMin,//ç”Ÿå‘½å€¼æœ€å°è€…
+}
 
 public enum BuffType
 {
-    none = 0,//ÎŞ
-    fire = 1,//×Å»ğ
-    poision,//ÖĞ¶¾
-    electrify,//´øµç
-    armorPenetration,//ÆÆ¼×
-    petrifaction,//Ê¯»¯
-    thistle,//¾£¼¬
-    freezing,//¶³½á
-    weakness,//ĞéÈõ
-    unlucky,//²»ĞÒ
+    none = 0,//æ— 
+    fire = 1,//ç€ç«
+    poision,//ä¸­æ¯’
+    electrify,//å¸¦ç”µ
+    armorPenetration,//ç ´ç”²
+    petrifaction,//çŸ³åŒ–
+    thistle,//è†æ£˜
+    freezing,//å†»ç»“
+    weakness,//è™šå¼±
+    unlucky,//ä¸å¹¸
 
-    strength = 101,//Ç¿Á¦
-    protect,//±£»¤
-    regeneration,//ÔÙÉú
-    supercrue,//ÖÎÓúÇ¿»¯
-    lucky,//ĞÒÔË
-    quick,//Ãô½İ
-    givemagic,//Ä§Á¦ÊäËÍ
-    honour,//ÈÙÒ«
+    strength = 101,//å¼ºåŠ›
+    protect,//ä¿æŠ¤
+    regeneration,//å†ç”Ÿ
+    supercrue,//æ²»æ„ˆå¼ºåŒ–
+    lucky,//å¹¸è¿
+    quick,//æ•æ·
+    givemagic,//é­”åŠ›è¾“é€
+    honour,//è£è€€
 }

@@ -1,13 +1,13 @@
-using System;
+ï»¿using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using static UnityEngine.UI.GridLayoutGroup;
 
 /// <summary>
-/// Buff¹ÜÀíÆ÷
+/// Buffç®¡ç†å™¨
 /// </summary>
-public partial class BuffManager : MonoBehaviour
+public class BuffManager : MonoBehaviour
 {
     public Monster onwer;
     public List<Buff> buffs = new List<Buff>();
@@ -20,7 +20,7 @@ public partial class BuffManager : MonoBehaviour
         deBuffs = new List<Buff>();
     }
 
-    //³õÊ¼»¯
+    //åˆå§‹åŒ–
     public void initialize()
     {
         //foreach (BuffType type in Enum.GetValues(typeof(BuffType)))
@@ -32,27 +32,35 @@ public partial class BuffManager : MonoBehaviour
         buffs.Add(new Strength_Buff(onwer, BuffType.strength));
     }
 
+    #region å¸¸ç”¨æ–¹æ³•
     /// <summary>
-    /// Ìí¼ÓBuff
+    /// æ·»åŠ Buff
     /// </summary>
-    /// <param name="type">BuffÖÖÀà</param>
-    /// <param name="times">³ÖĞø»ØºÏ(Ä¬ÈÏ-1ÓÀ¾Ã)</param>
-    public void AddBuff(BuffType type, int maxLevel_ADD = 0, int times = -1)
+    /// <param name="type">Buffç§ç±»</param>
+    /// <param name="addLevel">æ·»åŠ ç­‰çº§(é»˜è®¤åªåŠ 1çº§)</param>
+    /// <param name="maxLevel_ADD">æœ€å¤§ç­‰çº§å¢åŠ å€¼(é»˜è®¤ä¸åŠ )</param>
+    /// <param name="times">æŒç»­å›åˆ(é»˜è®¤-1æ°¸ä¹…)</param>
+    public void AddBuff(BuffType type, int addLevel = 1, int maxLevel_ADD = 0, int times = -1)
     {
-        if (type == BuffType.none) return;//½«Buff¸ÄÎªnoneÀàĞÍ¿ÉÒÔÈ¡ÏûÌí¼Ó
+        if (type == BuffType.none) return;//å°†Buffæ”¹ä¸ºnoneç±»å‹å¯ä»¥å–æ¶ˆæ·»åŠ 
 
         ProcessBuff(UseTypeGetBuffList(type), buffList =>
         {
             foreach(Buff b in buffList)
             {
-                if (type == b.type)//ÕÒµ½Õâ¸öbuff
+                if (type == b.type)//æ‰¾åˆ°è¿™ä¸ªbuff
                 {
                     b.maxLevel += maxLevel_ADD;
-                    if (b.level < b.maxLevel && b.level < 10)//»¹Ã»µ½×î¸ßµÈ¼¶
-                    {    
-                        //µÈ¼¶+1ÇÒ´¥·¢Ôö¼ÓÊ±µÄĞ§¹û
-                        b.AddEffect();
-                        b.level++;
+                    // å¾ªç¯æ·»åŠ æŒ‡å®šç­‰çº§ï¼Œæ¯æ¬¡éƒ½æ£€æŸ¥æ˜¯å¦æœªåˆ°æœ€å¤§ç­‰çº§
+                    for (int i = 0; i < addLevel; i++)
+                    {
+                        if (b.level < b.maxLevel)//è¿˜æ²¡åˆ°æœ€é«˜ç­‰çº§
+                        {
+                            //ç­‰çº§+1ä¸”è§¦å‘å¢åŠ æ—¶çš„æ•ˆæœ
+                            b.AddEffect();
+                            b.level++;
+                        }
+                        else break;// è¾¾åˆ°æœ€å¤§ç­‰çº§ååœæ­¢æ·»åŠ 
                     }
                     return;
                 }
@@ -61,47 +69,59 @@ public partial class BuffManager : MonoBehaviour
     }
 
     /// <summary>
-    /// ÒÆ³ıbuff
+    /// ç§»é™¤1å±‚buff
     /// </summary>
-    /// <param name="type">buffÀàĞÍ</param>
-    public void RemoveBuff(BuffType type)
+    /// <param name="type">buffç±»å‹</param>
+    /// <param name="removeLevel">è¦ç§»é™¤çš„å±‚æ•°ï¼ˆé»˜è®¤1å±‚ï¼›<0æ—¶åˆ é™¤æ‰€æœ‰ï¼‰</param>
+    public void RemoveBuff(BuffType type, int removeLevel = 1)
     {
-        if (type == BuffType.none) return;//½«Buff¸ÄÎªnoneÀàĞÍ¿ÉÒÔÈ¡ÏûÒÆ³ı
+        if (type == BuffType.none) return;//å°†Buffæ”¹ä¸ºnoneç±»å‹å¯ä»¥å–æ¶ˆç§»é™¤
 
         ProcessBuff(UseTypeGetBuffList(type), buffList =>
         {
-            
             foreach (Buff b in buffList)
             {
-                if(b.type == type && b.level > 0)
+                if (b.type == type && b.level > 0)
                 {
-                    b.RemoveEffect();
-                    b.level--;
+                    //è´Ÿæ•°åˆ™ç§»é™¤æ‰€æœ‰å±‚æ•°
+                    int actualRemoveLevel = removeLevel < 0 ? b.level : removeLevel;
+                    actualRemoveLevel = Mathf.Min(actualRemoveLevel, b.level);
+
+                    // å¾ªç¯ç§»é™¤æŒ‡å®šå±‚æ•°ï¼Œæ¯å±‚éƒ½è§¦å‘RemoveEffect
+                    for (int i = 0; i < actualRemoveLevel; i++)
+                    {
+                        if (b.level <= 0) break;//æˆ‘è¿˜æ˜¯ä¸æ”¾å¿ƒåšäº†ä¸ªä¿é™©
+
+                        b.RemoveEffect();
+                        b.level--;
+                    }
                 }
             }
         });
     }
 
+
+
     /// <summary>
-    /// »ñÈ¡Ò»¸ö¿ÉÌí¼ÓµÄËæ»úµÄBuff
+    /// è·å–ä¸€ä¸ªå¯æ·»åŠ çš„éšæœºçš„Buff
     /// </summary>
-    /// <param name="isPositive">ÊÇ·ñÎªÔöÒæ</param>
-    /// <returns>tureÔò·µ»ØÔöÒæ£¬falseÔò·µ»Ø¼õÒæ</returns>
+    /// <param name="isPositive">æ˜¯å¦ä¸ºå¢ç›Š</param>
+    /// <returns>tureåˆ™è¿”å›å¢ç›Šï¼Œfalseåˆ™è¿”å›å‡ç›Š</returns>
     public BuffType GetRandomBuffType(bool isPositive)
     {
-        //¿ÉÒÔÌí¼ÓµÄbuffÀàĞÍÁĞ±í
+        //å¯ä»¥æ·»åŠ çš„buffç±»å‹åˆ—è¡¨
         List<BuffType> typeList = new List<BuffType>();
 
         ProcessBuff(UseBoolGetBuffList(isPositive), list => 
         { 
             foreach(Buff b in list)
             {
-                if (b.level < b.maxLevel)//µ±Ç°µÈ¼¶Ã»µ½×î´óµÈ¼¶¾Í¿ÉÒÔÌí¼Ó
+                if (b.level < b.maxLevel)//å½“å‰ç­‰çº§æ²¡åˆ°æœ€å¤§ç­‰çº§å°±å¯ä»¥æ·»åŠ 
                     typeList.Add(b.type);
             }
         });
 
-        //Èç¹ûÃ»ÓĞ¿ÉÌí¼ÓµÄBuff£¬·µ»Ønone
+        //å¦‚æœæ²¡æœ‰å¯æ·»åŠ çš„Buffï¼Œè¿”å›none
         if (typeList.Count == 0)
             return BuffType.none;
 
@@ -110,25 +130,25 @@ public partial class BuffManager : MonoBehaviour
     }
 
     /// <summary>
-    /// »ñÈ¡Ò»¸ö¿ÉÒÆ³ıµÄËæ»úµÄBuff
+    /// è·å–ä¸€ä¸ªå¯ç§»é™¤çš„éšæœºçš„Buff
     /// </summary>
-    /// <param name="isPositive">ÊÇ·ñÎªÔöÒæ</param>
-    /// <returns>tureÔò·µ»ØÔöÒæ£¬falseÔò·µ»Ø¼õÒæ</returns>
+    /// <param name="isPositive">æ˜¯å¦ä¸ºå¢ç›Š</param>
+    /// <returns>tureåˆ™è¿”å›å¢ç›Šï¼Œfalseåˆ™è¿”å›å‡ç›Š</returns>
     public BuffType GetRandomCanRemoveBuffType(bool isPositive)
     {
-        //¿ÉÒÔÒÆ³ıµÄbuffÀàĞÍÁĞ±í
+        //å¯ä»¥ç§»é™¤çš„buffç±»å‹åˆ—è¡¨
         List<BuffType> typeList = new List<BuffType>();
 
         ProcessBuff(UseBoolGetBuffList(isPositive), buffList =>
         {
             foreach (Buff b in buffList)
             {
-                if (b.level > 0)//µ±Ç°µÈ¼¶´óÓÚ0¼¶¾Í¿ÉÒÔÒÆ³ı
+                if (b.level > 0)//å½“å‰ç­‰çº§å¤§äº0çº§å°±å¯ä»¥ç§»é™¤
                     typeList.Add(b.type);
             }
         });
 
-        //Èç¹ûÃ»ÓĞ¿ÉÒÆ³ıµÄBuff£¬·µ»Ønone
+        //å¦‚æœæ²¡æœ‰å¯ç§»é™¤çš„Buffï¼Œè¿”å›none
         if (typeList.Count == 0)
             return BuffType.none;
 
@@ -137,10 +157,10 @@ public partial class BuffManager : MonoBehaviour
     }
 
     /// <summary>
-    /// »ñÈ¡ÔöÒæ»ò¼õÒæµÄÊıÁ¿
+    /// è·å–å¢ç›Šæˆ–å‡ç›Šçš„æ•°é‡
     /// </summary>
-    /// <param name="isPositive">ÊÇ·ñÎªÔöÒæ</param>
-    /// <returns>tureÔò·µ»ØÔöÒæÊıÁ¿£¬falseÔò·µ»Ø¼õÒæÊıÁ¿</returns>
+    /// <param name="isPositive">æ˜¯å¦ä¸ºå¢ç›Š</param>
+    /// <returns>tureåˆ™è¿”å›å¢ç›Šæ•°é‡ï¼Œfalseåˆ™è¿”å›å‡ç›Šæ•°é‡</returns>
     public int CountBuff(bool isPositive)
     {
         int count = 0;
@@ -154,38 +174,56 @@ public partial class BuffManager : MonoBehaviour
         });
         return count;
     }
-}
 
-//Ò»Ğ©´ò°üµÄĞ¡·½·¨
-public partial class BuffManager
-{
     /// <summary>
-    /// ¸ù¾İBuffÀàĞÍ»ñÈ¡¶ÔÓ¦µÄ´æ´¢ÁĞ±í
+    /// è¿”è¿˜æŒ‡å®šç±»å‹çš„Buffå®ä¾‹
     /// </summary>
-    /// <param name="type">BuffÀàĞÍ</param>
-    /// <returns>ÔöÒæBuff·µ»ØbuffsÁĞ±í£¬¼õÒæBuff·µ»ØdeBuffsÁĞ±í</returns>
+    /// <param name="buffType">è¿”è¿˜çš„Buffç±»å‹</param>
+    public Buff GetBuff(BuffType buffType)
+    {
+        if(buffType == BuffType.none) return null;
+        List<Buff> targetList = UseTypeGetBuffList(buffType);
+
+        foreach (Buff buff in targetList)
+        {
+            if (buff.type == buffType)
+            {
+                return buff;
+            }
+        }
+        Debug.LogWarning($"BuffManagerï¼šæœªæ‰¾åˆ°ç±»å‹ä¸º {buffType} çš„Buffå®ä¾‹ï¼");
+        return null;
+    }
+    #endregion
+    #region è¾…åŠ©æ–¹æ³•
+    /// <summary>
+    /// æ ¹æ®Buffç±»å‹è·å–å¯¹åº”çš„å­˜å‚¨åˆ—è¡¨
+    /// </summary>
+    /// <param name="type">Buffç±»å‹</param>
+    /// <returns>å¢ç›ŠBuffè¿”å›buffsåˆ—è¡¨ï¼Œå‡ç›ŠBuffè¿”å›deBuffsåˆ—è¡¨</returns>
     public List<Buff> UseTypeGetBuffList(BuffType type)
     {
         return (int)type <= 100 ? deBuffs : buffs;
     }
 
     /// <summary>
-    /// ¸ù¾İbool»ñÈ¡¶ÔÓ¦µÄ´æ´¢ÁĞ±í
+    /// æ ¹æ®boolè·å–å¯¹åº”çš„å­˜å‚¨åˆ—è¡¨
     /// </summary>
-    /// <param name="isPositive">ÊÇ·ñÎªÔöÒæ</param>
-    /// <returns>true·µ»ØbuffsÁĞ±í£¬false·µ»ØdeBuffsÁĞ±í</returns>
+    /// <param name="isPositive">æ˜¯å¦ä¸ºå¢ç›Š</param>
+    /// <returns>trueè¿”å›buffsåˆ—è¡¨ï¼Œfalseè¿”å›deBuffsåˆ—è¡¨</returns>
     public List<Buff> UseBoolGetBuffList(bool isPositive)
     {
         return isPositive ? buffs : deBuffs;
     }
 
     /// <summary>
-    /// ´¦ÀíBuff²Ù×÷µÄÍ¨ÓÃ·½·¨
+    /// å¤„ç†Buffæ“ä½œçš„é€šç”¨æ–¹æ³•
     /// </summary>
-    /// <param name="buffList">Òª²Ù×÷µÄBuffÁĞ±í</param>
-    /// <param name="processor">´¦ÀíÂß¼­Î¯ÍĞ£¬½ÓÊÕĞèÒª´¦ÀíµÄÁĞ±í</param>
+    /// <param name="buffList">è¦æ“ä½œçš„Buffåˆ—è¡¨</param>
+    /// <param name="processor">å¤„ç†é€»è¾‘å§”æ‰˜ï¼Œæ¥æ”¶éœ€è¦å¤„ç†çš„åˆ—è¡¨</param>
     public void ProcessBuff(List<Buff> buffList, Action<List<Buff>> processor)
     {
         processor(buffList);
     }
+    #endregion
 }

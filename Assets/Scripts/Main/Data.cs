@@ -1,19 +1,19 @@
-using System.Collections;
+ï»¿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using static UnityEditor.LightingExplorerTableColumn;
 
 public class Data
 {
-    public float baseValue;//»ù´¡Êı¾İ
+    public float baseValue;//åŸºç¡€æ•°æ®
 
-    // ¼Ó³ÉÈİÆ÷£ºKey=Î¨Ò»±êÊ¶£¨ÈçÒÅÎïID¡¢BuffÊµÀı¡¢¼¼ÄÜID£©£¬Value=¸Ã±êÊ¶¶ÔÓ¦µÄËùÓĞ¼Ó³É£¨°´ÀàĞÍ·Ö£©
-    // ÓÃDictionary±£Ö¤"Ò»¸ö±êÊ¶¶ÔÓ¦Ò»×é¼Ó³É"£¬ÒÆ³ıÊ±Ö±½ÓÉ¾Key¼´¿É
-    //readonly Ö»¶ÁĞŞÊÎ·û
-    //¸ø±äÁ¿¼ÓÁËÕâ¸ö±êÊ¶ºó£¬±äÁ¿Ö»ÄÜÔÚ ÉùÃ÷Ê± »ò ¹¹Ôìº¯ÊıÀï ¸³Öµ£¬Ö®ºóÔÙÒ²²»ÄÜĞŞ¸Ä¡£
+    // åŠ æˆå®¹å™¨ï¼šKey=å”¯ä¸€æ ‡è¯†ï¼ˆå¦‚é—ç‰©IDã€Buffå®ä¾‹ã€æŠ€èƒ½IDï¼‰ï¼ŒValue=è¯¥æ ‡è¯†å¯¹åº”çš„æ‰€æœ‰åŠ æˆï¼ˆæŒ‰ç±»å‹åˆ†ï¼‰
+    // ç”¨Dictionaryä¿è¯"ä¸€ä¸ªæ ‡è¯†å¯¹åº”ä¸€ç»„åŠ æˆ"ï¼Œç§»é™¤æ—¶ç›´æ¥åˆ Keyå³å¯
+    //readonly åªè¯»ä¿®é¥°ç¬¦
+    //ç»™å˜é‡åŠ äº†è¿™ä¸ªæ ‡è¯†åï¼Œå˜é‡åªèƒ½åœ¨ å£°æ˜æ—¶ æˆ– æ„é€ å‡½æ•°é‡Œ èµ‹å€¼ï¼Œä¹‹åå†ä¹Ÿä¸èƒ½ä¿®æ”¹ã€‚
     public readonly Dictionary<object, Dictionary<AdditiveType, float>> additives = new();
 
-    //µ¥¶À³ËÇø
+    //å•ç‹¬ä¹˜åŒº
     public readonly Dictionary<object, float> extMultiZones = new();
 
     public Data(float baseValue)
@@ -21,48 +21,49 @@ public class Data
         this.baseValue = baseValue;
     }
 
-    /// <returns>ĞŞÕıºóµÄÊıÖµ(float)</returns>
+    /// <returns>ä¿®æ­£åçš„æ•°å€¼(float)</returns>
 
     public float Value()
     {
-        //¼ÆËã³ËÇøÇ°¼Ó·¨
+        //è®¡ç®—ä¹˜åŒºå‰åŠ æ³•
         float preAddTotal = CalculateAdditiveTotal(AdditiveType.PreAdd);
-        //¼ÆËã³ËÇø×ÜÏµÊı
+        //è®¡ç®—ä¹˜åŒºæ€»ç³»æ•°
         float normalMultiTotal = 1 + CalculateAdditiveTotal(AdditiveType.Multi);
 
-        //¼ÆËãµ½ÆÕÍ¨³ËÇøµÄÖĞ¼ä½á¹û
+        //è®¡ç®—åˆ°æ™®é€šä¹˜åŒºçš„ä¸­é—´ç»“æœ
         float middleValue = (baseValue + preAddTotal) * normalMultiTotal;
 
-        //¼ÆËãµ¥¶À³ËÇø
+        //è®¡ç®—å•ç‹¬ä¹˜åŒº
         foreach (var (_, multiValue) in extMultiZones)
         {
-            middleValue *= (multiValue); // Ã¿¸öµ¥¶À³ËÇø¶¼ÊÇ (ÏµÊı) Ïà³Ë[Ã»ÓĞ+1!]
+            middleValue *= (multiValue); // æ¯ä¸ªå•ç‹¬ä¹˜åŒºéƒ½æ˜¯ (ç³»æ•°) ç›¸ä¹˜[æ²¡æœ‰+1!]
         }
 
-        //¼ÆËã³ËÇøºó¼Ó·¨
+        //è®¡ç®—ä¹˜åŒºååŠ æ³•
         float postAddTotal = CalculateAdditiveTotal(AdditiveType.PostAdd);
 
-        // ×îÖÕ¹«Ê½£º(»ù´¡Öµ + ³ËÇ°¼Ó×ÜºÍ) * ³ËÇø×ÜÏµÊı + ³Ëºó¼Ó×ÜºÍ
-        return middleValue + postAddTotal;
+        // æœ€ç»ˆå…¬å¼ï¼š(åŸºç¡€å€¼ + ä¹˜å‰åŠ æ€»å’Œ) * ä¹˜åŒºæ€»ç³»æ•° + ä¹˜ååŠ æ€»å’Œ
+        float finalValue =  middleValue + postAddTotal;
+        return finalValue < 0 ? 0 : finalValue;
     }
 
-    /// <returns>ĞŞÕıºóµÄÊıÖµ(int)</returns>
+    /// <returns>ä¿®æ­£åçš„æ•°å€¼(int)</returns>
     public int ValueI()
     {
         return Mathf.RoundToInt(Value());
     }
 
     /// <summary>
-    /// ¸¨Öú£º¼ÆËãÄ³Àà¼Ó³ÉµÄ×ÜºÍ
+    /// è¾…åŠ©ï¼šè®¡ç®—æŸç±»åŠ æˆçš„æ€»å’Œ
     /// </summary>
-    /// <param name="type">¼Ó³ÉÀàĞÍÃ¶¾Ù</param>
+    /// <param name="type">åŠ æˆç±»å‹æšä¸¾</param>
     /// <returns></returns>
     private float CalculateAdditiveTotal(AdditiveType type)
     {
         float total = 0;
         foreach (var (_, typeValueDict) in additives)
         {
-            // Èô¸Ã±êÊ¶ÓĞµ±Ç°ÀàĞÍµÄ¼Ó³É£¬ÀÛ¼Ó
+            // è‹¥è¯¥æ ‡è¯†æœ‰å½“å‰ç±»å‹çš„åŠ æˆï¼Œç´¯åŠ 
             if (typeValueDict.TryGetValue(type, out float value))
                 total += value;
         }
@@ -70,15 +71,15 @@ public class Data
     }
 
     /// <summary>
-    /// Ìí¼Ó¼Ó³É£¨ÒÅÎï/¼¼ÄÜ/BuffÍ¨ÓÃ£©
+    /// æ·»åŠ åŠ æˆï¼ˆé—ç‰©/æŠ€èƒ½/Buffé€šç”¨ï¼‰
     /// </summary>
-    /// <param name="key">Î¨Ò»±êÊ¶£¨ÒÅÎïÊµÀı/¼¼ÄÜID×Ö·û´®/BuffÊµÀı£©</param>
-    /// <param name="type">¼Ó³ÉÀàĞÍ</param>
-    /// <param name="value">¼Ó³ÉÊıÖµ£¨³ËÇø´«Èë0.2´ú±í+20%£©</param>
+    /// <param name="key">å”¯ä¸€æ ‡è¯†ï¼ˆé—ç‰©å®ä¾‹/æŠ€èƒ½IDå­—ç¬¦ä¸²/Buffå®ä¾‹ï¼‰</param>
+    /// <param name="type">åŠ æˆç±»å‹</param>
+    /// <param name="value">åŠ æˆæ•°å€¼ï¼ˆä¹˜åŒºä¼ å…¥0.2ä»£è¡¨+20%ï¼‰</param>
     public void AddAdditive(object key, AdditiveType type, float value)
     {
-        // Èô¸ÃkeyÎŞ¼ÇÂ¼£¬ĞÂ½¨Ò»¸öÀàĞÍ-ÊıÖµ×Öµä
-        // ÓÃ ×Öµä[key] = Öµ µÄÓï·¨Ê±£¬Èç¹û key ²»´æÔÚ£¬×Öµä»á×Ô¶¯ĞÂÔöÕâ¸ö key£¬²¢°Ñ Öµ °ó¶¨¸øËü
+        // è‹¥è¯¥keyæ— è®°å½•ï¼Œæ–°å»ºä¸€ä¸ªç±»å‹-æ•°å€¼å­—å…¸
+        // ç”¨ å­—å…¸[key] = å€¼ çš„è¯­æ³•æ—¶ï¼Œå¦‚æœ key ä¸å­˜åœ¨ï¼Œå­—å…¸ä¼šè‡ªåŠ¨æ–°å¢è¿™ä¸ª keyï¼Œå¹¶æŠŠ å€¼ ç»‘å®šç»™å®ƒ
         if (!additives.ContainsKey(key))
         {
             additives[key] = new Dictionary<AdditiveType, float>();
@@ -87,10 +88,10 @@ public class Data
     }
 
     /// <summary>
-    /// Ìí¼Óµ¥¶À³ËÇø¼Ó³É£¨ÒÅÎï/¼¼ÄÜ/BuffÍ¨ÓÃ£©
+    /// æ·»åŠ å•ç‹¬ä¹˜åŒºåŠ æˆï¼ˆé—ç‰©/æŠ€èƒ½/Buffé€šç”¨ï¼‰
     /// </summary>
-    /// <param name="key">Î¨Ò»±êÊ¶£¨ÒÅÎïÊµÀı/¼¼ÄÜID×Ö·û´®/BuffÊµÀı£©</param>
-    /// <param name="value">¼Ó³ÉÊıÖµ£¨³ËÇø´«Èë0.2´ú±í+20%£©</param>
+    /// <param name="key">å”¯ä¸€æ ‡è¯†ï¼ˆé—ç‰©å®ä¾‹/æŠ€èƒ½IDå­—ç¬¦ä¸²/Buffå®ä¾‹ï¼‰</param>
+    /// <param name="value">åŠ æˆæ•°å€¼ï¼ˆä¹˜åŒºä¼ å…¥0.2ä»£è¡¨+20%ï¼‰</param>
     public void AddExtMultiZones(object key, float value)
     {
         if (key == null) return;
@@ -98,10 +99,10 @@ public class Data
     }
 
     /// <summary>
-    /// ÒÆ³ı¼Ó³É£¨ÒÅÎïĞ¶ÏÂ/¼¼ÄÜ½áÊø/BuffÏûÊ§Ê±µ÷ÓÃ£©
+    /// ç§»é™¤åŠ æˆï¼ˆé—ç‰©å¸ä¸‹/æŠ€èƒ½ç»“æŸ/Buffæ¶ˆå¤±æ—¶è°ƒç”¨ï¼‰
     /// </summary>
-    /// <param name="key">Ìí¼ÓÊ±ÓÃµÄÎ¨Ò»±êÊ¶£¨±ØĞëºÍAddÊ±Ò»ÖÂ£©</param>
-    /// <param name="isextMultiZones">ÊÇ·ñÊÇÉ¾³ıµ¥¶À³ËÇø¼Ó³É</param>
+    /// <param name="key">æ·»åŠ æ—¶ç”¨çš„å”¯ä¸€æ ‡è¯†ï¼ˆå¿…é¡»å’ŒAddæ—¶ä¸€è‡´ï¼‰</param>
+    /// <param name="isextMultiZones">æ˜¯å¦æ˜¯åˆ é™¤å•ç‹¬ä¹˜åŒºåŠ æˆ</param>
     public void RemoveAdditive(object key,bool isextMultiZones = false)
     {
         if (isextMultiZones)
@@ -111,7 +112,7 @@ public class Data
     }
 
     /// <summary>
-    /// Çå¿ÕËùÓĞ¼Ó³É£¨ÈçÕ½¶·½áÊøÖØÖÃ£©
+    /// æ¸…ç©ºæ‰€æœ‰åŠ æˆï¼ˆå¦‚æˆ˜æ–—ç»“æŸé‡ç½®ï¼‰
     /// </summary>
     public void ClearAllAdditives()
     {

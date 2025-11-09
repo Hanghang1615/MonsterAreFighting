@@ -1,18 +1,23 @@
-using System.Collections;
+ï»¿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
 public class Strength_Buff : Buff
 {
+    public override string description
+    {
+        get
+        {
+            return "+20%æ”»å‡»åŠ›";
+        }
+    }
     public Strength_Buff(Monster onwer, BuffType type, int maxLevel = 1, int times = -1) : base(onwer, type, maxLevel, times)
     {
-        description = "+20%¹¥»÷Á¦";
-        buffname = "Ç¿Á¦";
+        buffname = "å¼ºåŠ›";
     }
 
     public override void AddEffect()
     {
-        base.AddEffect();
         if (level >= maxLevel) return;
 
         float addValue = 0;
@@ -33,8 +38,6 @@ public class Strength_Buff : Buff
 
     public override void RemoveEffect()
     {
-        base.RemoveEffect();
-
         owner.attack.RemoveAdditive(this);
     }
 }

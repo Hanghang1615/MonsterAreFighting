@@ -1,3 +1,4 @@
+ï»¿using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -16,70 +17,93 @@ public class Team
     }
 
     /// <summary>
-    /// ³õÊ¼»¯
+    /// åˆå§‹åŒ–
     /// </summary>
     public void Initialize()
     {
         isOver = false;
-        foreach (Monster monster in monsterList)
-        {
-            monster.Initialize();
-        }
+        ExecuteForAllMonsters((monster) => monster.Initialize());
     }
 
     /// <summary>
-    /// Õ½¶·¿ªÊ¼
+    /// æˆ˜æ–—å¼€å§‹
     /// </summary>
     public void BattleStart()
     {
-        foreach (Monster monster in monsterList)
-        {
-            monster.BattleStart();
-        }
+        ExecuteForAllMonsters((monster) => monster.BattleStart());
     }
 
     /// <summary>
-    /// »ØºÏ¿ªÊ¼
+    /// å›åˆå¼€å§‹
     /// </summary>
     public void RoundStart()
     {
         if(AllIsDead()) isOver = true;
         if (isOver) return;
         combo = 0;
-        foreach (Monster monster in monsterList)
-        {
-            monster.RoundStart();
-        }
+        ExecuteForAllMonsters((monster) => monster.RoundStart());
     }
 
     /// <summary>
-    /// Ñ¡Ôñ¶ÔÕ½¶ÓÎé
+    /// é€‰æ‹©å¯¹æˆ˜é˜Ÿä¼
     /// </summary>
-    /// <param name="other">¶ÔÕ½µÄ¶ÓÎé</param>
+    /// <param name="other">å¯¹æˆ˜çš„é˜Ÿä¼</param>
     public void SetOtherTeam(Team other)
     {
         this.other = other;
+        ExecuteForAllMonsters((monster) => monster.otherteam = other);
     }
 
     /// <summary>
-    /// Ëæ»ú·µ»ØÒ»¸ö»¹»î×ÅµÄÄ§Îï
+    /// éšæœºè¿”å›ä¸€ä¸ªè¿˜æ´»ç€çš„é­”ç‰©
     /// </summary>
-    /// <returns>´æ»îµÄËæ»úÄ§Îï£¨ÎŞ´æ»îÊ±·µ»Ønull£©</returns>
+    /// <returns>å­˜æ´»çš„éšæœºé­”ç‰©ï¼ˆæ— å­˜æ´»æ—¶è¿”å›nullï¼‰</returns>
     public Monster GetRandomAliveMonster()
     {
         if(AllIsDead())return null;
-        // É¸Ñ¡³öËùÓĞ´æ»îµÄÄ§Îï
+        // ç­›é€‰å‡ºæ‰€æœ‰å­˜æ´»çš„é­”ç‰©
         List<Monster> aliveMonsters = monsterList.FindAll(monster => !monster.isAlive);
 
-        // Ëæ»úÑ¡È¡Ò»¸ö´æ»îÄ§Îï£¨Ê¹ÓÃUnityµÄRandomÀà±£Ö¤Ëæ»úĞÔ£©
-        int randomIndex = Random.Range(0, aliveMonsters.Count);
+        // éšæœºé€‰å–ä¸€ä¸ªå­˜æ´»é­”ç‰©ï¼ˆä½¿ç”¨Unityçš„Randomç±»ä¿è¯éšæœºæ€§ï¼‰
+        int randomIndex = UnityEngine.Random.Range(0, aliveMonsters.Count);
         return aliveMonsters[randomIndex];
     }
 
     /// <summary>
-    /// ÊÇ·ñÈ«²¿ËÀÍö
+    /// è·å–æŒ‡å®šç±»å‹çš„ä¸€ä¸ªé­”ç‰©
     /// </summary>
-    /// <returns>¶ÓÎéÖĞËùÓĞÄ§ÎïÈ«²¿ËÀÍö·µ»¹true,·ñÔò·µ»¹false</returns>
+    /// <param name="type">é€‰æ‹©çš„ç±»å‹</param>
+    /// <returns>monsterListä¸­æŒ‡å®šç±»å‹çš„Monsterå¯¹è±¡</returns>
+    public Monster GetMonster(ChooseMonsterType type)
+    {
+        switch (type)
+        {
+            case ChooseMonsterType.HealthMax:
+                Monster monster_HPmax = monsterList[0];
+                foreach (Monster m in monsterList)
+                {
+                    if (m.health > monster_HPmax.health)
+                        monster_HPmax = m;
+                }
+                return monster_HPmax;
+
+            case ChooseMonsterType.HealthMin:
+                Monster monster_HPmin = monsterList[0];
+                foreach (Monster m in monsterList)
+                {
+                    if (m.health < monster_HPmin.health)
+                        monster_HPmin = m;
+                }
+                return monster_HPmin;
+
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// æ˜¯å¦å…¨éƒ¨æ­»äº¡
+    /// </summary>
+    /// <returns>é˜Ÿä¼ä¸­æ‰€æœ‰é­”ç‰©å…¨éƒ¨æ­»äº¡è¿”è¿˜true,å¦åˆ™è¿”è¿˜false</returns>
     public bool AllIsDead()
     {
         bool allIsDead = true;
@@ -89,4 +113,31 @@ public class Team
         }
         return allIsDead;
     }
+
+    /// <summary>
+    /// è®©é˜Ÿä¼ä¸­æ‰€æœ‰å­˜æ´»çš„é­”ç‰©æ‰§è¡ŒåŒä¸€ä¸ªæ— å‚æ–¹æ³•
+    /// </summary>
+    /// <param name="action">è¦æ‰§è¡Œçš„é­”ç‰©æ–¹æ³•ï¼ˆä¾‹ï¼šmonster => monster.YourMethod()ï¼‰</param>
+    public void ExecuteForAllMonsters(Action<Monster> action)
+    {
+        if (isOver) return;
+        foreach (Monster monster in monsterList)
+        {
+            if (monster.isAlive)
+            {
+                action?.Invoke(monster);
+            }
+        }
+    }
+    /*
+    ä½¿ç”¨ç¤ºä¾‹ï¼š
+    Team myTeam = new Team();
+
+    è®©é˜Ÿä¼ä¸­æ‰€æœ‰æ´»ç€çš„é­”ç‰©ï¼Œéƒ½æ·»åŠ 3å±‚ç€ç«å‡ç›Š
+    myTeam.ExecuteForAllMonsters((monster) => 
+    {
+        monster.AddBuff(null, BuffType.fire, 3);
+    });
+    */
+
 }

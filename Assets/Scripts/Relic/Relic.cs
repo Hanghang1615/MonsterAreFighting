@@ -1,65 +1,73 @@
-using System;
+ï»¿using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// ÒÅÎï
+/// é—ç‰©
 /// </summary>
-public class Relic : MonoBehaviour
+public abstract class Relic : MonoBehaviour
 {
     public Monster owner;
-    public int price;
-    public string description = "Î´ÖªĞ§¹û";//ÃèÊö
-    public string relicName = "Î´ÖªÒÅÎï";//Ãû×Ö
-    public bool isEquipped = false; // ×°±¸×´Ì¬£¨¹«¿ªÖ»¶Á£¬ÄÚ²¿¿ØÖÆ£©
+    public int price = 10;
+    public Rarity rarity = Rarity.White;
+    public virtual string description
+    {
+        get
+        {
+            return "æœªçŸ¥æ•ˆæœ";
+        }
+
+    }
+    public string relicName = "æœªçŸ¥é—ç‰©";//åå­—
+    public bool isEquipped = false; // è£…å¤‡çŠ¶æ€
 
     /// <summary>
-    /// ×°±¸Ê±
+    /// è£…å¤‡æ—¶
     /// </summary>
-    /// <param name="monster">Ğ¯´ø´ËÒÅÎïµÄÄ§Îï</param>
+    /// <param name="monster">æºå¸¦æ­¤é—ç‰©çš„é­”ç‰©</param>
     public virtual bool OnEquip(Monster monster)
     {
         if (monster == null || !monster.isAlive || isEquipped)
         {
-            Debug.LogWarning($"[{relicName}] ×°±¸Ê§°Ü£¡×°±¸ÕßÎŞĞ§»òÒÑ×°±¸");
+            Debug.LogWarning($"[{relicName}] è£…å¤‡å¤±è´¥ï¼è£…å¤‡è€…æ— æ•ˆæˆ–å·²è£…å¤‡");
             return false;
         }
         owner = monster;
         isEquipped = true;
 
-        // ¶©ÔÄ×°±¸ÕßµÄÊÂ¼ş£¨ºÍ EventAggregator ÅäºÏ£¬ÊµÏÖÒÅÎïĞ§¹û£©
+        // è®¢é˜…è£…å¤‡è€…çš„äº‹ä»¶ï¼ˆå’Œ EventAggregator é…åˆï¼Œå®ç°é—ç‰©æ•ˆæœï¼‰
         SubscribeToOwnerEvents();
 
-        // ´òÓ¡×°±¸ÈÕÖ¾
-        Debug.Log($"[{relicName}] ÒÑ×°±¸¸ø {owner.mName}£¡");
+        // æ‰“å°è£…å¤‡æ—¥å¿—
+        Debug.Log($"[{relicName}] å·²è£…å¤‡ç»™ {owner.mName}ï¼");
 
-        // ´¥·¢×°±¸³É¹¦ÊÂ¼ş
-        OnRelicEquipped?.Invoke(this, owner);
+        //è§¦å‘è£…å¤‡æˆåŠŸäº‹ä»¶
+        //OnRelicEquipped?.Invoke(this, owner);
 
         return true;
     }
 
     /// <summary>
-    /// ÒÆ³ıÊ±
+    /// ç§»é™¤æ—¶
     /// </summary>
     public virtual bool OnUnequip()
     {
-        // ÊÇ·ñÒÑ×°±¸
+        // æ˜¯å¦å·²è£…å¤‡
         if (!isEquipped || owner == null)
         {
-            Debug.LogWarning($"[{relicName}] Ğ¶ÏÂÊ§°Ü£¡Î´×°±¸»òËùÓĞÕßÎŞĞ§");
+            Debug.LogWarning($"[{relicName}] å¸ä¸‹å¤±è´¥ï¼æœªè£…å¤‡æˆ–æ‰€æœ‰è€…æ— æ•ˆ");
             return false;
         }
 
-        // È¡Ïû¶©ÔÄÊÂ¼ş
+        // å–æ¶ˆè®¢é˜…äº‹ä»¶
         UnsubscribeFromOwnerEvents();
-        Debug.Log($"[{relicName}] ÒÑ´Ó {owner.mName} Ğ¶ÏÂ£¡");
+        Debug.Log($"[{relicName}] å·²ä» {owner.mName} å¸ä¸‹ï¼");
 
-        // ´¥·¢Ğ¶ÏÂ³É¹¦ÊÂ¼ş
-        OnRelicUnequipped?.Invoke(this, owner);
+        // è§¦å‘å¸ä¸‹æˆåŠŸäº‹ä»¶
+        //OnRelicUnequipped?.Invoke(this, owner);
 
-        // ÖØÖÃ×´Ì¬
+        // é‡ç½®çŠ¶æ€
         owner = null;
         isEquipped = false;
 
@@ -67,24 +75,18 @@ public class Relic : MonoBehaviour
     }
 
     /// <summary>
-    /// <para>¶©ÔÄ×°±¸ÕßµÄÊÂ¼ş£¨ºËĞÄ£ºÒÅÎïĞ§¹ûÍ¨¹ıÊÂ¼ş´¥·¢£©</para>
-    /// <para>×ÓÀàÖØĞ´´Ë·½·¨£¬¶©ÔÄĞèÒªµÄÊÂ¼ş£¨Èç¼¼ÄÜÊ¹ÓÃ¡¢ÊÜÉË¡¢»ØÑªµÈ£©</para>
+    /// <para>è®¢é˜…è£…å¤‡è€…çš„äº‹ä»¶ï¼ˆæ ¸å¿ƒï¼šé—ç‰©æ•ˆæœé€šè¿‡äº‹ä»¶è§¦å‘ï¼‰</para>
+    /// <para>å­ç±»é‡å†™æ­¤æ–¹æ³•ï¼Œè®¢é˜…éœ€è¦çš„äº‹ä»¶ï¼ˆå¦‚æŠ€èƒ½ä½¿ç”¨ã€å—ä¼¤ã€å›è¡€ç­‰ï¼‰</para>
     /// </summary>
-    protected virtual void SubscribeToOwnerEvents()
-    {
-
-    }
+    protected abstract void SubscribeToOwnerEvents();
 
     /// <summary>
-    /// <para>È¡Ïû¶©ÔÄ×°±¸ÕßµÄÊÂ¼ş£¨±ØĞëÖØĞ´£¬±ÜÃâÄÚ´æĞ¹Â©£©</para>
+    /// <para>å–æ¶ˆè®¢é˜…è£…å¤‡è€…çš„äº‹ä»¶ï¼ˆå¿…é¡»é‡å†™ï¼Œé¿å…å†…å­˜æ³„æ¼ï¼‰</para>
     /// </summary>
-    protected virtual void UnsubscribeFromOwnerEvents()
-    {
-
-    }
+    protected abstract void UnsubscribeFromOwnerEvents();
 
     /// <summary>
-    /// ÒÅÎïÏú»ÙÊ±Ç¿ÖÆĞ¶ÏÂ£¨±ÜÃâÄÚ´æĞ¹Â©£©
+    /// é—ç‰©é”€æ¯æ—¶å¼ºåˆ¶å¸ä¸‹ï¼ˆé¿å…å†…å­˜æ³„æ¼ï¼‰
     /// </summary>
     protected virtual void OnDestroy()
     {
@@ -95,13 +97,13 @@ public class Relic : MonoBehaviour
     }
 
     /// <summary>
-    /// ÒÅÎï×°±¸³É¹¦ÊÂ¼ş
+    /// é—ç‰©è£…å¤‡æˆåŠŸäº‹ä»¶
     /// </summary>
-    public event Action<Relic, Monster> OnRelicEquipped;
+    //public event Action<Relic, Monster> OnRelicEquipped;
 
     /// <summary>
-    /// ÒÅÎïĞ¶ÏÂ³É¹¦ÊÂ¼ş
+    /// é—ç‰©å¸ä¸‹æˆåŠŸäº‹ä»¶
     /// </summary>
-    public event Action<Relic, Monster> OnRelicUnequipped;
+    //public event Action<Relic, Monster> OnRelicUnequipped;
 }
 

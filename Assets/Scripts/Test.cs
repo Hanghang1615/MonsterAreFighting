@@ -1,4 +1,4 @@
-using System.Collections;
+ï»¿using System.Collections;
 using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEditor.Experimental.GraphView;
@@ -11,43 +11,41 @@ public class Test : MonoBehaviour
     void Start()
     {
 
-        // ´´½¨Á½¸ö²»Í¬µÄ Monster ÊµÀı
-        //Monster attacker = new("¹¥»÷Ä§Îï");
-        //Monster target = new("ÊÜÉËÄ§Îï");
-        GameObject attackerObj = new GameObject("¹¥»÷Ä§Îï");
+        //åˆ›å»ºä¸¤ä¸ªä¸åŒçš„ Monster å®ä¾‹
+        //Monster attacker = new("æ”»å‡»é­”ç‰©");
+        //Monster target = new("å—ä¼¤é­”ç‰©");
+        GameObject attackerObj = new GameObject("æ”»å‡»é­”ç‰©");
         Monster attacker = attackerObj.AddComponent<Monster>();
-        attacker.mName = "¹¥»÷Ä§Îï";
+        attacker.mName = "æ”»å‡»é­”ç‰©";
 
-        GameObject targetObj = new GameObject("ÊÜÉËÄ§Îï");
+        GameObject targetObj = new GameObject("å—ä¼¤é­”ç‰©");
         Monster target = targetObj.AddComponent<Monster>();
-        target.mName = "ÊÜÉËÄ§Îï";
+        target.mName = "å—ä¼¤é­”ç‰©";
 
         attacker.Initialize();
         target.Initialize();
 
-        //Ñ§Ï°²âÊÔ¼¼ÄÜ
-        print("=== µÚÒ»²½£ºÎ´×°±¸ÒÅÎï£¬Ê¹ÓÃ¼¼ÄÜ£¨ÎŞ»ØÑª£©===");
-        print("Ó¦¸ÃÊÇÌí¼Ó³É¹¦");
-        attacker.AddSkill<TestSkill>();
+        Debug.Log($"<color=yellow>æ·»åŠ 20å±‚ç€ç«</color>");
+        target.buffManager.AddBuff(BuffType.fire, 20);
 
-        //Î´×°±¸ÒÅÎï£¬µÚÒ»´ÎÊ¹ÓÃ¼¼ÄÜ£¨ÑéÖ¤ÎŞ»ØÑª£©
-        print("Ó¦¸Ã³É¹¦Ê¹ÓÃ¼¼ÄÜ£¨Î´×°±¸ÒÅÎï£©");
-        attacker.health = 50;
-        Debug.Log($"<color=green>[Î´×°±¸ÒÅÎï] {attacker.mName} ³õÊ¼ÑªÁ¿£º{attacker.health}</color>");
-        attacker.UseSkill<TestSkill, Monster>(target);
-        print($"{target.mName}µÄÑªÁ¿Îª£º{target.health}");
-        Debug.Log($"<color=green>[Î´×°±¸ÒÅÎï] {attacker.mName} ¼¼ÄÜºóÑªÁ¿£º{attacker.health}£¨ÎŞ»ØÑª£¬ÑªÁ¿²»±ä£©</color>");
+        Debug.Log($"<color=red>{target.mName}è¡€é‡:{target.health}(500)</color>");
 
-        //´´½¨²¢×°±¸²âÊÔÒÅÎï
-        print("=== µÚ¶ş²½£º×°±¸ÒÅÎï£¬Ê¹ÓÃ¼¼ÄÜ£¨ÓĞ»ØÑª£©===");
-        attacker.AddRelic<TestRelic>();// ×°±¸¸ø¹¥»÷Õß
+        Debug.Log($"<color=yellow>å®é™…åº”è¯¥åªæœ‰10å±‚ç€ç«</color>");
+        Debug.Log($"{target.buffManager.GetBuff(BuffType.fire).description}");
 
-        //×°±¸ÒÅÎïºó£¬µÚ¶ş´ÎÊ¹ÓÃ¼¼ÄÜ£¨ÑéÖ¤»ØÑªÉúĞ§£©
-        print("\nÓ¦¸Ã³É¹¦Ê¹ÓÃ¼¼ÄÜ£¨ÒÑ×°±¸ÒÅÎï£©");
-        Debug.Log($"<color=green>[ÒÑ×°±¸ÒÅÎï] {attacker.mName} ¼¼ÄÜÇ°ÑªÁ¿£º{attacker.health}</color>");
-        attacker.UseSkill<TestSkill, Monster>(target);
-        print($"{target.mName}µÄÑªÁ¿Îª£º{target.health}");
-        Debug.Log($"<color=green>[ÒÑ×°±¸ÒÅÎï] {attacker.mName} ¼¼ÄÜºóÑªÁ¿£º{attacker.health}£¨Ó¦ÓĞ10µã»ØÑª£©</color>");
-        attacker.RemoveRelic<TestRelic>();// Ğ¶ÏÂÒÅÎï
+        Debug.Log($"<color=yellow>RoundStart</color>");
+        target.RoundStart();
+
+        Debug.Log($"<color=red>{target.mName}è¡€é‡:{target.health}(450)</color>");
+        Debug.Log($"<color=yellow>å®é™…åº”è¯¥åªæœ‰5å±‚ç€ç«</color>");
+        Debug.Log($"{target.buffManager.GetBuff(BuffType.fire).description}");
+
+        Debug.Log($"<color=yellow>RoundStart</color>");
+        target.RoundStart();
+
+        Debug.Log($"<color=red>{target.mName}è¡€é‡:{target.health}(425)</color>");
+        Debug.Log($"<color=yellow>å®é™…åº”è¯¥åªæœ‰2å±‚ç€ç«</color>");
+        Debug.Log($"{target.buffManager.GetBuff(BuffType.fire).description}");
+
     }
 }

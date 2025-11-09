@@ -1,37 +1,37 @@
-using System;
+ï»¿using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using static UnityEngine.GraphicsBuffer;
 
 /// <summary>
-/// Ä§Îï
+/// é­”ç‰©
 /// </summary>
-// »ù´¡
+// åŸºç¡€
 public partial class Monster : MonoBehaviour
 {
-    #region »ù´¡ÊôĞÔ
+    #region åŸºç¡€å±æ€§
     
     public readonly EventAggregator eventAggregator = new();
 
-    [Header("»ù´¡ÊôĞÔ")]
-    public Data maxHealth = new(500);   //×î´óÉúÃüÖµ
-    public Data maxMagic = new(120);    //×î´óÄ§Á¦Öµ
-    public Data attack = new(60);       //¹¥»÷Á¦
-    public Data defense = new(50);      //·ÀÓùÁ¦
-    public Data reMagic = new(40);      //Ä§Á¦»Ö¸´
-    public Data cure = new(50);         //ÖÎÓúÁ¦
-    public Data critRate = new(0.1f);   //±©»÷ÂÊ(f)
-    public Data critDamage = new(1.5f); //±©»÷ÉËº¦±¶ÂÊ(f)
-    public Data relief = new(0.2f);     //ÉËº¦¼õÃâ£¨Ëùµ½µÄÉËº¦=ÉËº¦-·ÀÓùÁ¦*ÉËº¦¼õÃâ£©(f)
-    public Data luck = new(1);          //ĞÒÔËÖµ(f)
-    public Data dodge = new(0);         //ÉÁ±ÜÂÊ(%)
-    public Data hitRate = new(100);     //ÃüÖĞÂÊ(%)
+    [Header("åŸºç¡€å±æ€§")]
+    public Data maxHealth = new(500);   //æœ€å¤§ç”Ÿå‘½å€¼
+    public Data maxMagic = new(120);    //æœ€å¤§é­”åŠ›å€¼
+    public Data attack = new(60);       //æ”»å‡»åŠ›
+    public Data defense = new(50);      //é˜²å¾¡åŠ›
+    public Data reMagic = new(40);      //é­”åŠ›æ¢å¤
+    public Data cure = new(50);         //æ²»æ„ˆåŠ›
+    public Data critRate = new(0.1f);   //æš´å‡»ç‡(f)
+    public Data critDamage = new(1.5f); //æš´å‡»ä¼¤å®³å€ç‡(f)
+    public Data relief = new(0.2f);     //ä¼¤å®³å‡å…ï¼ˆæ‰€åˆ°çš„ä¼¤å®³=ä¼¤å®³-é˜²å¾¡åŠ›*ä¼¤å®³å‡å…ï¼‰(f)
+    public Data luck = new(1);          //å¹¸è¿å€¼(f)
+    public Data dodge = new(0);         //é—ªé¿ç‡(%)
+    public Data hitRate = new(100);     //å‘½ä¸­ç‡(%)
 
-    public int exp = 0;//¾­Ñé
+    public int exp = 0;//ç»éªŒ
     public int level
     {
-        //Ö»¶Á£¬´Ón-1¼¶Éıµ½n¼¶ĞèÒª¾­Ñénµã
+        //åªè¯»ï¼Œä»n-1çº§å‡åˆ°nçº§éœ€è¦ç»éªŒnç‚¹
         get
         {
             if (exp <= 0) return 0;
@@ -41,32 +41,33 @@ public partial class Monster : MonoBehaviour
     }
 
 
-    public string mName = "¸¸Àà";
+    public string mName = "çˆ¶ç±»";
     public bool alreadyAttacked;
 
-    [Header("µ±Ç°×´Ì¬")]
+    [Header("å½“å‰çŠ¶æ€")]
     public int health;
     public int magic;
     public int shield;
     public bool isAlive;
 
-    [Header("ÔªËØÊôĞÔ")]
+    [Header("å…ƒç´ å±æ€§")]
     public readonly List<DamageType> weaknesses = new List<DamageType>();
     public readonly List<DamageType> resistances = new List<DamageType>();
 
     public BuffManager buffManager;
-    public readonly List<Skill> SkillList = new List<Skill>();//¼¼ÄÜÁĞ±í
-    public readonly List<Skill> AllSkillList = new List<Skill>();//×Ü¼¼ÄÜ³Ø
+    public readonly List<Skill> SkillList = new List<Skill>();//æŠ€èƒ½åˆ—è¡¨
+    public readonly List<Skill> AllSkillList = new List<Skill>();//æ€»æŠ€èƒ½æ± 
 
-    public int maxRelicCount = 3; // ×î´óĞ¯´øÒÅÎïÊıÁ¿
-    public readonly List<Relic> equippedRelics = new List<Relic>(); // ÒÑ×°±¸µÄÒÅÎïÁĞ±í
+    public int maxRelicCount = 3; // æœ€å¤§æºå¸¦é—ç‰©æ•°é‡
+    public readonly List<Relic> equippedRelics = new List<Relic>(); // å·²è£…å¤‡çš„é—ç‰©åˆ—è¡¨
 
-
+    public Team team;//æ‰€å±é˜Ÿä¼
+    public Team otherteam;//æ•Œæ–¹é˜Ÿä¼
 
     #endregion
     public Monster() { }
     /// <summary>
-    /// Ä§Îï³õÊ¼»¯
+    /// é­”ç‰©åˆå§‹åŒ–
     /// </summary>
     public virtual void Initialize()
     {
@@ -91,10 +92,12 @@ public partial class Monster : MonoBehaviour
         buffManager = new BuffManager(this);
         buffManager.initialize();
 
+        team = null;
+        otherteam = null;
     }
 
     /// <summary>
-    /// »ØºÏ¿ªÊ¼
+    /// å›åˆå¼€å§‹
     /// </summary>
     public virtual void RoundStart()
     {
@@ -105,7 +108,7 @@ public partial class Monster : MonoBehaviour
     }
 
     /// <summary>
-    /// Õ½¶·¿ªÊ¼
+    /// æˆ˜æ–—å¼€å§‹
     /// </summary>
     public virtual void BattleStart()
     {
@@ -113,44 +116,44 @@ public partial class Monster : MonoBehaviour
     }
 
     /// <summary>
-    /// Õ½¶·½áÊø
+    /// æˆ˜æ–—ç»“æŸ
     /// </summary>
     public virtual void BattleEnd() { }
 
     //private void Start() { }
 }
 
-//³£ÓÃ·½·¨
+//å¸¸ç”¨æ–¹æ³•
 public partial class Monster : MonoBehaviour, ITeamOrMonster
 {
-    #region »ù´¡·½·¨
+    #region åŸºç¡€æ–¹æ³•
     /// <summary>
-    /// ÊÜÉË
+    /// å—ä¼¤
     /// </summary>
-    /// <param name="cause">Ôì³ÉÉËº¦µÄÄ§Îï</param>
-    /// <param name="damage">ÉËº¦</param>
+    /// <param name="cause">é€ æˆä¼¤å®³çš„é­”ç‰©</param>
+    /// <param name="damage">ä¼¤å®³</param>
     public void Hurt(Monster cause, Damage damage,bool needPublish = true)
     {
         cause ??= Attacker.Instance;
         float damageValue = damage.value;
 
-        //ÉÁ±Ü
-        if (damage.canDodge && Lucky(dodge * luck, "ÉÁ±Ü")) 
+        //é—ªé¿
+        if (damage.canDodge && Lucky(dodge * luck, "é—ªé¿")) 
         {
-            print($" {mName} ¶ã¿ªÁË {cause.mName} µÄ¹¥»÷!");
+            print($" {mName} èº²å¼€äº† {cause.mName} çš„æ”»å‡»!");
             return;
         }
 
-        if (!damage.ignoreDefense)//Ã»ÓĞÎŞÊÓ·ÀÓùÁ¦µÄ»°
-            damageValue = Mathf.Floor(damageValue - defense * relief);//×ÔÉí·ÀÓùÁ¦¼õÉË
+        if (!damage.ignoreDefense)//æ²¡æœ‰æ— è§†é˜²å¾¡åŠ›çš„è¯
+            damageValue = Mathf.Floor(damageValue - defense * relief);//è‡ªèº«é˜²å¾¡åŠ›å‡ä¼¤
 
-        //¸ù¾İÉËº¦ÀàĞÍĞŞÕıÉËº¦
-        //Ã¿¸öÈõµãÀàĞÍÉËº¦x1.5
+        //æ ¹æ®ä¼¤å®³ç±»å‹ä¿®æ­£ä¼¤å®³
+        //æ¯ä¸ªå¼±ç‚¹ç±»å‹ä¼¤å®³x1.5
         float coef = 1;
         int weaknessCount = 0;
         int resistanceCount = 0;
 
-        //¼ÆËãÃ¿ÖÖÉËº¦ÀàĞÍ¶ÔÓ¦µÄÈõµãºÍ¿¹ĞÔÊıÁ¿
+        //è®¡ç®—æ¯ç§ä¼¤å®³ç±»å‹å¯¹åº”çš„å¼±ç‚¹å’ŒæŠ—æ€§æ•°é‡
         foreach (DamageType damageType in damage.type)
         {
             if (weaknesses.Contains(damageType))
@@ -166,8 +169,8 @@ public partial class Monster : MonoBehaviour, ITeamOrMonster
         damageValue *= coef;
         damage.value = damageValue;
 
-        /*´¥·¢ÊÜÉËµÄÆäËûÊÂ¼ş
-        HurtEvents?.Invoke(cause, out damage);//ÕâÑùĞ´¿ÉÒÔÊ¡È¥ÅĞ¶Ïnull*/
+        /*è§¦å‘å—ä¼¤çš„å…¶ä»–äº‹ä»¶
+        HurtEvents?.Invoke(cause, out damage);//è¿™æ ·å†™å¯ä»¥çœå»åˆ¤æ–­null*/
         if(needPublish)
         {
             var hurtArgs = new MonsterHurtEventArgs { cause = cause, damage = damage };
@@ -177,14 +180,14 @@ public partial class Monster : MonoBehaviour, ITeamOrMonster
 
         damage.value = Mathf.Max(0, damage.value);
 
-        print($" {mName} ÊÜµ½ÁË {cause.mName} µÄ {damageValue} µãÉËº¦");
+        print($" {mName} å—åˆ°äº† {cause.mName} çš„ {damageValue} ç‚¹ä¼¤å®³");
 
-        if (!damage.ignoreSheil)//Èç¹ûÃ»ÓĞÎŞÊÓ»¤¶ÜÖµ
+        if (!damage.ignoreSheil)//å¦‚æœæ²¡æœ‰æ— è§†æŠ¤ç›¾å€¼
         {
-            //¿ÛÑª¡¢¶Ü
-            if (shield >= damage.value)//¶Ü¹»³ĞÊÜÉËº¦
+            //æ‰£è¡€ã€ç›¾
+            if (shield >= damage.value)//ç›¾å¤Ÿæ‰¿å—ä¼¤å®³
                 shield -= (int)damage.value;
-            else//¶Ü²»¹»³ĞÊÜÉËº¦
+            else//ç›¾ä¸å¤Ÿæ‰¿å—ä¼¤å®³
             {
                 health -= (int)damage.value - shield;
                 shield = 0;
@@ -198,184 +201,199 @@ public partial class Monster : MonoBehaviour, ITeamOrMonster
     }
 
     /// <summary>
-    /// ¹¥»÷Ä³¸öÄ§Îï
+    /// æ”»å‡»æŸä¸ªé­”ç‰©
     /// </summary>
-    /// <param name="target">Ä¿±êÄ§Îï</param>
-    /// <param name="damage">¹¥»÷Êı¾İ</param>
+    /// <param name="target">ç›®æ ‡é­”ç‰©</param>
+    /// <param name="damage">æ”»å‡»æ•°æ®</param>
     public void Attack(Monster target, Damage damage)
     {
-        if (!Lucky(hitRate * luck, "ÃüÖĞ"))
+        if (!Lucky(hitRate * luck, "å‘½ä¸­"))
         {
-            print($" {mName} ´òÍáÁË...");
+            print($" {mName} æ‰“æ­ªäº†...");
             return;
         }
 
-        /*´¥·¢¹¥»÷µÄÆäËûÊÂ¼ş
+        /*è§¦å‘æ”»å‡»çš„å…¶ä»–äº‹ä»¶
         AttackEvents?.Invoke(target, out damage);*/
         var attackArgs = new MonsterAttackEventArgs { target = target, damage = damage };
         eventAggregator.Publish(ref attackArgs);
         damage = attackArgs.damage;
 
         damage.value = Mathf.Floor(damage.value);
-        print($" {mName} ¶Ô {target.mName} ·¢¶¯ÁËÉËº¦Îª {damage.value} µÄ¹¥»÷!");
+        print($" {mName} å¯¹ {target.mName} å‘åŠ¨äº†ä¼¤å®³ä¸º {damage.value} çš„æ”»å‡»!");
         target.Hurt(this, damage);
     }
 
     /// <summary>
-    /// ÖÎÁÆ
+    /// æ²»ç–—
     /// </summary>
-    /// <param name="cause">ÖÎÁÆ·¢ÆğÕß</param>
-    /// <param name="hp">ÖÎÁÆµÄÑªÁ¿</param>
+    /// <param name="cause">æ²»ç–—å‘èµ·è€…</param>
+    /// <param name="hp">æ²»ç–—çš„è¡€é‡</param>
     public void Heal(Monster cause, float hp)
     {
         if (!isAlive) return;
 
-        /*´¥·¢ÖÎÁÆµÄÆäËûÊÂ¼ş
+        /*è§¦å‘æ²»ç–—çš„å…¶ä»–äº‹ä»¶
         HealEvents?.Invoke(cause, out hp);*/
         var healArgs = new MonsterHealEventArgs { cause = cause, hp = hp };
         eventAggregator.Publish(ref healArgs);
         hp = healArgs.hp;
 
-        print($" {cause.mName} Îª {mName} »Ö¸´ÁË {hp} µãÉúÃüÖµ!");
+        print($" {cause.mName} ä¸º {mName} æ¢å¤äº† {hp} ç‚¹ç”Ÿå‘½å€¼!");
         health += (int)hp;
         health = Math.Min(health, maxHealth.ValueI());
     }
 
     /// <summary>
-    /// Ìí¼Ó»¤¶ÜÖµ
+    /// æ·»åŠ æŠ¤ç›¾å€¼
     /// </summary>
-    /// <param name="cause">ÒòÎªË­¼ÓµÄ»¤¶Ü</param>
-    /// <param name="s">Ìí¼ÓµÄ»¤¶ÜÖµ</param>
+    /// <param name="cause">å› ä¸ºè°åŠ çš„æŠ¤ç›¾</param>
+    /// <param name="s">æ·»åŠ çš„æŠ¤ç›¾å€¼</param>
     public void AddShield(Monster cause, float s)
     {
         if (!isAlive) return;
 
-        /*´¥·¢Ìí¼Ó»¤¶ÜÖµµÄÆäËûÊÂ¼ş
+        /*è§¦å‘æ·»åŠ æŠ¤ç›¾å€¼çš„å…¶ä»–äº‹ä»¶
         AddSheilEvents?.Invoke(cause, out s);*/
         var addSheilArgs = new MonsterAddSheilEventArgs { cause = cause, sheil = s };
         eventAggregator.Publish(ref addSheilArgs);
         s = addSheilArgs.sheil;
 
-        print($" {cause.mName} Îª {mName} Ìí¼ÓÁË {s} µã»¤¶ÜÖµ!");
+        print($" {cause.mName} ä¸º {mName} æ·»åŠ äº† {s} ç‚¹æŠ¤ç›¾å€¼!");
         shield += (int)s;
         shield = Math.Min(shield, maxHealth.ValueI());
     }
 
     /// <summary>
-    /// Ìí¼ÓÄ§Á¦Öµ
+    /// æ·»åŠ é­”åŠ›å€¼
     /// </summary>
-    /// <param name="cause">ÒòÎªË­¼ÓµÄÄ§Á¦Öµ</param>
-    /// <param name="m">Ìí¼ÓµÄÄ§Á¦Öµ</param>
+    /// <param name="cause">å› ä¸ºè°åŠ çš„é­”åŠ›å€¼</param>
+    /// <param name="m">æ·»åŠ çš„é­”åŠ›å€¼</param>
     public void AddMagic(Monster cause, float m)
     {
         if (!isAlive) return;
 
-        /*´¥·¢Ìí¼ÓÄ§Á¦ÖµµÄÆäËûÊÂ¼ş
+        /*è§¦å‘æ·»åŠ é­”åŠ›å€¼çš„å…¶ä»–äº‹ä»¶
         AddMagicEvents?.Invoke(cause, out m);*/
         var addMagicArgs = new MonsterAddMagicEventArgs { cause = cause, magic = m };
         eventAggregator.Publish(ref addMagicArgs);
         m = addMagicArgs.magic;
 
-        print($" {cause.mName} Îª {mName} Ìí¼ÓÁË {m} µãÄ§·¨Öµ!");
+        print($" {cause.mName} ä¸º {mName} æ·»åŠ äº† {m} ç‚¹é­”æ³•å€¼!");
         magic += (int)m;
         magic = Math.Min(magic, maxMagic.ValueI());
     }
 
     /// <summary>
-    /// »¨·ÑÄ§Á¦
+    /// èŠ±è´¹é­”åŠ›
     /// </summary>
-    /// <param name="m">Ê¹ÓÃµÄÄ§Á¦µãÊı</param>
+    /// <param name="m">ä½¿ç”¨çš„é­”åŠ›ç‚¹æ•°</param>
     public void MagicExpend(float m)
     {
-        /*´¥·¢»¨·ÑÄ§Á¦µÄÆäËûÊÂ¼ş
+        /*è§¦å‘èŠ±è´¹é­”åŠ›çš„å…¶ä»–äº‹ä»¶
         MagicExpendEvents?.Invoke(out m);*/
         var magicExpendArgs = new MonsterMagicExpendEventArgs { magic = m };
         eventAggregator.Publish(ref magicExpendArgs);
         m = magicExpendArgs.magic;
 
-        print($" {mName} ÏûºÄÁË {m} µãÄ§·¨Öµ");
+        print($" {mName} æ¶ˆè€—äº† {m} ç‚¹é­”æ³•å€¼");
         magic -= (int)m;
         magic = Math.Max(0, magic);
     }
 
     /// <summary>
-    /// Ä§ÎïËÀÍöÂß¼­
+    /// é­”ç‰©æ­»äº¡é€»è¾‘
     /// </summary>
     public virtual void Die()
     {
         isAlive = false;
-        print($" {mName} ÒÑÓÀÔ¶Àë¿ªÁËÎÒÃÇ");
+        print($" {mName} å·²æ°¸è¿œç¦»å¼€äº†æˆ‘ä»¬");
 
-        /*´¥·¢ËÀÍöµÄÆäËûÊÂ¼ş
+        /*è§¦å‘æ­»äº¡çš„å…¶ä»–äº‹ä»¶
         DeathEvents?.Invoke();*/
         MonsterDeathEventArgs e = new();
         eventAggregator.Publish(ref e);
     }
     #endregion
-    #region BuffÏà¹Ø·½·¨
+    #region Buffç›¸å…³æ–¹æ³•
     /// <summary>
-    /// Ìí¼ÓÖ¸¶¨ÀàĞÍµÄBuff
+    /// æ·»åŠ æŒ‡å®šç±»å‹çš„Buff
     /// </summary>
-    /// <param name="cause">ÒòÎªË­¼ÓµÄBuff</param>
-    /// <param name="type">BuffÀàĞÍ</param>
-    /// <param name="maxLevel_ADD">×î´óµÈ¼¶£¨Ä¬ÈÏÎª1£©</param>
-    /// <param name="times">³ÖĞø»ØºÏ£¨Ä¬ÈÏ-1±íÊ¾ÓÀ¾Ã£©</param>
-    public void AddBuff(Monster cause, BuffType type, int maxLevel_ADD = 0, int times = -1)
+    /// <param name="cause">å› ä¸ºè°åŠ çš„Buff</param>
+    /// <param name="type">Buffç±»å‹</param>
+    /// <param name="addLevel">æ·»åŠ ç­‰çº§(é»˜è®¤åªåŠ 1çº§)</param>
+    /// <param name="maxLevel_ADD">å¢åŠ çš„æœ€å¤§ç­‰çº§ï¼ˆé»˜è®¤ä¸º0ä¸æ·»åŠ ï¼‰</param>
+    /// <param name="times">æŒç»­å›åˆï¼ˆé»˜è®¤-1è¡¨ç¤ºæ°¸ä¹…ï¼‰</param>
+    public void AddBuff(Monster cause, BuffType type, int addLevel = 1, int maxLevel_ADD = 0, int times = -1)
     {
-        /*´¥·¢Ìí¼ÓBuffµÄÆäËûÊÂ¼ş
-        AddBuffEvents?.Invoke(cause, out buff);*/
-        var addBuffArgs = new MonsterAddBuffEventArgs { cause = cause, type = type, times = times, maxLevel_ADD = maxLevel_ADD };
+        var addBuffArgs = new MonsterAddBuffEventArgs { cause = cause, type = type, addLevel = addLevel, maxLevel_ADD = maxLevel_ADD, times = times};
         eventAggregator.Publish(ref addBuffArgs);
         type = addBuffArgs.type;
         times = addBuffArgs.times;
         maxLevel_ADD = addBuffArgs.maxLevel_ADD;
 
-        print($" {cause.mName} Îª {mName} Ìí¼ÓÁË \"{type}\" Ğ§¹û");
-        buffManager.AddBuff(type, maxLevel_ADD, times);
+        print($" {cause.mName} ä¸º {mName} æ·»åŠ äº† \"{type}\" æ•ˆæœ");
+        buffManager.AddBuff(type, addLevel, maxLevel_ADD, times);
     }
 
     /// <summary>
-    /// ÒÆ³ıÖ¸¶¨ÀàĞÍµÄBuff
+    /// ç§»é™¤æŒ‡å®šç±»å‹çš„Buff
     /// </summary>
-    /// <param name="cause">ÒòÎªË­ÒÆ³ıµÄBuff</param>
-    /// <param name="type">ÒªÒÆ³ıµÄ Buff ÀàĞÍ</param>
+    /// <param name="cause">å› ä¸ºè°ç§»é™¤çš„Buff</param>
+    /// <param name="type">è¦ç§»é™¤çš„ Buff ç±»å‹</param>
     public void RemoveBuff(Monster cause, BuffType type)
     {
-        //´¥·¢ÒÆ³ıBuffµÄÆäËûÊÂ¼ş
+        //è§¦å‘ç§»é™¤Buffçš„å…¶ä»–äº‹ä»¶
         var removeBuffArgs = new MonsterRemoveBuffEventArgs { cause = cause, type = type };
         eventAggregator.Publish(ref removeBuffArgs);
         type = removeBuffArgs.type;
 
-        print($" {cause.mName} Îª {mName} ÒÆ³ıÁË \"{type}\" Ğ§¹û");
+        print($" {cause.mName} ä¸º {mName} ç§»é™¤äº† \"{type}\" æ•ˆæœ");
         buffManager.RemoveBuff(type);
     }
     #endregion
-    #region ¼¼ÄÜÏà¹Ø·½·¨
+    #region æŠ€èƒ½ç›¸å…³æ–¹æ³•
     /// <summary>
-    /// Ìí¼Ó¼¼ÄÜµ½¼¼ÄÜÁĞ±í
+    /// æ·»åŠ æŠ€èƒ½åˆ°æŠ€èƒ½åˆ—è¡¨
     /// </summary>
-    /// <typeparam name="TSkill">¼¼ÄÜÀàĞÍ£¨±ØĞë¼Ì³Ğ Skill£¬ÇÒÓĞ Monster Îª²ÎÊıµÄ¹¹Ôìº¯Êı£©</typeparam>
-    /// <returns>Ìí¼Ó³É¹¦·µ»Øtrue</returns>
-    public bool AddSkill<TSkill>() where TSkill : Skill
+    /// <typeparam name="TSkill">æŠ€èƒ½ç±»å‹ï¼ˆå¿…é¡»ç»§æ‰¿ Skillï¼Œä¸”æœ‰ Monster ä¸ºå‚æ•°çš„æ„é€ å‡½æ•°ï¼‰</typeparam>
+    /// <param name="skillLevel">åˆå§‹æŠ€èƒ½ç­‰çº§ï¼ˆæ–°å­¦ä¹ æ—¶ç”Ÿæ•ˆï¼Œé»˜è®¤1çº§ï¼‰</param>
+    /// <param name="addLevel">å·²å­¦ä¼šæ—¶å åŠ çš„ç­‰çº§ï¼ˆé»˜è®¤0çº§ï¼Œä¸å åŠ ï¼‰</param>
+    /// <returns>æ·»åŠ æˆåŠŸè¿”å›true</returns>
+    public bool AddSkill<TSkill>(int skillLevel = 1,int addLevel = 0) where TSkill : Skill
     {
         Type skillType = typeof(TSkill);
-        // ÊÇ·ñÒÑÓµÓĞ¸ÃÀàĞÍ¼¼ÄÜ
-        if (SkillList.Exists(skill => skill.GetType() == skillType))
+        Skill existingSkill = SkillList.Find(skill => skill.GetType() == skillType);
+
+        //å·²æ‹¥æœ‰è¯¥æŠ€èƒ½ï¼Œå åŠ ç­‰çº§
+        if (existingSkill != null)
         {
-            Debug.Log($"{mName} ÒÑÑ§»á¡¸{skillType.Name}¡¹£¬ÎŞĞèÖØ¸´Ñ§Ï°£¡");
-            return false;
+            addLevel = Mathf.Max(addLevel, 0);
+            if (addLevel <= 0 || existingSkill.skillLevel == 3)
+            {
+                Debug.Log($"{mName} å·²å­¦ä¼š[{existingSkill.skillName}]ï¼");
+                return false;
+            }
+
+            existingSkill.skillLevel += addLevel; // åˆ©ç”¨skillLevelçš„setè®¿é—®å™¨è‡ªåŠ¨é™åˆ¶1-3çº§
+
+            // è¾“å‡ºæ—¥å¿—ï¼ˆæ˜¾ç¤ºå®é™…æœ€ç»ˆç­‰çº§ï¼‰
+            Debug.Log($"{mName} å·²å­¦ä¼š[{existingSkill.skillName}]ï¼Œå åŠ {addLevel}çº§ï¼Œæœ€ç»ˆç­‰çº§ï¼š{existingSkill.skillLevel}");
+            return true;
         }
 
-        // ²éÕÒ¹¹Ôìº¯Êı£¨²ÎÊıÎª Monster£©
-        var constructor = skillType.GetConstructor(new[] { typeof(Monster) });
+        //æœªæ‹¥æœ‰è¯¥æŠ€èƒ½ï¼Œæ–°å»ºæŠ€èƒ½å®ä¾‹
+
+        // æŸ¥æ‰¾æ„é€ å‡½æ•°ï¼ˆå‚æ•°ä¸º Monster,intï¼‰
+        var constructor = skillType.GetConstructor(new[] { typeof(Monster), typeof(int) });
         if (constructor == null)
         {
-            Debug.LogError($"{skillType.Name} È±ÉÙ¡¸public ¹¹Ôìº¯Êı(Monster owner)¡¹£¬ÎŞ·¨´´½¨ÊµÀı£¡");
+            Debug.LogError($"{skillType.Name} ç¼ºå°‘[public æ„é€ å‡½æ•°(Monster owner,int skillLevel)]ï¼Œæ— æ³•åˆ›å»ºå®ä¾‹ï¼");
             return false;
         }
 
-        //¶¯Ì¬´´½¨¼¼ÄÜÊµÀı
-        Skill newSkill = (Skill)constructor.Invoke(new object[] { this });
+        //åŠ¨æ€åˆ›å»ºæŠ€èƒ½å®ä¾‹
+        Skill newSkill = (Skill)constructor.Invoke(new object[] { this, skillLevel });
 
         var addSkillArgs = new MonsterAddSkillEventArgs
         {
@@ -384,40 +402,40 @@ public partial class Monster : MonoBehaviour, ITeamOrMonster
         };
         eventAggregator.Publish(ref addSkillArgs);
 
-        //Ìí¼Óµ½ÁĞ±í
+        //æ·»åŠ åˆ°åˆ—è¡¨
         SkillList.Add(newSkill);
-        Debug.Log($"{mName} ³É¹¦Ñ§»á¼¼ÄÜ£º{newSkill.skillName}");
+        Debug.Log($"{mName} æˆåŠŸå­¦ä¼šæŠ€èƒ½ï¼š{newSkill.skillName}");
         return true;
     }
 
     /// <summary>
-    /// É¾³ı¼¼ÄÜ£¨ÒÅÍü¼¼ÄÜ£©
+    /// åˆ é™¤æŠ€èƒ½ï¼ˆé—å¿˜æŠ€èƒ½ï¼‰
     /// </summary>
-    /// <typeparam name="TSkill">ÒªÉ¾³ıµÄ¼¼ÄÜÀàĞÍ£¨±ØĞë¼Ì³Ğ Skill£©</typeparam>
-    /// <returns>É¾³ı³É¹¦·µ»Øtrue£¬Î´ÕÒµ½·µ»Øfalse</returns>
+    /// <typeparam name="TSkill">è¦åˆ é™¤çš„æŠ€èƒ½ç±»å‹ï¼ˆå¿…é¡»ç»§æ‰¿ Skillï¼‰</typeparam>
+    /// <returns>åˆ é™¤æˆåŠŸè¿”å›trueï¼Œæœªæ‰¾åˆ°è¿”å›false</returns>
     public bool RemoveSkill<TSkill>() where TSkill : Skill
     {
         Type skillType = typeof(TSkill);
 
-        // ²éÕÒ¼¼ÄÜÁĞ±íÖĞ¸ÃÀàĞÍµÄ¼¼ÄÜ
+        // æŸ¥æ‰¾æŠ€èƒ½åˆ—è¡¨ä¸­è¯¥ç±»å‹çš„æŠ€èƒ½
         Skill skillToRemove = SkillList.Find(skill => skill.GetType() == skillType);
         if (skillToRemove == null)
         {
-            Debug.Log($"{mName} Î´ÓµÓĞ¼¼ÄÜ¡¸{skillType.Name}¡¹£¬ÎŞ·¨É¾³ı£¡");
+            Debug.Log($"{mName} æœªæ‹¥æœ‰æŠ€èƒ½[{skillType.Name}]ï¼Œæ— æ³•åˆ é™¤ï¼");
             return false;
         }
 
-        // ´ÓÁĞ±íÖĞÒÆ³ı
+        // ä»åˆ—è¡¨ä¸­ç§»é™¤
         SkillList.Remove(skillToRemove);
-        Debug.Log($"{mName} ³É¹¦ÒÅÍü¼¼ÄÜ£º{skillToRemove.skillName}");
+        Debug.Log($"{mName} æˆåŠŸé—å¿˜æŠ€èƒ½ï¼š{skillToRemove.skillName}");
         return true;
     }
 
     /// <summary>
-    /// É¾³ı¼¼ÄÜÖØÔØ£ºÍ¨¹ı¼¼ÄÜË÷ÒıÉ¾³ı¼¼ÄÜ
+    /// åˆ é™¤æŠ€èƒ½é‡è½½ï¼šé€šè¿‡æŠ€èƒ½ç´¢å¼•åˆ é™¤æŠ€èƒ½
     /// </summary>
-    /// <param name="skillIndex">¼¼ÄÜÁĞ±íÖĞµÄË÷Òı</param>
-    /// <returns>É¾³ı³É¹¦·µ»Øtrue</returns>
+    /// <param name="skillIndex">æŠ€èƒ½åˆ—è¡¨ä¸­çš„ç´¢å¼•</param>
+    /// <returns>åˆ é™¤æˆåŠŸè¿”å›true</returns>
     public bool RemoveSkill(int skillIndex)
     {
         if (skillIndex < 0 || skillIndex >= SkillList.Count)
@@ -427,39 +445,39 @@ public partial class Monster : MonoBehaviour, ITeamOrMonster
 
         Skill removedSkill = SkillList[skillIndex];
         SkillList.RemoveAt(skillIndex);
-        Debug.Log($"{mName} ³É¹¦ÒÅÍü¼¼ÄÜ£º{removedSkill.skillName}");
+        Debug.Log($"{mName} æˆåŠŸé—å¿˜æŠ€èƒ½ï¼š{removedSkill.skillName}");
         return true;
     }
 
     /// <summary>
-    /// Ê¹ÓÃÖ¸¶¨¼¼ÄÜ
+    /// ä½¿ç”¨æŒ‡å®šæŠ€èƒ½
     /// </summary>
-    /// <param name="target">¼¼ÄÜÄ¿±ê£¨µ¥ÌåÄ§Îï£©</param>
-    /// <returns>Ê¹ÓÃ³É¹¦·µ»Øtrue£¬Ê§°Ü·µ»Øfalse</returns>
+    /// <param name="target">æŠ€èƒ½ç›®æ ‡ï¼ˆå•ä½“é­”ç‰©ï¼‰</param>
+    /// <returns>ä½¿ç”¨æˆåŠŸè¿”å›trueï¼Œå¤±è´¥è¿”å›false</returns>
     public bool UseSkill<TSkill,T>(T target) 
         where T : class, ITeamOrMonster 
         where TSkill : Skill, ISkill<T>
     {
 
-        // ²éÕÒ¼¼ÄÜÁĞ±íÖĞ¸ÃÀàĞÍµÄ¼¼ÄÜ
+        // æŸ¥æ‰¾æŠ€èƒ½åˆ—è¡¨ä¸­è¯¥ç±»å‹çš„æŠ€èƒ½
         Skill targetSkill = SkillList.Find(skill => skill.GetType() == typeof(TSkill));
         if (targetSkill == null)
         {
-            Debug.Log($"{mName} Î´Ñ§»á¸Ã¼¼ÄÜ£¡");
+            Debug.Log($"{mName} æœªå­¦ä¼šè¯¥æŠ€èƒ½ï¼");
             return false;
         }
 
-        // ·ºĞÍÔ¼ÊøÒÑ±£Ö¤ÊÇ ISkill <T>£¬Ö±½ÓÇ¿×ª
+        // æ³›å‹çº¦æŸå·²ä¿è¯æ˜¯ ISkill <T>ï¼Œç›´æ¥å¼ºè½¬
         ISkill<T> skillWithExecute = (ISkill<T>)targetSkill;
-        Debug.Log($"{mName} ³¢ÊÔÊ¹ÓÃ¼¼ÄÜ¡¸{targetSkill.skillName}¡¹£¡");
+        Debug.Log($"{mName} å°è¯•ä½¿ç”¨æŠ€èƒ½[{targetSkill.skillName}]ï¼");
 
-        // ¹Ø¼üĞŞ¸Ä£ºÏÈÖ´ĞĞ¼¼ÄÜ£¬ÔÙ¸ù¾İ½á¹û¾ö¶¨ÊÇ·ñ·¢²¼ÊÂ¼ş
+        // å…³é”®ä¿®æ”¹ï¼šå…ˆæ‰§è¡ŒæŠ€èƒ½ï¼Œå†æ ¹æ®ç»“æœå†³å®šæ˜¯å¦å‘å¸ƒäº‹ä»¶
         bool skillExecuteSuccess = skillWithExecute.Execute(target);
 
-        // Ö»ÓĞ¼¼ÄÜÖ´ĞĞ³É¹¦£¬²Å·¢²¼¡¸¼¼ÄÜÊ¹ÓÃÊÂ¼ş¡¹£¨´¥·¢»ØÑª£©
+        // åªæœ‰æŠ€èƒ½æ‰§è¡ŒæˆåŠŸï¼Œæ‰å‘å¸ƒã€ŒæŠ€èƒ½ä½¿ç”¨äº‹ä»¶ã€ï¼ˆè§¦å‘å›è¡€ï¼‰
         if (skillExecuteSuccess)
         {
-            // ·¢²¼¡°Ê¹ÓÃ¼¼ÄÜ¡±ÊÂ¼ş
+            // å‘å¸ƒâ€œä½¿ç”¨æŠ€èƒ½â€äº‹ä»¶
             var useSkillArgs = new MonsterUseSkillEventArgs
             {
                 monster = this,
@@ -467,27 +485,27 @@ public partial class Monster : MonoBehaviour, ITeamOrMonster
                 target = target
             };
             eventAggregator.Publish(ref useSkillArgs);
-            Debug.Log($"{mName} ¼¼ÄÜ¡¸{targetSkill.skillName}¡¹Ê¹ÓÃ³É¹¦£¡");
+            Debug.Log($"{mName} æŠ€èƒ½[{targetSkill.skillName}]ä½¿ç”¨æˆåŠŸï¼");
             return true;
         }
         else
         {
-            Debug.Log($"{mName} ¼¼ÄÜ¡¸{targetSkill.skillName}¡¹Ê¹ÓÃÊ§°Ü£¡");
+            Debug.Log($"{mName} æŠ€èƒ½[{targetSkill.skillName}]ä½¿ç”¨å¤±è´¥ï¼");
             return false;
         }
     }
 
     /// <summary>
-    /// Ê¹ÓÃÖ¸¶¨¼¼ÄÜÖØÔØ£ºÍ¨¹ı¼¼ÄÜË÷ÒıÊ¹ÓÃ¼¼ÄÜ
+    /// ä½¿ç”¨æŒ‡å®šæŠ€èƒ½é‡è½½ï¼šé€šè¿‡æŠ€èƒ½ç´¢å¼•ä½¿ç”¨æŠ€èƒ½
     /// </summary>
-    /// <param name="skillIndex">¼¼ÄÜÁĞ±íÖĞµÄË÷Òı£¨´Ó0¿ªÊ¼£©</param>
-    /// <param name="target">¼¼ÄÜÄ¿±ê</param>
-    /// <returns>Ê¹ÓÃ³É¹¦·µ»Øtrue</returns>
+    /// <param name="skillIndex">æŠ€èƒ½åˆ—è¡¨ä¸­çš„ç´¢å¼•ï¼ˆä»0å¼€å§‹ï¼‰</param>
+    /// <param name="target">æŠ€èƒ½ç›®æ ‡</param>
+    /// <returns>ä½¿ç”¨æˆåŠŸè¿”å›true</returns>
     public bool UseSkill<T>(int skillIndex, T target) where T : class, ITeamOrMonster
     {
         if (skillIndex < 0 || skillIndex >= SkillList.Count)
         {
-            Debug.Log($"{mName} ¼¼ÄÜË÷ÒıÎŞĞ§£¡Ë÷Òı£º{skillIndex}£¬¼¼ÄÜ×ÜÊı£º{SkillList.Count}");
+            Debug.Log($"{mName} æŠ€èƒ½ç´¢å¼•æ— æ•ˆï¼ç´¢å¼•ï¼š{skillIndex}ï¼ŒæŠ€èƒ½æ€»æ•°ï¼š{SkillList.Count}");
             return false;
         }
 
@@ -495,16 +513,16 @@ public partial class Monster : MonoBehaviour, ITeamOrMonster
 
        
 
-        // ·ºĞÍÔ¼ÊøÒÑ±£Ö¤ÊÇ ISkill <T>£¬Ö±½ÓÇ¿×ª
+        // æ³›å‹çº¦æŸå·²ä¿è¯æ˜¯ ISkill <T>ï¼Œç›´æ¥å¼ºè½¬
         ISkill<T> skillWithExecute = (ISkill<T>)targetSkill;
-        Debug.Log($"{mName} ³¢ÊÔÊ¹ÓÃ¼¼ÄÜ¡¸{targetSkill.skillName}¡¹£¡");
+        Debug.Log($"{mName} å°è¯•ä½¿ç”¨æŠ€èƒ½[{targetSkill.skillName}]ï¼");
 
-        // ÏÈÖ´ĞĞ¼¼ÄÜ£¬ÔÙÅĞ¶ÏÊÇ·ñ·¢²¼ÊÂ¼ş
+        // å…ˆæ‰§è¡ŒæŠ€èƒ½ï¼Œå†åˆ¤æ–­æ˜¯å¦å‘å¸ƒäº‹ä»¶
         bool skillExecuteSuccess = skillWithExecute.Execute(target);
 
         if (skillExecuteSuccess)
         {
-            // ·¢²¼¡°Ê¹ÓÃ¼¼ÄÜ¡±ÊÂ¼ş
+            // å‘å¸ƒâ€œä½¿ç”¨æŠ€èƒ½â€äº‹ä»¶
             var useSkillArgs = new MonsterUseSkillEventArgs
             {
                 monster = this,
@@ -512,93 +530,93 @@ public partial class Monster : MonoBehaviour, ITeamOrMonster
                 target = target
             };
             eventAggregator.Publish(ref useSkillArgs);
-            Debug.Log($"{mName} ¼¼ÄÜ¡¸{targetSkill.skillName}¡¹Ê¹ÓÃ³É¹¦£¡");
+            Debug.Log($"{mName} æŠ€èƒ½[{targetSkill.skillName}]ä½¿ç”¨æˆåŠŸï¼");
             return true;
         }
         else
         {
-            Debug.Log($"{mName} ¼¼ÄÜ¡¸{targetSkill.skillName}¡¹Ê¹ÓÃÊ§°Ü£¡");
+            Debug.Log($"{mName} æŠ€èƒ½[{targetSkill.skillName}]ä½¿ç”¨å¤±è´¥ï¼");
             return false;
         }
     }
     #endregion
-    #region ÒÅÎïÏà¹Ø·½·¨
+    #region é—ç‰©ç›¸å…³æ–¹æ³•
     /// <summary>
-    /// ·ºĞÍÌí¼ÓÒÅÎï£¨²Î¿¼ AddSkill Âß¼­£©
-    /// ×Ô¶¯´´½¨ÒÅÎïÊµÀı+×°±¸£¬ÎŞĞè´«ÈëÊµÀı£¬Ö±½ÓÓÃÀàĞÍµ÷ÓÃ
+    /// æ³›å‹æ·»åŠ é—ç‰©ï¼ˆå‚è€ƒ AddSkill é€»è¾‘ï¼‰
+    /// è‡ªåŠ¨åˆ›å»ºé—ç‰©å®ä¾‹+è£…å¤‡ï¼Œæ— éœ€ä¼ å…¥å®ä¾‹ï¼Œç›´æ¥ç”¨ç±»å‹è°ƒç”¨
     /// </summary>
-    /// <typeparam name="TRelic">ÒªÌí¼ÓµÄÒÅÎïÀàĞÍ£¨±ØĞë¼Ì³Ğ Relic£©</typeparam>
-    /// <returns>Ìí¼Ó+×°±¸³É¹¦·µ»Øtrue£¬Ê§°Ü·µ»Øfalse</returns>
+    /// <typeparam name="TRelic">è¦æ·»åŠ çš„é—ç‰©ç±»å‹ï¼ˆå¿…é¡»ç»§æ‰¿ Relicï¼‰</typeparam>
+    /// <returns>æ·»åŠ +è£…å¤‡æˆåŠŸè¿”å›trueï¼Œå¤±è´¥è¿”å›false</returns>
     public bool AddRelic<TRelic>() where TRelic : Relic
     {
         Type relicType = typeof(TRelic);
 
-        //ÊÇ·ñ³¬³ö×î´óĞ¯´øÊıÁ¿
+        //æ˜¯å¦è¶…å‡ºæœ€å¤§æºå¸¦æ•°é‡
         if (equippedRelics.Count >= maxRelicCount)
         {
-            Debug.LogWarning($"{mName} ÎŞ·¨Ìí¼Ó¡¸{relicType.Name}¡¹£ºÒÑ×°±¸ {equippedRelics.Count}/{maxRelicCount} ¸öÒÅÎï£¬ÊıÁ¿³¬ÏŞ£¡");
+            Debug.LogWarning($"{mName} æ— æ³•æ·»åŠ [{relicType.Name}]ï¼šæ•°é‡è¶…é™ï¼");
             return false;
         }
-        //ÊÇ·ñÖØ¸´×°±¸Í¬Ò»ÀàĞÍÒÅÎï
+        //æ˜¯å¦é‡å¤è£…å¤‡åŒä¸€ç±»å‹é—ç‰©
         if (equippedRelics.Exists(r => r.GetType() == relicType))
         {
-            Debug.LogWarning($"{mName} ÒÑ×°±¸¡¸{relicType.Name}¡¹£¬ÎŞĞèÖØ¸´Ìí¼Ó£¡");
+            Debug.LogWarning($"{mName} å·²è£…å¤‡[{relicType.Name}]ï¼Œæ— éœ€é‡å¤æ·»åŠ ï¼");
             return false;
         }
-        //ÒÅÎïÀàĞÍÊÇ·ñÓĞ¹«¿ªÎŞ²Î¹¹Ôìº¯Êı
+        //é—ç‰©ç±»å‹æ˜¯å¦æœ‰å…¬å¼€æ— å‚æ„é€ å‡½æ•°
         var constructor = relicType.GetConstructor(Type.EmptyTypes);
         if (constructor == null)
         {
-            Debug.LogError($"{relicType.Name} È±ÉÙ¹«¿ªÎŞ²Î¹¹Ôìº¯Êı£¬ÎŞ·¨´´½¨ÊµÀı£¡");
+            Debug.LogError($"{relicType.Name} ç¼ºå°‘å…¬å¼€æ— å‚æ„é€ å‡½æ•°ï¼Œæ— æ³•åˆ›å»ºå®ä¾‹ï¼");
             return false;
         }
 
-        //´´½¨ÒÅÎïÊµÀı£¨×Ô¶¯¹ÒÔØµ½ÁÙÊ±GameObject£©
-        GameObject relicObj = new GameObject(relicType.Name); // ÒÅÎïµÄGameObjectÃû³Æ=ÀàĞÍÃû
-        TRelic newRelic = relicObj.AddComponent<TRelic>(); // ¸øGameObjectÌí¼ÓÒÅÎï×é¼ş
+        //åˆ›å»ºé—ç‰©å®ä¾‹ï¼ˆè‡ªåŠ¨æŒ‚è½½åˆ°ä¸´æ—¶GameObjectï¼‰
+        GameObject relicObj = new GameObject(relicType.Name); // é—ç‰©çš„GameObjectåç§°=ç±»å‹å
+        TRelic newRelic = relicObj.AddComponent<TRelic>(); // ç»™GameObjectæ·»åŠ é—ç‰©ç»„ä»¶
 
-        //°ó¶¨µ½µ±Ç°Ä§Îï
+        //ç»‘å®šåˆ°å½“å‰é­”ç‰©
         bool equipSuccess = newRelic.OnEquip(this);
         if (equipSuccess)
         {
             equippedRelics.Add(newRelic);
-            Debug.Log($"{mName} »ñµÃÒÅÎï£º{newRelic.relicName}£¡");
+            Debug.Log($"{mName} è·å¾—é—ç‰©ï¼š{newRelic.relicName}ï¼");
             return true;
         }
         else
         {
-            // ×°±¸Ê§°ÜÊ±£¬Ïú»Ù´´½¨µÄÒÅÎï¶ÔÏó£¬±ÜÃâÄÚ´æĞ¹Â©
+            // è£…å¤‡å¤±è´¥æ—¶ï¼Œé”€æ¯åˆ›å»ºçš„é—ç‰©å¯¹è±¡ï¼Œé¿å…å†…å­˜æ³„æ¼
             Destroy(relicObj);
-            Debug.LogError($"{mName} Ìí¼Ó¡¸{relicType.Name}¡¹Ê§°Ü£¡");
+            Debug.LogError($"{mName} æ·»åŠ {relicType.Name}å¤±è´¥ï¼");
             return false;
         }
     }
 
     /// <summary>
-    /// ·ºĞÍĞ¶ÏÂÒÅÎï£¨²Î¿¼ RemoveSkill Âß¼­£©
-    /// Í¨¹ıÀàĞÍĞ¶ÏÂ¶ÔÓ¦ÒÅÎï£¬ÎŞĞè´«ÈëÊµÀı
+    /// æ³›å‹å¸ä¸‹é—ç‰©ï¼ˆå‚è€ƒ RemoveSkill é€»è¾‘ï¼‰
+    /// é€šè¿‡ç±»å‹å¸ä¸‹å¯¹åº”é—ç‰©ï¼Œæ— éœ€ä¼ å…¥å®ä¾‹
     /// </summary>
-    /// <typeparam name="TRelic">ÒªĞ¶ÏÂµÄÒÅÎïÀàĞÍ</typeparam>
-    /// <returns>Ğ¶ÏÂ³É¹¦·µ»Øtrue£¬Î´ÕÒµ½·µ»Øfalse</returns>
+    /// <typeparam name="TRelic">è¦å¸ä¸‹çš„é—ç‰©ç±»å‹</typeparam>
+    /// <returns>å¸ä¸‹æˆåŠŸè¿”å›trueï¼Œæœªæ‰¾åˆ°è¿”å›false</returns>
     public bool RemoveRelic<TRelic>() where TRelic : Relic
     {
         Type relicType = typeof(TRelic);
 
-        // ÊÇ·ñÒÑ×°±¸µÄ¸ÃÀàĞÍÒÅÎï
+        // æ˜¯å¦å·²è£…å¤‡çš„è¯¥ç±»å‹é—ç‰©
         Relic relicToRemove = equippedRelics.Find(r => r.GetType() == relicType);
         if (relicToRemove == null)
         {
-            Debug.LogWarning($"{mName} Î´×°±¸¡¸{relicType.Name}¡¹£¬ÎŞ·¨Ğ¶ÏÂ£¡");
+            Debug.LogWarning($"{mName} æœªè£…å¤‡[{relicType.Name}]ï¼Œæ— æ³•å¸ä¸‹ï¼");
             return false;
         }
-        // µ÷ÓÃÖ®Ç°µÄĞ¶ÏÂ·½·¨
+        // è°ƒç”¨ä¹‹å‰çš„å¸ä¸‹æ–¹æ³•
         bool unequipSuccess = relicToRemove.OnUnequip();
         if (unequipSuccess)
         {
-            // Ğ¶ÏÂºóÏú»ÙÒÅÎï¶ÔÏó
+            // å¸ä¸‹åé”€æ¯é—ç‰©å¯¹è±¡
             equippedRelics.Remove(relicToRemove);
             Destroy(relicToRemove.gameObject);
-            Debug.Log($"{mName} ³É¹¦Ğ¶ÏÂÒÅÎï£º{relicToRemove.relicName}£¡");
+            Debug.Log($"{mName} æˆåŠŸå¸ä¸‹é—ç‰©ï¼š{relicToRemove.relicName}ï¼");
             return true;
         }
         return false;
@@ -607,11 +625,11 @@ public partial class Monster : MonoBehaviour, ITeamOrMonster
 }
 
 
-//Ò»Ğ©Ğ¡·½·¨
+//ä¸€äº›å°æ–¹æ³•
 public partial class Monster : MonoBehaviour
 {
     /// <summary>
-    /// ÓĞx%µÄ¸ÅÂÊ·µ»¹true
+    /// æœ‰x%çš„æ¦‚ç‡è¿”è¿˜true
     /// </summary>
 
     public bool Lucky(float x, string e)
@@ -619,7 +637,7 @@ public partial class Monster : MonoBehaviour
         float a = UnityEngine.Random.Range(0f, 100f);
         if (a < x)
         {
-            print($" {mName} ´¥·¢ÁË¸ÅÂÊÎª {x}% µÄ {e} ÊÂ¼ş");
+            print($" {mName} è§¦å‘äº†æ¦‚ç‡ä¸º {x}% çš„ {e} äº‹ä»¶");
             return true;
         }
         else
@@ -627,37 +645,37 @@ public partial class Monster : MonoBehaviour
     }
 
     /// <summary>
-    /// Êä³ö¹ÖÎïµÄ»ù±¾ĞÅÏ¢
+    /// è¾“å‡ºæ€ªç‰©çš„åŸºæœ¬ä¿¡æ¯
     /// </summary>
     public void PrintMonsterInfo()
     {
-        print($"¹ÖÎïÃû³Æ: {mName}");
-        print($"×î´óÉúÃüÖµ: {maxHealth.ValueI()}");
-        print($"µ±Ç°ÉúÃüÖµ: {health}");
-        print($"×î´óÄ§·¨Öµ: {maxMagic.ValueI()}");
-        print($"µ±Ç°Ä§·¨Öµ: {magic}");
-        print($"¹¥»÷Á¦: {attack.ValueI()}");
-        print($"·ÀÓùÁ¦: {defense.ValueI()}");
-        print($"»¤¶ÜÖµ: {shield}");
-        print($"±©»÷ÂÊ: {critRate.Value()}");
-        print($"±©»÷ÉËº¦: {critDamage.Value()}");
-        print($"ÉËº¦¼õÃâÂÊ: {relief.Value()}");
-        print($"ĞÒÔËÖµ: {luck.Value()}");
-        print($"ÉÁ±ÜÂÊ: {dodge.Value()}");
-        print($"ÃüÖĞÂÊ: {hitRate.Value()}");
-        print($"ÈõµãÊôĞÔ: {string.Join(", ", weaknesses)}");
-        print($"¿¹ĞÔÊôĞÔ: {string.Join(", ", resistances)}");
-        print($"ÊÇ·ñ´æ»î: {isAlive}");
+        print($"æ€ªç‰©åç§°: {mName}");
+        print($"æœ€å¤§ç”Ÿå‘½å€¼: {maxHealth.ValueI()}");
+        print($"å½“å‰ç”Ÿå‘½å€¼: {health}");
+        print($"æœ€å¤§é­”æ³•å€¼: {maxMagic.ValueI()}");
+        print($"å½“å‰é­”æ³•å€¼: {magic}");
+        print($"æ”»å‡»åŠ›: {attack.ValueI()}");
+        print($"é˜²å¾¡åŠ›: {defense.ValueI()}");
+        print($"æŠ¤ç›¾å€¼: {shield}");
+        print($"æš´å‡»ç‡: {critRate.Value()}");
+        print($"æš´å‡»ä¼¤å®³: {critDamage.Value()}");
+        print($"ä¼¤å®³å‡å…ç‡: {relief.Value()}");
+        print($"å¹¸è¿å€¼: {luck.Value()}");
+        print($"é—ªé¿ç‡: {dodge.Value()}");
+        print($"å‘½ä¸­ç‡: {hitRate.Value()}");
+        print($"å¼±ç‚¹å±æ€§: {string.Join(", ", weaknesses)}");
+        print($"æŠ—æ€§å±æ€§: {string.Join(", ", resistances)}");
+        print($"æ˜¯å¦å­˜æ´»: {isAlive}");
     }
 
     /// <summary>
-    /// ¹¥»÷Ä³¸öÄ§Îï£¨ÖØÔØ£©
+    /// æ”»å‡»æŸä¸ªé­”ç‰©ï¼ˆé‡è½½ï¼‰
     /// </summary>
-    /// <param name="target">Ä¿±êÄ§Îï</param>
-    /// <param name="ignoreDefense">ÊÇ·ñÎŞÊÓ·ÀÓùÁ¦(x)</param>
-    /// <param name="ignoreSheil">ÊÇ·ñÎŞÊÓ»¤¶ÜÖµ(x)</param>
-    /// <param name="canDodge">ÊÇ·ñ¿ÉÒÔÉÁ±Ü(¡Ì)</param>
-    /// <param name="damageTypes">ÉËº¦ÀàĞÍ£¬¿ÉÒÔ´«¶à¸ö</param>
+    /// <param name="target">ç›®æ ‡é­”ç‰©</param>
+    /// <param name="ignoreDefense">æ˜¯å¦æ— è§†é˜²å¾¡åŠ›(x)</param>
+    /// <param name="ignoreSheil">æ˜¯å¦æ— è§†æŠ¤ç›¾å€¼(x)</param>
+    /// <param name="canDodge">æ˜¯å¦å¯ä»¥é—ªé¿(âˆš)</param>
+    /// <param name="damageTypes">ä¼¤å®³ç±»å‹ï¼Œå¯ä»¥ä¼ å¤šä¸ª</param>
     public void Attack(Monster target, float damage_, bool ignoreDefense = false, bool ignoreSheil = false, bool canDodge = true, params DamageType[] damageTypes)
     {
         Attack(target, new(damage_, ignoreDefense, ignoreSheil, canDodge, damageTypes));

@@ -1,11 +1,11 @@
-using System;
+ï»¿using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
 
 /// <summary>
-/// ËÀÍöÊÂ¼ş²ÎÊı
+/// æ­»äº¡äº‹ä»¶å‚æ•°
 /// </summary>
 public class MonsterDeathEventArgs : EventArgs 
 {
@@ -13,12 +13,12 @@ public class MonsterDeathEventArgs : EventArgs
 }
 
 /// <summary>
-/// »ØºÏ¿ªÊ¼ÊÂ¼ş
+/// å›åˆå¼€å§‹äº‹ä»¶
 /// </summary>
 public class RoundStartEventArgs : EventArgs{ }
 
 /// <summary>
-/// ÊÜÉËÊÂ¼ş²ÎÊı
+/// å—ä¼¤äº‹ä»¶å‚æ•°
 /// </summary>
 public class MonsterHurtEventArgs : EventArgs
 {
@@ -27,7 +27,7 @@ public class MonsterHurtEventArgs : EventArgs
 }
 
 /// <summary>
-/// ¹¥»÷ÊÂ¼ş²ÎÊı
+/// æ”»å‡»äº‹ä»¶å‚æ•°
 /// </summary>
 public class MonsterAttackEventArgs : EventArgs
 {
@@ -36,7 +36,7 @@ public class MonsterAttackEventArgs : EventArgs
 }
 
 /// <summary>
-/// ÖÎÁÆÊÂ¼ş²ÎÊı
+/// æ²»ç–—äº‹ä»¶å‚æ•°
 /// </summary>
 public class MonsterHealEventArgs : EventArgs
 {
@@ -45,7 +45,7 @@ public class MonsterHealEventArgs : EventArgs
 }
 
 /// <summary>
-/// Ìí¼Ó»¤¶ÜÊÂ¼ş²ÎÊı
+/// æ·»åŠ æŠ¤ç›¾äº‹ä»¶å‚æ•°
 /// </summary>
 public class MonsterAddSheilEventArgs : EventArgs
 {
@@ -54,7 +54,7 @@ public class MonsterAddSheilEventArgs : EventArgs
 }
 
 /// <summary>
-/// Ìí¼ÓÄ§·¨ÊÂ¼ş²ÎÊı
+/// æ·»åŠ é­”æ³•äº‹ä»¶å‚æ•°
 /// </summary>
 public class MonsterAddMagicEventArgs : EventArgs
 {
@@ -63,7 +63,7 @@ public class MonsterAddMagicEventArgs : EventArgs
 }
 
 /// <summary>
-/// Ä§·¨ÏûºÄÊÂ¼ş²ÎÊı
+/// é­”æ³•æ¶ˆè€—äº‹ä»¶å‚æ•°
 /// </summary>
 public class MonsterMagicExpendEventArgs : EventArgs
 {
@@ -71,18 +71,19 @@ public class MonsterMagicExpendEventArgs : EventArgs
 }
 
 /// <summary>
-/// Ìí¼ÓBuffÊÂ¼ş²ÎÊı
+/// æ·»åŠ Buffäº‹ä»¶å‚æ•°
 /// </summary>
 public class MonsterAddBuffEventArgs : EventArgs
 {
     public Monster cause;
     public BuffType type;
-    public int times;
+    public int addLevel;
     public int maxLevel_ADD;
+    public int times;
 }
 
 /// <summary>
-/// ÒÆ³ıBuffÊÂ¼ş²ÎÊı
+/// ç§»é™¤Buffäº‹ä»¶å‚æ•°
 /// </summary>
 public class MonsterRemoveBuffEventArgs : EventArgs
 {
@@ -91,20 +92,20 @@ public class MonsterRemoveBuffEventArgs : EventArgs
 }
 
 /// <summary>
-/// ¼¼ÄÜÌí¼ÓÊÂ¼ş²ÎÊı
+/// æŠ€èƒ½æ·»åŠ äº‹ä»¶å‚æ•°
 /// </summary>
 public class MonsterAddSkillEventArgs : EventArgs
 {
-    public Monster monster;    // Ñ§Ï°¼¼ÄÜµÄÄ§Îï
-    public Type skillType;     // Ñ§Ï°µÄ¼¼ÄÜÀàĞÍ
+    public Monster monster;    // å­¦ä¹ æŠ€èƒ½çš„é­”ç‰©
+    public Type skillType;     // å­¦ä¹ çš„æŠ€èƒ½ç±»å‹
 }
 
 /// <summary>
-/// ¼¼ÄÜÊ¹ÓÃÊÂ¼ş²ÎÊı
+/// æŠ€èƒ½ä½¿ç”¨äº‹ä»¶å‚æ•°
 /// </summary>
 public class MonsterUseSkillEventArgs : EventArgs
 {
-    public Monster monster;    // Ê¹ÓÃ¼¼ÄÜµÄÄ§Îï
-    public Type skillType;     // Ê¹ÓÃµÄ¼¼ÄÜÀàĞÍ
-    public object target;      // ¼¼ÄÜÄ¿±ê£¨Monster »ò Team£©
+    public Monster monster;    // ä½¿ç”¨æŠ€èƒ½çš„é­”ç‰©
+    public Type skillType;     // ä½¿ç”¨çš„æŠ€èƒ½ç±»å‹
+    public object target;      // æŠ€èƒ½ç›®æ ‡ï¼ˆMonster æˆ– Teamï¼‰
 }

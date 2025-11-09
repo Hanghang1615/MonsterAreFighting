@@ -1,13 +1,24 @@
-using System.Collections;
+Ôªøusing System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
 public class Poision_DeBuff : Buff
 {
-    public Poision_DeBuff(Monster onwer, BuffType type, int maxLevel = 1, int times = -1) : base(onwer, type, maxLevel, times)
+    int baseDamageValue = 5;
+    public override string description
     {
-        description = "√øªÿ∫œ‘Ï≥…[10+ƒø±Í10%◊Ó¥Û…˙√¸÷µ]µ„[Õ¡œµ°¢ºı“Ê]…À∫¶£®Œﬁ ”∑¿”˘¡¶ºı…À£ªŒﬁ ”ª§∂‹÷µ£ª≤ªø……¡±‹£©";
-        buffname = "÷–∂æ";
+        get
+        {
+            return $"ÊØèÂõûÂêàÈÄ†Êàê[Á≠âÁ∫ß*{baseDamageValue}]({level * baseDamageValue})ÁÇπ[ÂúüÁ≥ª„ÄÅÂáèÁõä]‰º§ÂÆ≥\n"
+             +      "ÈÄ†Êàê‰º§ÂÆ≥‰ª•ÂêéÁ≠âÁ∫ßÂáèÂçä\n"
+             +     $"ÂΩìÂâçÁ≠âÁ∫ßÔºö{level}/{maxLevel}\n"
+             +      "ÔºàÊó†ËßÜÈò≤Âæ°ÂäõÂáè‰º§ÔºõËßÜÊä§ÁõæÂÄºÔºõ‰∏çÂèØÈó™ÈÅøÔºâ";
+        }
+    }
+
+    public Poision_DeBuff(Monster onwer, BuffType type, int maxLevel = 10, int times = -1) : base(onwer, type, maxLevel, times)
+    {
+        buffname = "‰∏≠ÊØí";
         type = BuffType.poision;
     }
 
@@ -16,17 +27,21 @@ public class Poision_DeBuff : Buff
         base.OnRoundStart(e);
         if (level > 0)
         {
-            float damage_ = 10 + owner.maxHealth * 0.1f;
-            if (level > 1)//“ªº∂“‘∫Û√ø≤„–ßπ˚ºı∞Î
-                damage_ = damage_ + damage_ * (level - 1) * 0.5f;
-            Damage damage = new Damage(damage_, true, true, false, DamageType.Dirt, DamageType.Debuff);
+            float damageValue = level * baseDamageValue;
+            Damage damage = new Damage(damageValue, true, true, false, DamageType.Dirt, DamageType.Debuff);
             owner.Hurt(null, damage, false);
+
+            level /= 2;
+            if (level <= 0)
+            {
+                level = 0;
+                RemoveEffect();
+            }
         }
     }
 
     public override void AddEffect()
     {
-        base.AddEffect();
         if (!isSubscribed)
         {
             owner.eventAggregator.Subscribe<RoundStartEventArgs>(OnRoundStart);
@@ -36,7 +51,6 @@ public class Poision_DeBuff : Buff
 
     public override void RemoveEffect()
     {
-        base.RemoveEffect();
         if (isSubscribed)
         {
             owner.eventAggregator.Unsubscribe<RoundStartEventArgs>(OnRoundStart);

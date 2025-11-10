@@ -108,6 +108,15 @@ public class EventAggregator
             eventSubscribers[eventType].Remove(action);
         }
     }
+    /// <summary>
+    /// <para>一键清空所有订阅（常规订阅 + 一次性订阅）</para>
+    /// <para>场景：战斗结束、游戏场景切换、全局重置时使用</para>
+    /// </summary>
+    public void ClearAllSubscribers()
+    {
+        eventSubscribers.Clear();
+        oneTimeSubscribers.Clear();
+    }
 }
 
 

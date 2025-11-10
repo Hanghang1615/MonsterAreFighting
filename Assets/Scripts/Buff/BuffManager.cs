@@ -7,7 +7,7 @@ using static UnityEngine.UI.GridLayoutGroup;
 /// <summary>
 /// Buff管理器
 /// </summary>
-public class BuffManager : MonoBehaviour
+public class BuffManager
 {
     public Monster onwer;
     public List<Buff> buffs = new List<Buff>();
@@ -28,8 +28,15 @@ public class BuffManager : MonoBehaviour
         deBuffs.Add(new Fire_DeBuff(onwer, BuffType.fire));
         deBuffs.Add(new Poision_DeBuff(onwer, BuffType.poision));
         deBuffs.Add(new Electrify_DeBuff(onwer, BuffType.electrify));
+        deBuffs.Add(new Brokendefense_Debuff(onwer, BuffType.brokendefense));
+        deBuffs.Add(new Thistle_Debuff(onwer, BuffType.thistle));
+        deBuffs.Add(new Weakness_Debuff(onwer, BuffType.weakness));
+        deBuffs.Add(new Unlucky_Debuff(onwer, BuffType.unlucky));
+        deBuffs.Add(new Freezing_Debuff(onwer, BuffType.freezing));
+        deBuffs.Add(new Frostbite_Debuff(onwer, BuffType.frostbite));
 
         buffs.Add(new Strength_Buff(onwer, BuffType.strength));
+        buffs.Add(new Protect_Buff(onwer, BuffType.protect));
     }
 
     #region 常用方法
@@ -57,8 +64,8 @@ public class BuffManager : MonoBehaviour
                         if (b.level < b.maxLevel)//还没到最高等级
                         {
                             //等级+1且触发增加时的效果
-                            b.AddEffect();
                             b.level++;
+                            b.AddEffect();
                         }
                         else break;// 达到最大等级后停止添加
                     }
@@ -92,8 +99,9 @@ public class BuffManager : MonoBehaviour
                     {
                         if (b.level <= 0) break;//我还是不放心做了个保险
 
-                        b.RemoveEffect();
                         b.level--;
+                        b.RemoveEffect();
+                        
                     }
                 }
             }
@@ -224,6 +232,31 @@ public class BuffManager : MonoBehaviour
     public void ProcessBuff(List<Buff> buffList, Action<List<Buff>> processor)
     {
         processor(buffList);
+    }
+
+    /// <summary>
+    /// 打印Buff信息（等级/最大等级）
+    /// </summary>
+    /// <param name="isPositive">true：打印增益Buff，false：打印减益Buff</param>
+    /// <param name="printAll">true：打印所有Buff（含0级），false：仅打印非0级Buff（默认）</param>
+    public void PrintBuffsInfo(bool isPositive, bool printAll = false)
+    {
+        List<Buff> targetList = UseBoolGetBuffList(isPositive);
+        string buffInfo = string.Empty;
+        foreach (Buff buff in targetList)
+        {
+            // 按条件筛选：printAll为true则全部打印，否则仅打印等级>0的
+            if (printAll || buff.level > 0)
+            {
+                buffInfo += $"[{buff.type}]:{buff.level}/{buff.maxLevel}\n";
+            }
+        }
+        // 移除末尾多余换行
+        if (!string.IsNullOrEmpty(buffInfo))
+        {
+            buffInfo = buffInfo.TrimEnd('\n');
+        }
+        Debug.Log(isPositive ? "当前增益Buff信息：\n" + buffInfo : "当前减益Buff信息：\n" + buffInfo);
     }
     #endregion
 }

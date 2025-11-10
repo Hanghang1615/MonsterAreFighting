@@ -6,7 +6,7 @@ using UnityEngine;
 /// <summary>
 /// 遗物
 /// </summary>
-public abstract class Relic : MonoBehaviour
+public abstract class Relic
 {
     public Monster owner;
     public int price = 10;
@@ -86,7 +86,8 @@ public abstract class Relic : MonoBehaviour
     protected abstract void UnsubscribeFromOwnerEvents();
 
     /// <summary>
-    /// 遗物销毁时强制卸下（避免内存泄漏）
+    /// <para>遗物gameobject销毁时强制卸下（避免内存泄漏）</para>
+    /// <para>记得到时候把这个方法写进RelicComponent的OnDestroy里</para>
     /// </summary>
     protected virtual void OnDestroy()
     {

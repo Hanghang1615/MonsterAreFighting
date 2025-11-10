@@ -22,9 +22,10 @@ public class Fire_DeBuff : Buff
     {
         baseDamageValue = baseDamage;
         buffname = "着火";
+        isPositive = false;
     }
 
-    public override void OnRoundStart(RoundStartEventArgs e)
+    public override void OnRoundStart(MonsterRoundStartEventArgs e)
     {
         base.OnRoundStart(e);
         if (level > 0)
@@ -64,16 +65,17 @@ public class Fire_DeBuff : Buff
     {
         if (!isSubscribed)
         {
-            owner.eventAggregator.Subscribe<RoundStartEventArgs>(OnRoundStart);
+            owner.eventAggregator.Subscribe<MonsterRoundStartEventArgs>(OnRoundStart);
             isSubscribed = true;
         }
     }
 
     public override void RemoveEffect()
     {
+        if (level != 0) return;// 只有在等级为0时才移除效果
         if (isSubscribed)
         {
-            owner.eventAggregator.Unsubscribe<RoundStartEventArgs>(OnRoundStart);
+            owner.eventAggregator.Unsubscribe<MonsterRoundStartEventArgs>(OnRoundStart);
             isSubscribed = false;
         }
     }

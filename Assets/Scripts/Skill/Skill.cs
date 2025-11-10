@@ -60,6 +60,7 @@ public abstract class Skill
     public SkillType skillType;
     private int _skillLevel = 1;
 
+
     public Skill(Monster owner, int price, Rarity rarity, int unlockLevel, SkillType skillType, int skillLevel)
     {
         this.owner = owner;
@@ -68,6 +69,26 @@ public abstract class Skill
         this.unlockLevel = unlockLevel;
         this.skillType = skillType;
         this.skillLevel = skillLevel;
+    }
+
+    /// <summary>
+    /// 装备时
+    /// </summary>
+    /// <param name="monster">携带此遗物的魔物</param>
+    public virtual bool OnEquip(Monster monster)
+    {
+        owner = monster;
+        return true;
+    }
+
+    /// <summary>
+    /// 移除时
+    /// </summary>
+    /// <returns></returns>
+    public virtual bool OnUnequip()
+    {
+        owner = null;
+        return true;
     }
 
     /// <summary>

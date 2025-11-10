@@ -8,10 +8,10 @@ using static UnityEngine.GraphicsBuffer;
 /// 魔物
 /// </summary>
 // 基础
-public partial class Monster : MonoBehaviour
+public partial class Monster
 {
     #region 基础属性
-    
+
     public readonly EventAggregator eventAggregator = new();
 
     [Header("基础属性")]
@@ -42,6 +42,9 @@ public partial class Monster : MonoBehaviour
 
 
     public string mName = "父类";
+    /// <summary>
+    /// 回合内是否已进行过攻击
+    /// </summary>
     public bool alreadyAttacked;
 
     [Header("当前状态")]
@@ -50,11 +53,12 @@ public partial class Monster : MonoBehaviour
     public int shield;
     public bool isAlive;
 
-    [Header("元素属性")]
+    [Header("其他属性")]
     public readonly List<DamageType> weaknesses = new List<DamageType>();
     public readonly List<DamageType> resistances = new List<DamageType>();
 
     public BuffManager buffManager;
+
     public readonly List<Skill> SkillList = new List<Skill>();//技能列表
     public readonly List<Skill> AllSkillList = new List<Skill>();//总技能池
 
@@ -62,7 +66,6 @@ public partial class Monster : MonoBehaviour
     public readonly List<Relic> equippedRelics = new List<Relic>(); // 已装备的遗物列表
 
     public Team team;//所属队伍
-    public Team otherteam;//敌方队伍
 
     #endregion
     public Monster() { }
@@ -93,7 +96,6 @@ public partial class Monster : MonoBehaviour
         buffManager.initialize();
 
         team = null;
-        otherteam = null;
     }
 
     /// <summary>
@@ -102,8 +104,11 @@ public partial class Monster : MonoBehaviour
     public virtual void RoundStart()
     {
         if (!isAlive) return;
-        RoundStartEventArgs e = new RoundStartEventArgs();
+        alreadyAttacked = false;
+        MonsterRoundStartEventArgs e = new MonsterRoundStartEventArgs() { who = this };
         eventAggregator.Publish(ref e);
+
+        if (alreadyAttacked) return;
         AddMagic(this, reMagic.Value());
     }
 
@@ -113,18 +118,23 @@ public partial class Monster : MonoBehaviour
     public virtual void BattleStart()
     {
         Initialize();
+        MonsterBattleStartEventArgs e = new MonsterBattleStartEventArgs();
+        eventAggregator.Publish(ref e);
     }
 
     /// <summary>
     /// 战斗结束
     /// </summary>
-    public virtual void BattleEnd() { }
+    public virtual void BattleEnd() 
+    {
+        eventAggregator.ClearAllSubscribers();
+    }
 
     //private void Start() { }
 }
 
 //常用方法
-public partial class Monster : MonoBehaviour, ITeamOrMonster
+public partial class Monster : ITeamOrMonster
 {
     #region 基础方法
     /// <summary>
@@ -132,15 +142,15 @@ public partial class Monster : MonoBehaviour, ITeamOrMonster
     /// </summary>
     /// <param name="cause">造成伤害的魔物</param>
     /// <param name="damage">伤害</param>
-    public void Hurt(Monster cause, Damage damage,bool needPublish = true)
+    public void Hurt(Monster cause, Damage damage, bool needPublish = true)
     {
         cause ??= Attacker.Instance;
         float damageValue = damage.value;
 
         //闪避
-        if (damage.canDodge && Lucky(dodge * luck, "闪避")) 
+        if (damage.canDodge && Lucky(dodge * luck, "闪避"))
         {
-            print($" {mName} 躲开了 {cause.mName} 的攻击!");
+            Debug.Log($" {mName} 躲开了 {cause.mName} 的攻击!");
             return;
         }
 
@@ -163,15 +173,15 @@ public partial class Monster : MonoBehaviour, ITeamOrMonster
         }
         if (weaknessCount - resistanceCount > 0)
             coef = 1.5f;
-        else if (weaknessCount - resistanceCount < 0) 
+        else if (weaknessCount - resistanceCount < 0)
             coef = 0.5f;
-       
+
         damageValue *= coef;
         damage.value = damageValue;
 
         /*触发受伤的其他事件
         HurtEvents?.Invoke(cause, out damage);//这样写可以省去判断null*/
-        if(needPublish)
+        if (needPublish)
         {
             var hurtArgs = new MonsterHurtEventArgs { cause = cause, damage = damage };
             eventAggregator.Publish(ref hurtArgs);
@@ -180,7 +190,7 @@ public partial class Monster : MonoBehaviour, ITeamOrMonster
 
         damage.value = Mathf.Max(0, damage.value);
 
-        print($" {mName} 受到了 {cause.mName} 的 {damageValue} 点伤害");
+        Debug.Log($" {mName} 受到了 {cause.mName} 的 {damageValue} 点伤害");
 
         if (!damage.ignoreSheil)//如果没有无视护盾值
         {
@@ -207,9 +217,15 @@ public partial class Monster : MonoBehaviour, ITeamOrMonster
     /// <param name="damage">攻击数据</param>
     public void Attack(Monster target, Damage damage)
     {
+        if(target==null)
+        {
+            Debug.LogError("<color=red>攻击目标为空！</color>");
+            return;
+        }
+
         if (!Lucky(hitRate * luck, "命中"))
         {
-            print($" {mName} 打歪了...");
+            Debug.Log($" {mName} 打歪了...");
             return;
         }
 
@@ -220,7 +236,7 @@ public partial class Monster : MonoBehaviour, ITeamOrMonster
         damage = attackArgs.damage;
 
         damage.value = Mathf.Floor(damage.value);
-        print($" {mName} 对 {target.mName} 发动了伤害为 {damage.value} 的攻击!");
+        Debug.Log($" {mName} 对 {target.mName} 发动了伤害为 {damage.value} 的攻击!");
         target.Hurt(this, damage);
     }
 
@@ -232,14 +248,13 @@ public partial class Monster : MonoBehaviour, ITeamOrMonster
     public void Heal(Monster cause, float hp)
     {
         if (!isAlive) return;
+        cause ??= Attacker.Instance;
 
-        /*触发治疗的其他事件
-        HealEvents?.Invoke(cause, out hp);*/
         var healArgs = new MonsterHealEventArgs { cause = cause, hp = hp };
         eventAggregator.Publish(ref healArgs);
         hp = healArgs.hp;
 
-        print($" {cause.mName} 为 {mName} 恢复了 {hp} 点生命值!");
+        Debug.Log($" {cause.mName} 为 {mName} 恢复了 {hp} 点生命值!");
         health += (int)hp;
         health = Math.Min(health, maxHealth.ValueI());
     }
@@ -252,14 +267,13 @@ public partial class Monster : MonoBehaviour, ITeamOrMonster
     public void AddShield(Monster cause, float s)
     {
         if (!isAlive) return;
+        cause ??= Attacker.Instance;
 
-        /*触发添加护盾值的其他事件
-        AddSheilEvents?.Invoke(cause, out s);*/
         var addSheilArgs = new MonsterAddSheilEventArgs { cause = cause, sheil = s };
         eventAggregator.Publish(ref addSheilArgs);
         s = addSheilArgs.sheil;
 
-        print($" {cause.mName} 为 {mName} 添加了 {s} 点护盾值!");
+        Debug.Log($" {cause.mName} 为 {mName} 添加了 {s} 点护盾值!");
         shield += (int)s;
         shield = Math.Min(shield, maxHealth.ValueI());
     }
@@ -272,14 +286,13 @@ public partial class Monster : MonoBehaviour, ITeamOrMonster
     public void AddMagic(Monster cause, float m)
     {
         if (!isAlive) return;
+        cause ??= Attacker.Instance;
 
-        /*触发添加魔力值的其他事件
-        AddMagicEvents?.Invoke(cause, out m);*/
         var addMagicArgs = new MonsterAddMagicEventArgs { cause = cause, magic = m };
         eventAggregator.Publish(ref addMagicArgs);
         m = addMagicArgs.magic;
 
-        print($" {cause.mName} 为 {mName} 添加了 {m} 点魔法值!");
+        Debug.Log($" {cause.mName} 为 {mName} 添加了 {m} 点魔法值!");
         magic += (int)m;
         magic = Math.Min(magic, maxMagic.ValueI());
     }
@@ -296,7 +309,7 @@ public partial class Monster : MonoBehaviour, ITeamOrMonster
         eventAggregator.Publish(ref magicExpendArgs);
         m = magicExpendArgs.magic;
 
-        print($" {mName} 消耗了 {m} 点魔法值");
+        Debug.Log($" {mName} 消耗了 {m} 点魔法值");
         magic -= (int)m;
         magic = Math.Max(0, magic);
     }
@@ -307,12 +320,14 @@ public partial class Monster : MonoBehaviour, ITeamOrMonster
     public virtual void Die()
     {
         isAlive = false;
-        print($" {mName} 已永远离开了我们");
+        Debug.Log($" {mName} 已永远离开了我们");
 
         /*触发死亡的其他事件
         DeathEvents?.Invoke();*/
         MonsterDeathEventArgs e = new();
         eventAggregator.Publish(ref e);
+
+        eventAggregator.ClearAllSubscribers();
     }
     #endregion
     #region Buff相关方法
@@ -326,13 +341,14 @@ public partial class Monster : MonoBehaviour, ITeamOrMonster
     /// <param name="times">持续回合（默认-1表示永久）</param>
     public void AddBuff(Monster cause, BuffType type, int addLevel = 1, int maxLevel_ADD = 0, int times = -1)
     {
-        var addBuffArgs = new MonsterAddBuffEventArgs { cause = cause, type = type, addLevel = addLevel, maxLevel_ADD = maxLevel_ADD, times = times};
+        if (!isAlive) return;
+        var addBuffArgs = new MonsterAddBuffEventArgs { cause = cause, type = type, addLevel = addLevel, maxLevel_ADD = maxLevel_ADD, times = times };
         eventAggregator.Publish(ref addBuffArgs);
         type = addBuffArgs.type;
         times = addBuffArgs.times;
         maxLevel_ADD = addBuffArgs.maxLevel_ADD;
 
-        print($" {cause.mName} 为 {mName} 添加了 \"{type}\" 效果");
+        Debug.Log($" {cause.mName} 为 {mName} 添加了 \"{type}\" 效果");
         buffManager.AddBuff(type, addLevel, maxLevel_ADD, times);
     }
 
@@ -343,12 +359,13 @@ public partial class Monster : MonoBehaviour, ITeamOrMonster
     /// <param name="type">要移除的 Buff 类型</param>
     public void RemoveBuff(Monster cause, BuffType type)
     {
+        if (!isAlive) return;
         //触发移除Buff的其他事件
         var removeBuffArgs = new MonsterRemoveBuffEventArgs { cause = cause, type = type };
         eventAggregator.Publish(ref removeBuffArgs);
         type = removeBuffArgs.type;
 
-        print($" {cause.mName} 为 {mName} 移除了 \"{type}\" 效果");
+        Debug.Log($" {cause.mName} 为 {mName} 移除了 \"{type}\" 效果");
         buffManager.RemoveBuff(type);
     }
     #endregion
@@ -360,7 +377,7 @@ public partial class Monster : MonoBehaviour, ITeamOrMonster
     /// <param name="skillLevel">初始技能等级（新学习时生效，默认1级）</param>
     /// <param name="addLevel">已学会时叠加的等级（默认0级，不叠加）</param>
     /// <returns>添加成功返回true</returns>
-    public bool AddSkill<TSkill>(int skillLevel = 1,int addLevel = 0) where TSkill : Skill
+    public bool AddSkill<TSkill>(int skillLevel = 1, int addLevel = 0) where TSkill : Skill
     {
         Type skillType = typeof(TSkill);
         Skill existingSkill = SkillList.Find(skill => skill.GetType() == skillType);
@@ -402,6 +419,7 @@ public partial class Monster : MonoBehaviour, ITeamOrMonster
         };
         eventAggregator.Publish(ref addSkillArgs);
 
+        newSkill.OnEquip(this);//装备时触发，用于被动技能绑定事件等
         //添加到列表
         SkillList.Add(newSkill);
         Debug.Log($"{mName} 成功学会技能：{newSkill.skillName}");
@@ -425,6 +443,7 @@ public partial class Monster : MonoBehaviour, ITeamOrMonster
             return false;
         }
 
+        skillToRemove.OnUnequip();//移除时触发，用于解绑事件等
         // 从列表中移除
         SkillList.Remove(skillToRemove);
         Debug.Log($"{mName} 成功遗忘技能：{skillToRemove.skillName}");
@@ -444,6 +463,7 @@ public partial class Monster : MonoBehaviour, ITeamOrMonster
         }
 
         Skill removedSkill = SkillList[skillIndex];
+        removedSkill.OnUnequip();//移除时触发，用于解绑事件等
         SkillList.RemoveAt(skillIndex);
         Debug.Log($"{mName} 成功遗忘技能：{removedSkill.skillName}");
         return true;
@@ -454,8 +474,8 @@ public partial class Monster : MonoBehaviour, ITeamOrMonster
     /// </summary>
     /// <param name="target">技能目标（单体魔物）</param>
     /// <returns>使用成功返回true，失败返回false</returns>
-    public bool UseSkill<TSkill,T>(T target) 
-        where T : class, ITeamOrMonster 
+    public bool UseSkill<TSkill, T>(T target)
+        where T : class, ITeamOrMonster
         where TSkill : Skill, ISkill<T>
     {
 
@@ -511,7 +531,7 @@ public partial class Monster : MonoBehaviour, ITeamOrMonster
 
         Skill targetSkill = SkillList[skillIndex];
 
-       
+
 
         // 泛型约束已保证是 ISkill <T>，直接强转
         ISkill<T> skillWithExecute = (ISkill<T>)targetSkill;
@@ -570,10 +590,9 @@ public partial class Monster : MonoBehaviour, ITeamOrMonster
             Debug.LogError($"{relicType.Name} 缺少公开无参构造函数，无法创建实例！");
             return false;
         }
+        // 直接反射创建普通类实例（不用AddComponent）
 
-        //创建遗物实例（自动挂载到临时GameObject）
-        GameObject relicObj = new GameObject(relicType.Name); // 遗物的GameObject名称=类型名
-        TRelic newRelic = relicObj.AddComponent<TRelic>(); // 给GameObject添加遗物组件
+        TRelic newRelic = (TRelic)constructor.Invoke(null);
 
         //绑定到当前魔物
         bool equipSuccess = newRelic.OnEquip(this);
@@ -585,8 +604,6 @@ public partial class Monster : MonoBehaviour, ITeamOrMonster
         }
         else
         {
-            // 装备失败时，销毁创建的遗物对象，避免内存泄漏
-            Destroy(relicObj);
             Debug.LogError($"{mName} 添加{relicType.Name}失败！");
             return false;
         }
@@ -615,7 +632,6 @@ public partial class Monster : MonoBehaviour, ITeamOrMonster
         {
             // 卸下后销毁遗物对象
             equippedRelics.Remove(relicToRemove);
-            Destroy(relicToRemove.gameObject);
             Debug.Log($"{mName} 成功卸下遗物：{relicToRemove.relicName}！");
             return true;
         }
@@ -626,7 +642,7 @@ public partial class Monster : MonoBehaviour, ITeamOrMonster
 
 
 //一些小方法
-public partial class Monster : MonoBehaviour
+public partial class Monster
 {
     /// <summary>
     /// 有x%的概率返还true
@@ -637,7 +653,7 @@ public partial class Monster : MonoBehaviour
         float a = UnityEngine.Random.Range(0f, 100f);
         if (a < x)
         {
-            print($" {mName} 触发了概率为 {x}% 的 {e} 事件");
+            Debug.Log($" {mName} 触发了概率为 {x}% 的 {e} 事件");
             return true;
         }
         else
@@ -649,23 +665,34 @@ public partial class Monster : MonoBehaviour
     /// </summary>
     public void PrintMonsterInfo()
     {
-        print($"怪物名称: {mName}");
-        print($"最大生命值: {maxHealth.ValueI()}");
-        print($"当前生命值: {health}");
-        print($"最大魔法值: {maxMagic.ValueI()}");
-        print($"当前魔法值: {magic}");
-        print($"攻击力: {attack.ValueI()}");
-        print($"防御力: {defense.ValueI()}");
-        print($"护盾值: {shield}");
-        print($"暴击率: {critRate.Value()}");
-        print($"暴击伤害: {critDamage.Value()}");
-        print($"伤害减免率: {relief.Value()}");
-        print($"幸运值: {luck.Value()}");
-        print($"闪避率: {dodge.Value()}");
-        print($"命中率: {hitRate.Value()}");
-        print($"弱点属性: {string.Join(", ", weaknesses)}");
-        print($"抗性属性: {string.Join(", ", resistances)}");
-        print($"是否存活: {isAlive}");
+        Debug.Log($"怪物名称: {mName}\n" +
+          $"最大生命值: {maxHealth.ValueI()}\n" +
+          $"当前生命值: {health}\n" +
+          $"最大魔法值: {maxMagic.ValueI()}\n" +
+          $"当前魔法值: {magic}\n" +
+          $"攻击力: {attack.ValueI()}\n" +
+          $"防御力: {defense.ValueI()}\n" +
+          $"护盾值: {shield}\n" +
+          $"暴击率: {critRate.Value()}\n" +
+          $"暴击伤害: {critDamage.Value()}\n" +
+          $"伤害减免率: {relief.Value()}\n" +
+          $"幸运值: {luck.Value()}\n" +
+          $"闪避率: {dodge.Value()}\n" +
+          $"命中率: {hitRate.Value()}\n" +
+          $"弱点属性: {string.Join(", ", weaknesses)}\n" +
+          $"抗性属性: {string.Join(", ", resistances)}\n" +
+          $"是否存活: {isAlive}");
+    }
+
+    /// <summary>
+    /// 输出怪物的简易信息（核心状态概览）
+    /// </summary>
+    public void PrintSimpleMonsterInfo()
+    {
+        Debug.Log($"怪物名称: {mName}\n" +
+                  $"护盾值: {shield}/{maxHealth.ValueI()}\n" +
+                  $"生命值: {health}/{maxHealth.ValueI()}\n" +
+                  $"魔力值: {magic}/{maxMagic.ValueI()}");
     }
 
     /// <summary>

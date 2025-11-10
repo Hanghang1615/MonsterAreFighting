@@ -29,6 +29,7 @@ public enum SkillType
     TeamAtk,        //群体伤害
     SingleBuff,     //单体增益
     TeamBuff,       //群体增益
+    Passive,        //被动技能
 }
 
 public enum Rarity
@@ -48,22 +49,24 @@ public enum ChooseMonsterType
 public enum BuffType
 {
     none = 0,//无
+
     fire = 1,//着火
     poision,//中毒
     electrify,//带电
-    armorPenetration,//破甲
-    petrifaction,//石化
+    brokendefense,//破甲
+    //petrifaction,//石化
     thistle,//荆棘
     freezing,//冻结
     weakness,//虚弱
     unlucky,//不幸
+    frostbite,//冻伤
 
     strength = 101,//强力
     protect,//保护
-    regeneration,//再生
-    supercrue,//治愈强化
-    lucky,//幸运
-    quick,//敏捷
-    givemagic,//魔力输送
-    honour,//荣耀
+    //regeneration,//再生
+    //supercrue,//治愈强化
+    //lucky,//幸运
+    //quick,//敏捷
+    //givemagic,//魔力输送
+    //honour,//荣耀
 }

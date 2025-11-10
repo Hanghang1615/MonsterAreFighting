@@ -10,42 +10,49 @@ public class Test : MonoBehaviour
 
     void Start()
     {
-
-        //创建两个不同的 Monster 实例
-        //Monster attacker = new("攻击魔物");
-        //Monster target = new("受伤魔物");
         GameObject attackerObj = new GameObject("攻击魔物");
-        Monster attacker = attackerObj.AddComponent<Monster>();
+        attackerObj.AddComponent<MonsterComponent>();
+        Monster attacker = attackerObj.GetComponent<MonsterComponent>().self;
         attacker.mName = "攻击魔物";
-
         GameObject targetObj = new GameObject("受伤魔物");
-        Monster target = targetObj.AddComponent<Monster>();
+        targetObj.AddComponent<MonsterComponent>();
+        Monster target = targetObj.GetComponent<MonsterComponent>().self;
         target.mName = "受伤魔物";
 
         attacker.Initialize();
         target.Initialize();
 
-        Debug.Log($"<color=yellow>添加20层着火</color>");
-        target.buffManager.AddBuff(BuffType.fire, 20);
+        target.PrintMonsterInfo();
 
-        Debug.Log($"<color=red>{target.mName}血量:{target.health}(500)</color>");
+        Debug.Log($"<color=yellow>添加debuff</color>");
+        target.buffManager.AddBuff(BuffType.weakness, 2);
+        target.buffManager.AddBuff(BuffType.brokendefense, 2);
+        target.buffManager.AddBuff(BuffType.unlucky, 1);
 
-        Debug.Log($"<color=yellow>实际应该只有10层着火</color>");
-        Debug.Log($"{target.buffManager.GetBuff(BuffType.fire).description}");
+        target.buffManager.PrintBuffsInfo(false);
+        target.PrintMonsterInfo();
 
-        Debug.Log($"<color=yellow>RoundStart</color>");
-        target.RoundStart();
+        target.buffManager.GetBuff(BuffType.weakness).maxLevel = 3;
+        target.buffManager.GetBuff(BuffType.brokendefense).maxLevel = 3;
+        target.buffManager.GetBuff(BuffType.unlucky).maxLevel = 3;
 
-        Debug.Log($"<color=red>{target.mName}血量:{target.health}(450)</color>");
-        Debug.Log($"<color=yellow>实际应该只有5层着火</color>");
-        Debug.Log($"{target.buffManager.GetBuff(BuffType.fire).description}");
+        Debug.Log($"<color=yellow>修改maxLevel后再次添加debuff</color>");
+        target.buffManager.AddBuff(BuffType.weakness, 1);
+        target.buffManager.AddBuff(BuffType.brokendefense, 1);
+        target.buffManager.AddBuff(BuffType.unlucky, 2);
 
-        Debug.Log($"<color=yellow>RoundStart</color>");
-        target.RoundStart();
+        target.buffManager.PrintBuffsInfo(false);
+        target.PrintMonsterInfo();
 
-        Debug.Log($"<color=red>{target.mName}血量:{target.health}(425)</color>");
-        Debug.Log($"<color=yellow>实际应该只有2层着火</color>");
-        Debug.Log($"{target.buffManager.GetBuff(BuffType.fire).description}");
+        Debug.Log($"<color=yellow>移除debuff</color>");
+        target.buffManager.RemoveBuff(BuffType.weakness);
+        target.buffManager.RemoveBuff(BuffType.brokendefense, -1);
+        target.buffManager.RemoveBuff(BuffType.unlucky);
 
+        target.buffManager.PrintBuffsInfo(false);
+        target.PrintMonsterInfo();
+
+        target.buffManager.RemoveBuff(BuffType.unlucky, 2);
+        target.PrintMonsterInfo();
     }
 }

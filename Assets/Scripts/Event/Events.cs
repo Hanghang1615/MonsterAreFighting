@@ -4,6 +4,11 @@ using System.Collections.Generic;
 using UnityEngine;
 
 
+public class MonsterBattleStartEventArgs : EventArgs
+{
+    
+}
+
 /// <summary>
 /// 死亡事件参数
 /// </summary>
@@ -15,7 +20,10 @@ public class MonsterDeathEventArgs : EventArgs
 /// <summary>
 /// 回合开始事件
 /// </summary>
-public class RoundStartEventArgs : EventArgs{ }
+public class MonsterRoundStartEventArgs : EventArgs
+{
+    public Monster who;
+}
 
 /// <summary>
 /// 受伤事件参数

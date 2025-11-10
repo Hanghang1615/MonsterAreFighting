@@ -8,7 +8,7 @@ using static UnityEngine.GraphicsBuffer;
 /// <summary>
 /// 效果（分为增益和减益）
 /// </summary>
-public abstract class Buff : MonoBehaviour
+public abstract class Buff
 {
     public int level = 0;//当前等级
     public int maxLevel = 1;//最大等级
@@ -91,7 +91,7 @@ public abstract class Buff : MonoBehaviour
     }
 
     /// <summary>
-    /// 移除此效果
+    /// 移除1级此效果
     /// </summary>
     public abstract void RemoveEffect();
 
@@ -99,7 +99,7 @@ public abstract class Buff : MonoBehaviour
     /// <summary>
     /// 回合结束时
     /// </summary>
-    public virtual void OnRoundStart(RoundStartEventArgs e)
+    public virtual void OnRoundStart(MonsterRoundStartEventArgs e)
     {
         if (times > 0)
         {

@@ -51,7 +51,6 @@ public class Team
     public void SetOtherTeam(Team other)
     {
         this.other = other;
-        ExecuteForAllMonsters((monster) => monster.otherteam = other);
     }
 
     /// <summary>

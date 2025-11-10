@@ -1,0 +1,70 @@
+﻿using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+public class Freezing_Debuff : Buff
+{
+    public override string description
+    {
+        get
+        {
+            return "-20%魔力恢复和最大魔力值\n"
+                + "从第二级开始都只减少10%魔力恢复和最大魔力值"
+                + $"当前等级：{level}/{maxLevel}";
+        }
+    }
+
+    public Freezing_Debuff(Monster onwer, BuffType type, int maxLevel = 1, int times = -1) : base(onwer, type, maxLevel, times)
+    {
+        buffname = "冻结";
+        isPositive = false;
+    }
+
+    private void OnRemoveBuff(MonsterRemoveBuffEventArgs e)
+    {
+        if(level > 0)
+        {
+            if(e.type == type)
+            {
+                //大于0级时移除此效果会造成水系Debuff伤害
+                Damage damage = new Damage(level * 10, true, false, false, DamageType.Water, DamageType.Debuff);
+                owner.Hurt(null, damage, false);
+            }
+        }
+    }
+
+    public override void AddEffect()
+    {
+        if (level > maxLevel) return;
+        if (!isSubscribed)
+        {
+            owner.eventAggregator.Subscribe<MonsterRemoveBuffEventArgs>(OnRemoveBuff);
+            isSubscribed = true;
+        }
+
+
+        owner.reMagic.RemoveAdditive(this);
+        owner.maxMagic.RemoveAdditive(this);
+
+        float subValue = level > 0 ? (-0.2f - (level - 1) * 0.1f) : 0f;
+
+        owner.reMagic.AddAdditive(this, AdditiveType.Multi, subValue);
+        owner.maxMagic.AddAdditive(this, AdditiveType.Multi, subValue);
+        owner.magic = Mathf.Min(owner.magic, owner.maxMagic.ValueI());
+    }
+    
+    public override void RemoveEffect()
+    {
+        owner.reMagic.RemoveAdditive(this);
+        owner.maxMagic.RemoveAdditive(this);
+        if (level != 0)
+        {
+            AddEffect();
+        }
+        if (level <=0 && isSubscribed)
+        {
+            owner.eventAggregator.Unsubscribe<MonsterRemoveBuffEventArgs>(OnRemoveBuff);
+            isSubscribed = false;
+        }
+    }
+}

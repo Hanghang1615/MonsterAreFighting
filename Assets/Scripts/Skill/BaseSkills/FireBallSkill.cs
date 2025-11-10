@@ -22,7 +22,7 @@ public class FireBallSkill : Skill, ISkill<Monster>
     }
 
     public FireBallSkill(Monster owner, int skillLevel = 1)
-        : base(owner, 4, Rarity.Green, 0, SkillType.SingleAtk, skillLevel)
+        : base(owner, price: 4, Rarity.Green, unlockLevel : 0, SkillType.SingleAtk, skillLevel)
     {
         this.owner = owner;
         this.magicExpend = MAGIC_COST; // 设置技能消耗魔力

@@ -7,6 +7,8 @@ using UnityEngine;
 /// </summary>
 public class Attacker : Monster
 {
+    
+
     public Attacker(string name) : base(name)
     {
         mName = "应有";//xx受到了[应有]的x点伤害
@@ -27,6 +29,21 @@ public class Attacker : Monster
         return;
     }
     public override void Initialize()
+    {
+        return;
+    }
+
+    public new void Hurt(Monster cause, Damage damage, bool needPublish = true)
+    {
+        return;
+    }
+
+    public override void Die()
+    {
+        return;
+    }
+
+    public new void AddBuff(Monster cause, BuffType type, int addLevel = 1, int maxLevel_ADD = 0, int times = -1)
     {
         return;
     }

@@ -10,6 +10,7 @@ public class Test : MonoBehaviour
 
     void Start()
     {
+        /*
         GameObject attackerObj = new GameObject("攻击魔物");
         attackerObj.AddComponent<MonsterComponent>();
         Monster attacker = attackerObj.GetComponent<MonsterComponent>().self;
@@ -18,41 +19,59 @@ public class Test : MonoBehaviour
         targetObj.AddComponent<MonsterComponent>();
         Monster target = targetObj.GetComponent<MonsterComponent>().self;
         target.mName = "受伤魔物";
+        */
+        Monster attacker = new Monster("攻击魔物");
+        Monster target = new Monster("测试魔物");
+        Monster m1 = new Monster("魔物1");
+        Monster m2 = new Monster("魔物2");
+        Monster m3 = new Monster("魔物3");
+        Monster m4 = new Monster("魔物4");
+        Team team1 = new Team(attacker, m1, m2);
+        Team team2 = new Team(target, m3, m4);
+        
+        team1.Initialize();
+        team2.Initialize();
 
-        attacker.Initialize();
-        target.Initialize();
+        team1.SetOtherTeam(team2);
+        team2.SetOtherTeam(team1);
 
+        Debug.Log("<color=yellow>检查队伍是否加入成功</color>");
+        target.team.ExecuteForAllMonsters((monster) => monster.PrintSimpleMonsterInfo(), false);
+        attacker.team.ExecuteForAllMonsters((monster) => monster.PrintSimpleMonsterInfo(), false);
+
+
+        Debug.Log("<color=yellow>测试魔物初始信息</color>");
         target.PrintMonsterInfo();
-
-        Debug.Log($"<color=yellow>添加debuff</color>");
-        target.buffManager.AddBuff(BuffType.weakness, 2);
-        target.buffManager.AddBuff(BuffType.brokendefense, 2);
-        target.buffManager.AddBuff(BuffType.unlucky, 1);
-
         target.buffManager.PrintBuffsInfo(false);
+
+        Debug.Log("<color=yellow>添加冻结buff</color>");
+        target.AddBuff(attacker, BuffType.freezing);
         target.PrintMonsterInfo();
-
-        target.buffManager.GetBuff(BuffType.weakness).maxLevel = 3;
-        target.buffManager.GetBuff(BuffType.brokendefense).maxLevel = 3;
-        target.buffManager.GetBuff(BuffType.unlucky).maxLevel = 3;
-
-        Debug.Log($"<color=yellow>修改maxLevel后再次添加debuff</color>");
-        target.buffManager.AddBuff(BuffType.weakness, 1);
-        target.buffManager.AddBuff(BuffType.brokendefense, 1);
-        target.buffManager.AddBuff(BuffType.unlucky, 2);
-
         target.buffManager.PrintBuffsInfo(false);
+
+        Debug.Log("<color=yellow>最大等级设置为5以后添加冻结buff</color>");
+        target.buffManager.GetBuff(BuffType.freezing).maxLevel = 5;
+        target.AddBuff(attacker, BuffType.freezing, 4);
         target.PrintMonsterInfo();
-
-        Debug.Log($"<color=yellow>移除debuff</color>");
-        target.buffManager.RemoveBuff(BuffType.weakness);
-        target.buffManager.RemoveBuff(BuffType.brokendefense, -1);
-        target.buffManager.RemoveBuff(BuffType.unlucky);
-
         target.buffManager.PrintBuffsInfo(false);
-        target.PrintMonsterInfo();
 
-        target.buffManager.RemoveBuff(BuffType.unlucky, 2);
+        Debug.Log("<color=yellow>回合开始</color>\n"
+            + "attacker未添加被动的情况下检查是否可以回蓝\n"
+            +"（应该可以回蓝）");
+        target.RoundStart();
+
+        attacker.AddSkill<PowerfulFreeze_Passive>();
+        attacker.BattleStart();
+
+        Debug.Log("<color=yellow>回合开始</color>\n"
+            + "attacker添加被动以后检查是否可以回蓝\n"
+            + "（应该不可以回蓝，并且冻结层数改为1）");
+        target.RoundStart();
+
         target.PrintMonsterInfo();
+        target.buffManager.PrintBuffsInfo(false);
+
+        target.BattleEnd();
+        attacker.BattleEnd();
     }
 }

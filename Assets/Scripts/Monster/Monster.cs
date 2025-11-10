@@ -95,7 +95,6 @@ public partial class Monster
         buffManager = new BuffManager(this);
         buffManager.initialize();
 
-        team = null;
     }
 
     /// <summary>
@@ -357,16 +356,28 @@ public partial class Monster : ITeamOrMonster
     /// </summary>
     /// <param name="cause">因为谁移除的Buff</param>
     /// <param name="type">要移除的 Buff 类型</param>
-    public void RemoveBuff(Monster cause, BuffType type)
+    /// <param name="removeLevel">移除等级（默认移除1级）</param>
+    public void RemoveBuff(Monster cause, BuffType type,int removeLevel = 1)
     {
         if (!isAlive) return;
-        //触发移除Buff的其他事件
-        var removeBuffArgs = new MonsterRemoveBuffEventArgs { cause = cause, type = type };
-        eventAggregator.Publish(ref removeBuffArgs);
-        type = removeBuffArgs.type;
+        cause ??= Attacker.Instance;
 
-        Debug.Log($" {cause.mName} 为 {mName} 移除了 \"{type}\" 效果");
-        buffManager.RemoveBuff(type);
+        if (removeLevel < 0) 
+        {
+            removeLevel = buffManager.GetBuff(type).level;
+        }
+        for (int i = 0; i < removeLevel; i++) 
+        {
+            //触发移除Buff的其他事件
+            var removeBuffArgs = new MonsterRemoveBuffEventArgs { cause = cause, type = type };
+            eventAggregator.Publish(ref removeBuffArgs);
+            type = removeBuffArgs.type;
+
+            Debug.Log($" {cause.mName} 为 {mName} 移除了 \"{type}\" 效果");
+            buffManager.RemoveBuff(type);
+        }
+
+        
     }
     #endregion
     #region 技能相关方法
@@ -666,16 +677,13 @@ public partial class Monster
     public void PrintMonsterInfo()
     {
         Debug.Log($"怪物名称: {mName}\n" +
-          $"最大生命值: {maxHealth.ValueI()}\n" +
-          $"当前生命值: {health}\n" +
-          $"最大魔法值: {maxMagic.ValueI()}\n" +
-          $"当前魔法值: {magic}\n" +
-          $"攻击力: {attack.ValueI()}\n" +
-          $"防御力: {defense.ValueI()}\n" +
+          $"生命值/最大生命值: {health}/{maxHealth.ValueI()}\n" +
+          $"魔法值/最大魔法值: {magic}/{maxMagic.ValueI()}\n" +
+          $"魔力恢复:{reMagic.ValueI()} \n" +
           $"护盾值: {shield}\n" +
-          $"暴击率: {critRate.Value()}\n" +
-          $"暴击伤害: {critDamage.Value()}\n" +
-          $"伤害减免率: {relief.Value()}\n" +
+          $"攻击力: {attack.ValueI()}\n" +
+          $"防御力/伤害减免率: {defense.ValueI()}/ {relief.Value()}\n" +
+          $"暴击率/暴击伤害: {critRate.Value()}/{critDamage.Value()}\n" +
           $"幸运值: {luck.Value()}\n" +
           $"闪避率: {dodge.Value()}\n" +
           $"命中率: {hitRate.Value()}\n" +

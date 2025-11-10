@@ -24,7 +24,7 @@ public class Freezing_Debuff : Buff
     {
         if(level > 0)
         {
-            if(e.type == type)
+            if (e.type == type)
             {
                 //大于0级时移除此效果会造成水系Debuff伤害
                 Damage damage = new Damage(level * 10, true, false, false, DamageType.Water, DamageType.Debuff);

@@ -12,7 +12,8 @@ public class Team
 
     public Team(params Monster[] monsters)
     {
-        this.monsterList = new List<Monster>(monsters);
+        monsterList = new List<Monster>(monsters);
+        ExecuteForAllMonsters((monster) => monster.team = this, false);
         combo = 0;
     }
 
@@ -22,7 +23,7 @@ public class Team
     public void Initialize()
     {
         isOver = false;
-        ExecuteForAllMonsters((monster) => monster.Initialize());
+        ExecuteForAllMonsters((monster) => monster.Initialize(), false);
     }
 
     /// <summary>
@@ -30,7 +31,7 @@ public class Team
     /// </summary>
     public void BattleStart()
     {
-        ExecuteForAllMonsters((monster) => monster.BattleStart());
+        ExecuteForAllMonsters((monster) => monster.BattleStart(),false);
     }
 
     /// <summary>
@@ -117,12 +118,19 @@ public class Team
     /// 让队伍中所有存活的魔物执行同一个无参方法
     /// </summary>
     /// <param name="action">要执行的魔物方法（例：monster => monster.YourMethod()）</param>
-    public void ExecuteForAllMonsters(Action<Monster> action)
+    public void ExecuteForAllMonsters(Action<Monster> action, bool onlyAlive = true)
     {
         if (isOver) return;
         foreach (Monster monster in monsterList)
         {
-            if (monster.isAlive)
+            if(onlyAlive)
+            {
+                if (monster.isAlive)
+                {
+                    action?.Invoke(monster);
+                }
+            }
+            else
             {
                 action?.Invoke(monster);
             }
@@ -138,5 +146,4 @@ public class Team
         monster.AddBuff(null, BuffType.fire, 3);
     });
     */
-
 }

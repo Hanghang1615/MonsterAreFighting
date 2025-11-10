@@ -11,7 +11,7 @@ public class Attacker : Monster
 
     public Attacker(string name) : base(name)
     {
-        mName = "应有";//xx受到了[应有]的x点伤害
+        mName = "命中注定";//xx受到了[命中注定]的x点伤害
     }
     private static Attacker instance;
     public static Attacker Instance
@@ -19,7 +19,7 @@ public class Attacker : Monster
         get
         {
             if (instance == null)//第一次调用时创建实例
-                instance = new Attacker("应有");
+                instance = new Attacker("命中注定");
             return instance;//后续调用直接返回已有实例
         }
     }

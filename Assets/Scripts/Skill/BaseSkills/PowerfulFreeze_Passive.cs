@@ -47,7 +47,8 @@ public class PowerfulFreeze_Passive : Skill, ISkill<Monster>
         if(args.who.buffManager.GetBuff(BuffType.freezing).level >= debuffLevel[skillLevel - 1])
         {
             args.who.alreadyAttacked = true;//取消此次行动的能力
-            args.who.buffManager.RemoveBuff(BuffType.freezing, -1);//移除所有冻结debuff
+            Debug.Log($"[PowerfulFreeze_Passive]{args.who.mName}的冻结debuff达到{debuffLevel[skillLevel - 1]}层或以上!");
+            args.who.RemoveBuff(null, BuffType.freezing, -1);//移除所有冻结debuff
         }
     }
 

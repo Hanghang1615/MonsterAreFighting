@@ -75,11 +75,16 @@ public class BuffManager
         });
     }
 
+
+
     /// <summary>
     /// 移除1层buff
-    /// </summary>
-    /// <param name="type">buff类型</param>
-    /// <param name="removeLevel">要移除的层数（默认1层；<0时删除所有）</param>
+    /// <para>不建议别的类调用此函数</para>
+    /// <para>应该用Monster实例去调用Monster类的RemoveBuff</para>
+    /// <para>这样可以发布移除Buff时的事件</para>
+    /// </summary>    
+    /// <param name="type">Buff种类</param>
+    /// <param name="removeLevel">移除等级(默认移除1级，负数则移除所有层数)</param>
     public void RemoveBuff(BuffType type, int removeLevel = 1)
     {
         if (type == BuffType.none) return;//将Buff改为none类型可以取消移除

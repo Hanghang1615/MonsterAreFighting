@@ -7,21 +7,18 @@ public class PowerfulFreeze_Passive : Skill, ISkill<Monster>
 {
     public int[] debuffLevel = { 5, 5, 4 };
 
-    public override string description
-    {
-        get
-        {
-            return $"【被动】当敌方魔物的冻结debuff层数达到{debuffLevel[skillLevel - 1]}层或以上时，取消其本回合行动并移除所有冻结debuff\n"
-                + $"当前等级：{skillLevel}|无法主动释放";
-        }
-    }
+    public override string description => 
+        $"【被动】当敌方魔物的冻结debuff层数达到{debuffLevel[skillLevel - 1]}层或以上时，"
+      + "取消其本回合行动并移除所有冻结debuff\n"
+      + $"当前等级：{skillLevel}|无法主动释放";
+
 
     public PowerfulFreeze_Passive(Monster owner, int skillLevel = 1)
          : base(owner, price : 4, Rarity.Blue, unlockLevel : 3, SkillType.Passive, skillLevel)
     {
         this.owner = owner;
-        this.magicExpend = 0; // 设置技能消耗魔力
-        this.skillName = "强效冰冻";
+        magicExpend = 0; // 设置技能消耗魔力
+        skillName = "强效冰冻";
     }
 
     public bool Execute(Monster _)
@@ -55,12 +52,20 @@ public class PowerfulFreeze_Passive : Skill, ISkill<Monster>
     public override bool OnEquip(Monster monster)
     {
         owner = monster;
-        owner.eventAggregator.Subscribe<MonsterBattleStartEventArgs>(PowerfulFreeze);
+        if(!isSubscribe)
+        {
+            owner.eventAggregator.Subscribe<MonsterBattleStartEventArgs>(PowerfulFreeze);
+            isSubscribe = true;
+        }
         return true;
     }
     public override bool OnUnequip()
     {
-        owner.eventAggregator.Unsubscribe<MonsterBattleStartEventArgs>(PowerfulFreeze);
+        if(isSubscribe)
+        {
+            owner.eventAggregator.Unsubscribe<MonsterBattleStartEventArgs>(PowerfulFreeze);
+            isSubscribe = false;
+        }
         return base.OnUnequip();
     }
 }

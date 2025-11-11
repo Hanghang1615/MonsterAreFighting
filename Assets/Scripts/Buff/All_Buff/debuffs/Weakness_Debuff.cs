@@ -4,15 +4,10 @@ using UnityEngine;
 
 public class Weakness_Debuff : Buff
 {
-    public override string description
-    {
-        get
-        {
-            return "-20%攻击力\n"
-                + "从第二级开始都只减少10%攻击力"
-                + $"当前等级：{level}/{maxLevel}";
-        }
-    }
+    public override string description =>
+        "减少20%攻击力\n" +
+        "从第二级开始，每级减少10%攻击力" +
+        $"当前等级：{level}/{maxLevel}";
 
     public Weakness_Debuff(Monster onwer, BuffType type, int maxLevel = 1, int times = -1) : base(onwer, type, maxLevel, times)
     {

@@ -4,15 +4,10 @@ using UnityEngine;
 
 public class Brokendefense_Debuff : Buff
 {
-    public override string description
-    {
-        get
-        {
-            return "-20%防御力\n"
-                + "从第二级开始都只减少10%防御力"
-                + $"当前等级：{level}/{maxLevel}";
-        }
-    }
+    public override string description =>
+        "减少20%防御力\n" +
+        "从第二级开始，每级减少10%防御力" +
+       $"当前等级：{level}/{maxLevel}";
 
     public Brokendefense_Debuff(Monster onwer, BuffType type, int maxLevel = 1, int times = -1) : base(onwer, type, maxLevel, times)
     {

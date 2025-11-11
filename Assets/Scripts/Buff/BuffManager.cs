@@ -26,7 +26,7 @@ public class BuffManager
         //foreach (BuffType type in Enum.GetValues(typeof(BuffType)))
 
         deBuffs.Add(new Fire_DeBuff(onwer, BuffType.fire));
-        deBuffs.Add(new Poision_DeBuff(onwer, BuffType.poision));
+        deBuffs.Add(new Poison_DeBuff(onwer, BuffType.poison));
         deBuffs.Add(new Electrify_DeBuff(onwer, BuffType.electrify));
         deBuffs.Add(new Brokendefense_Debuff(onwer, BuffType.brokendefense));
         deBuffs.Add(new Thistle_Debuff(onwer, BuffType.thistle));
@@ -37,11 +37,15 @@ public class BuffManager
 
         buffs.Add(new Strength_Buff(onwer, BuffType.strength));
         buffs.Add(new Protect_Buff(onwer, BuffType.protect));
+        buffs.Add(new IceShield_Buff(onwer, BuffType.iceShield));
     }
 
     #region 常用方法
     /// <summary>
     /// 添加Buff
+    /// <para>不建议别的类调用此函数</para>
+    /// <para>应该用Monster实例去调用Monster类的AddBuff</para>
+    /// <para>这样可以发布添加Buff时的事件</para>
     /// </summary>
     /// <param name="type">Buff种类</param>
     /// <param name="addLevel">添加等级(默认只加1级)</param>
@@ -75,10 +79,8 @@ public class BuffManager
         });
     }
 
-
-
     /// <summary>
-    /// 移除1层buff
+    /// 移除buff
     /// <para>不建议别的类调用此函数</para>
     /// <para>应该用Monster实例去调用Monster类的RemoveBuff</para>
     /// <para>这样可以发布移除Buff时的事件</para>

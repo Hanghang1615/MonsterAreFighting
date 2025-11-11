@@ -15,12 +15,9 @@ public class TestRelic : Relic
         }
     }
 
-    // 构造函数：初始化遗物信息
-    private void Awake()
+    public TestRelic() : base(price: 1615, Rarity.Green)
     {
         relicName = "测试遗物";
-        rarity = Rarity.Green;
-        price = 1615;
     }
 
     /// <summary>

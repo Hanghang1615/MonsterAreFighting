@@ -5,17 +5,13 @@ using UnityEngine;
 
 public class Electrify_DeBuff : Buff
 {
-    public override string description
-    {
-        get
-        {
-            return $"每次受到伤害会额外受到[50%本次伤害]点[风系、减益]伤害\n"
-             + "每次带电造成的伤害不会超过最大生命值的10%\n"
-             + "从第二级开始，带电伤害是第一层的一半\n"
-             + $"当前等级：{level}/{maxLevel}\n"
-             + "（无视防御力减伤；不无视护盾值；不可闪避）";
-        }
-    }
+    public override string description =>
+        $"每次受到伤害会额外受到[50%本次伤害]点[风系、减益]伤害\n" +
+        "每次带电造成的伤害不会超过最大生命值的10%\n" +
+        "从第二级开始，每级伤害为第一级的一半\n" +
+       $"当前等级：{level}/{maxLevel}\n" +
+        "（无视防御力减伤；不无视护盾值；不可闪避）";
+
     public Electrify_DeBuff(Monster onwer, BuffType type, int maxLevel = 1, int times = -1) : base(onwer, type, maxLevel, times)
     {
         buffname = "带电";

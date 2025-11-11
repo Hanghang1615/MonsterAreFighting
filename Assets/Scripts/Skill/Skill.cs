@@ -59,7 +59,8 @@ public abstract class Skill
     /// </summary>
     public SkillType skillType;
     private int _skillLevel = 1;
-
+    protected bool isSubscribe = false;
+    public bool isPassive => skillType == SkillType.Passive;
 
     public Skill(Monster owner, int price, Rarity rarity, int unlockLevel, SkillType skillType, int skillLevel)
     {
@@ -69,6 +70,7 @@ public abstract class Skill
         this.unlockLevel = unlockLevel;
         this.skillType = skillType;
         this.skillLevel = skillLevel;
+        isSubscribe = false;
     }
 
     /// <summary>

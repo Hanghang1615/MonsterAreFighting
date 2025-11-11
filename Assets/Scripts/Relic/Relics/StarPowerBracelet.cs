@@ -4,23 +4,14 @@ using UnityEngine;
 
 public class StarPowerBracelet : Relic
 {
-    float addMaxMagic = 30;
+    float addMaxMagic = 20;
     float addReMagic = 10;
 
-    public override string description
-    {
-        get
-        {
-            return $"装备后增加{addMaxMagic}最大魔力值和{addReMagic}魔力恢复";
-        }
-    }
+    public override string description => $"增加持有者的{addMaxMagic}最大魔力值和{addReMagic}魔力恢复";
 
-    // 构造函数：初始化遗物信息
-    private void Awake()
+    public StarPowerBracelet() : base(price: 5, Rarity.Green)
     {
         relicName = "星力手环";
-        rarity = Rarity.Blue;
-        price = 8;
     }
 
     protected override void SubscribeToOwnerEvents()

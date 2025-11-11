@@ -4,15 +4,10 @@ using UnityEngine;
 
 public class Unlucky_Debuff : Buff
 {
-    public override string description
-    {
-        get
-        {
-            return "-20%幸运值\n"
-                + "从第二级开始都只减少10%幸运值"
-                + $"当前等级：{level}/{maxLevel}";
-        }
-    }
+    public override string description =>
+        "减少0.2幸运值\n" +
+        "从第二级开始，每级减少0.1幸运值" +
+        $"当前等级：{level}/{maxLevel}";
 
 
     public Unlucky_Debuff(Monster onwer, BuffType type, int maxLevel = 1, int times = -1) : base(onwer, type, maxLevel, times)

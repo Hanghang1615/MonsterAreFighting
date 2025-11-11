@@ -4,15 +4,11 @@ using UnityEngine;
 
 public class Strength_Buff : Buff
 {
-    public override string description
-    {
-        get
-        {
-            return "+20%攻击力\n"
-                + "从第二级开始都只增加10%攻击力"
-                + $"当前等级：{level}/{maxLevel}";
-        }
-    }
+    public override string description =>
+        "增加20%攻击力\n" +
+        "从第二级开始，每级增加10%攻击力" +
+        $"当前等级：{level}/{maxLevel}";
+
     public Strength_Buff(Monster onwer, BuffType type, int maxLevel = 1, int times = -1) : base(onwer, type, maxLevel, times)
     {
         buffname = "强力";

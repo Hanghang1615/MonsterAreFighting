@@ -4,16 +4,13 @@ using UnityEngine;
 
 public class Thistle_Debuff : Buff
 {
-    public override string description
-    {
-        get
-        {
-            return $"每次消耗魔力时，受到相当于消耗魔力的40%的[土系、减益]伤害\n"
-                + "从第二级开始，每级只有第一级伤害的一半\n"
-                + $"当前等级：{level}/{maxLevel}\n"
-                + "（无视防御力减伤；不无视护盾值；不可闪避）";
-        }
-    }
+    float damagePercentage = 0.6f;
+
+    public override string description =>
+        $"每次消耗魔力时，受到[消耗魔力的{damagePercentage * 100}%]点[土系、减益]伤害\n" +
+        "从第二级开始，每级只有第一级伤害的一半\n" +
+        $"当前等级：{level}/{maxLevel}\n" +
+        "（不无视防御力减伤；不无视护盾值；不可闪避）";
 
     public Thistle_Debuff(Monster onwer, BuffType type, int maxLevel = 1, int times = -1) : base(onwer, type, maxLevel, times)
     {
@@ -26,10 +23,10 @@ public class Thistle_Debuff : Buff
         if (level <= 0) return;
 
         // 基础伤害：消耗魔力的40%
-        float baseDamage = args.magic * 0.4f;
+        float baseDamage = args.magic * damagePercentage;
         // 2级及以上= 基础值 + (等级-1)次减半伤害
         float totalDamage = baseDamage + (level - 1) * (baseDamage * 0.5f);
-        Damage totalDamageObj = new Damage(totalDamage, true, false, false, DamageType.Dirt, DamageType.Debuff);
+        Damage totalDamageObj = new Damage(totalDamage, false, false, false, DamageType.Dirt, DamageType.Debuff);
         owner.Hurt(null, totalDamageObj, false);
     }
 

@@ -43,7 +43,7 @@ public class Attacker : Monster
         return;
     }
 
-    public new void AddBuff(Monster cause, BuffType type, int addLevel = 1, int maxLevel_ADD = 0, int times = -1)
+    public new void AddBuff(Monster cause, BuffType type, int addLevel = 1, int maxLevel_ADD = 0, int times = -1, bool b = true)
     {
         return;
     }

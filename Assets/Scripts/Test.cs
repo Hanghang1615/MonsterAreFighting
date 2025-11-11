@@ -7,7 +7,12 @@ using static UnityEngine.GraphicsBuffer;
 
 public class Test : MonoBehaviour
 {
-
+    /*
+     不知道干什么就：
+        考虑各种事件是否可能影响到Attacker的安全
+        测试寒冰相关的4个新主动技能
+        
+     */
     void Start()
     {
         /*
@@ -49,8 +54,12 @@ public class Test : MonoBehaviour
         target.PrintMonsterInfo();
         target.buffManager.PrintBuffsInfo(false);
 
-        Debug.Log("<color=yellow>最大等级设置为5以后添加冻结buff</color>");
-        target.buffManager.GetBuff(BuffType.freezing).maxLevel = 5;
+        Debug.Log("<color=yellow>m1,m2添加被动技能</color>");
+        m1.AddSkill<MoreFreezing_Passive>(2);
+        m2.AddSkill<MoreFreezing_Passive>(1);
+        team1.BattleStart();
+
+        Debug.Log("<color=yellow>继续添加冻结buff至5级</color>");
         target.AddBuff(attacker, BuffType.freezing, 4);
         target.PrintMonsterInfo();
         target.buffManager.PrintBuffsInfo(false);

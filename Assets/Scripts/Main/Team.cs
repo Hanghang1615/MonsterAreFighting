@@ -3,7 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class Team
+public class Team : ITeamOrMonster
 {
     List<Monster> monsterList = new();
     public Team other;
@@ -35,6 +35,14 @@ public class Team
     }
 
     /// <summary>
+    /// 战斗结束
+    /// </summary>
+    public void BattleEnd()
+    {
+        ExecuteForAllMonsters((monster) => monster.BattleEnd(), false);
+    }
+
+    /// <summary>
     /// 回合开始
     /// </summary>
     public void RoundStart()
@@ -43,6 +51,16 @@ public class Team
         if (isOver) return;
         combo = 0;
         ExecuteForAllMonsters((monster) => monster.RoundStart());
+    }
+
+    /// <summary>
+    /// 回合结束
+    /// </summary>
+    public void RoundEnd()
+    {
+        if (AllIsDead()) isOver = true;
+        if (isOver) return;
+        ExecuteForAllMonsters((monster) => monster.RoundEnd());
     }
 
     /// <summary>

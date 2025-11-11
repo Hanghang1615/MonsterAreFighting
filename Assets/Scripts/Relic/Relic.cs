@@ -11,16 +11,17 @@ public abstract class Relic
     public Monster owner;
     public int price = 10;
     public Rarity rarity = Rarity.White;
-    public virtual string description
-    {
-        get
-        {
-            return "未知效果";
-        }
-
-    }
+    public virtual string description => "未知效果";
     public string relicName = "未知遗物";//名字
     public bool isEquipped = false; // 装备状态
+
+    public Relic(int price, Rarity rarity)
+    {
+        this.price = price;
+        this.rarity = rarity;
+    }
+
+
 
     /// <summary>
     /// 装备时

@@ -8,7 +8,7 @@ using static UnityEngine.GraphicsBuffer;
 /// 魔物
 /// </summary>
 // 基础
-public partial class Monster
+public partial class Monster : ITeamOrMonster
 {
     #region 基础属性
 
@@ -29,16 +29,9 @@ public partial class Monster
     public Data hitRate = new(100);     //命中率(%)
 
     public int exp = 0;//经验
-    public int level
-    {
-        //只读，从n-1级升到n级需要经验n点
-        get
-        {
-            if (exp <= 0) return 0;
-            int n = (int)((Mathf.Sqrt(1 + 8 * exp) - 1) / 2);
-            return n;
-        }
-    }
+    
+    // 只读，从n-1级升到n级需要经验n点
+    public int level => exp <= 0 ? 0 : (int)((Mathf.Sqrt(1 + 8 * exp) - 1) / 2);
 
 
     public string mName = "父类";
@@ -108,7 +101,7 @@ public partial class Monster
         eventAggregator.Publish(ref e);
 
         if (alreadyAttacked) return;
-        AddMagic(this, reMagic.Value());
+        AddMagic(null, reMagic.Value());
     }
 
     /// <summary>
@@ -117,7 +110,16 @@ public partial class Monster
     public virtual void BattleStart()
     {
         Initialize();
-        MonsterBattleStartEventArgs e = new MonsterBattleStartEventArgs();
+        MonsterBattleStartEventArgs e = new MonsterBattleStartEventArgs() { who = this };
+        eventAggregator.Publish(ref e);
+    }
+
+    /// <summary>
+    /// 回合结束
+    /// </summary>
+    public virtual void RoundEnd()
+    {
+        MonsterRoundEndEventArgs e = new MonsterRoundEndEventArgs() { who = this };
         eventAggregator.Publish(ref e);
     }
 
@@ -126,6 +128,8 @@ public partial class Monster
     /// </summary>
     public virtual void BattleEnd() 
     {
+        MonsterBattleEndEventArgs e = new MonsterBattleEndEventArgs() { who = this };
+        eventAggregator.Publish(ref e);
         eventAggregator.ClearAllSubscribers();
     }
 
@@ -133,7 +137,7 @@ public partial class Monster
 }
 
 //常用方法
-public partial class Monster : ITeamOrMonster
+public partial class Monster
 {
     #region 基础方法
     /// <summary>
@@ -141,6 +145,7 @@ public partial class Monster : ITeamOrMonster
     /// </summary>
     /// <param name="cause">造成伤害的魔物</param>
     /// <param name="damage">伤害</param>
+    /// <param name="needPublish">是否需要发布事件</param>
     public void Hurt(Monster cause, Damage damage, bool needPublish = true)
     {
         cause ??= Attacker.Instance;
@@ -178,11 +183,9 @@ public partial class Monster : ITeamOrMonster
         damageValue *= coef;
         damage.value = damageValue;
 
-        /*触发受伤的其他事件
-        HurtEvents?.Invoke(cause, out damage);//这样写可以省去判断null*/
         if (needPublish)
         {
-            var hurtArgs = new MonsterHurtEventArgs { cause = cause, damage = damage };
+            var hurtArgs = new MonsterHurtEventArgs { who = this, cause = cause, damage = damage };
             eventAggregator.Publish(ref hurtArgs);
             damage = hurtArgs.damage;
         }
@@ -214,25 +217,26 @@ public partial class Monster : ITeamOrMonster
     /// </summary>
     /// <param name="target">目标魔物</param>
     /// <param name="damage">攻击数据</param>
-    public void Attack(Monster target, Damage damage)
+    /// <param name="needPublish">是否需要发布事件</param>
+    public void Attack(Monster target, Damage damage, bool needPublish = true)
     {
         if(target==null)
         {
             Debug.LogError("<color=red>攻击目标为空！</color>");
             return;
         }
-
         if (!Lucky(hitRate * luck, "命中"))
         {
             Debug.Log($" {mName} 打歪了...");
             return;
         }
 
-        /*触发攻击的其他事件
-        AttackEvents?.Invoke(target, out damage);*/
-        var attackArgs = new MonsterAttackEventArgs { target = target, damage = damage };
-        eventAggregator.Publish(ref attackArgs);
-        damage = attackArgs.damage;
+        if(needPublish)
+        {
+            var attackArgs = new MonsterAttackEventArgs { who = this, target = target, damage = damage };
+            eventAggregator.Publish(ref attackArgs);
+            damage = attackArgs.damage;
+        }
 
         damage.value = Mathf.Floor(damage.value);
         Debug.Log($" {mName} 对 {target.mName} 发动了伤害为 {damage.value} 的攻击!");
@@ -244,15 +248,19 @@ public partial class Monster : ITeamOrMonster
     /// </summary>
     /// <param name="cause">治疗发起者</param>
     /// <param name="hp">治疗的血量</param>
-    public void Heal(Monster cause, float hp)
+    /// <param name="needPublish">是否需要发布事件</param>
+    public void Heal(Monster cause, float hp, bool needPublish = true)
     {
         if (!isAlive) return;
         cause ??= Attacker.Instance;
 
-        var healArgs = new MonsterHealEventArgs { cause = cause, hp = hp };
-        eventAggregator.Publish(ref healArgs);
-        hp = healArgs.hp;
-
+        if(needPublish)
+        {
+            var healArgs = new MonsterHealEventArgs { who = this, cause = cause, hp = hp };
+            eventAggregator.Publish(ref healArgs);
+            hp = healArgs.hp;
+        }
+        
         Debug.Log($" {cause.mName} 为 {mName} 恢复了 {hp} 点生命值!");
         health += (int)hp;
         health = Math.Min(health, maxHealth.ValueI());
@@ -263,14 +271,18 @@ public partial class Monster : ITeamOrMonster
     /// </summary>
     /// <param name="cause">因为谁加的护盾</param>
     /// <param name="s">添加的护盾值</param>
-    public void AddShield(Monster cause, float s)
+    /// <param name="needPublish">是否需要发布事件</param>
+    public void AddShield(Monster cause, float s, bool needPublish = true)
     {
         if (!isAlive) return;
         cause ??= Attacker.Instance;
 
-        var addSheilArgs = new MonsterAddSheilEventArgs { cause = cause, sheil = s };
-        eventAggregator.Publish(ref addSheilArgs);
-        s = addSheilArgs.sheil;
+        if(needPublish)
+        {
+            var addSheilArgs = new MonsterAddSheilEventArgs { who = this, cause = cause, sheil = s };
+            eventAggregator.Publish(ref addSheilArgs);
+            s = addSheilArgs.sheil;
+        }
 
         Debug.Log($" {cause.mName} 为 {mName} 添加了 {s} 点护盾值!");
         shield += (int)s;
@@ -282,15 +294,18 @@ public partial class Monster : ITeamOrMonster
     /// </summary>
     /// <param name="cause">因为谁加的魔力值</param>
     /// <param name="m">添加的魔力值</param>
-    public void AddMagic(Monster cause, float m)
+    /// <param name="needPublish">是否需要发布事件</param>
+    public void AddMagic(Monster cause, float m, bool needPublish = true)
     {
         if (!isAlive) return;
         cause ??= Attacker.Instance;
 
-        var addMagicArgs = new MonsterAddMagicEventArgs { cause = cause, magic = m };
-        eventAggregator.Publish(ref addMagicArgs);
-        m = addMagicArgs.magic;
-
+        if (needPublish)
+        {
+            var addMagicArgs = new MonsterAddMagicEventArgs { who = this, cause = cause, magic = m };
+            eventAggregator.Publish(ref addMagicArgs);
+            m = addMagicArgs.magic;
+        }
         Debug.Log($" {cause.mName} 为 {mName} 添加了 {m} 点魔法值!");
         magic += (int)m;
         magic = Math.Min(magic, maxMagic.ValueI());
@@ -300,13 +315,15 @@ public partial class Monster : ITeamOrMonster
     /// 花费魔力
     /// </summary>
     /// <param name="m">使用的魔力点数</param>
-    public void MagicExpend(float m)
+    /// <param name="needPublish">是否需要发布事件</param>
+    public void MagicExpend(float m, bool needPublish = true)
     {
-        /*触发花费魔力的其他事件
-        MagicExpendEvents?.Invoke(out m);*/
-        var magicExpendArgs = new MonsterMagicExpendEventArgs { magic = m };
-        eventAggregator.Publish(ref magicExpendArgs);
-        m = magicExpendArgs.magic;
+        if(needPublish)
+        {
+            var magicExpendArgs = new MonsterMagicExpendEventArgs { magic = m };
+            eventAggregator.Publish(ref magicExpendArgs);
+            m = magicExpendArgs.magic;
+        }
 
         Debug.Log($" {mName} 消耗了 {m} 点魔法值");
         magic -= (int)m;
@@ -321,8 +338,6 @@ public partial class Monster : ITeamOrMonster
         isAlive = false;
         Debug.Log($" {mName} 已永远离开了我们");
 
-        /*触发死亡的其他事件
-        DeathEvents?.Invoke();*/
         MonsterDeathEventArgs e = new();
         eventAggregator.Publish(ref e);
 
@@ -338,17 +353,32 @@ public partial class Monster : ITeamOrMonster
     /// <param name="addLevel">添加等级(默认只加1级)</param>
     /// <param name="maxLevel_ADD">增加的最大等级（默认为0不添加）</param>
     /// <param name="times">持续回合（默认-1表示永久）</param>
-    public void AddBuff(Monster cause, BuffType type, int addLevel = 1, int maxLevel_ADD = 0, int times = -1)
+    public void AddBuff(Monster cause, BuffType type, int addLevel = 1, int maxLevel_ADD = 0, int times = -1, bool needPublish = true)
     {
         if (!isAlive) return;
-        var addBuffArgs = new MonsterAddBuffEventArgs { cause = cause, type = type, addLevel = addLevel, maxLevel_ADD = maxLevel_ADD, times = times };
-        eventAggregator.Publish(ref addBuffArgs);
-        type = addBuffArgs.type;
-        times = addBuffArgs.times;
-        maxLevel_ADD = addBuffArgs.maxLevel_ADD;
+        cause ??= Attacker.Instance;
 
-        Debug.Log($" {cause.mName} 为 {mName} 添加了 \"{type}\" 效果");
-        buffManager.AddBuff(type, addLevel, maxLevel_ADD, times);
+        for(int i = 0; i < addLevel; i++)
+        {
+            if (needPublish)
+            {
+                var addBuffArgs = new MonsterAddBuffEventArgs
+                {
+                    who = this,
+                    cause = cause,
+                    type = type,
+                    maxLevel_ADD = maxLevel_ADD,
+                    times = times
+                };
+                eventAggregator.Publish(ref addBuffArgs);
+                type = addBuffArgs.type;
+                times = addBuffArgs.times;
+                maxLevel_ADD = addBuffArgs.maxLevel_ADD;
+            }
+
+            Debug.Log($" {cause.mName} 为 {mName} 添加了 \"{type}\" 效果");
+            buffManager.AddBuff(type, 1, maxLevel_ADD, times);
+        }
     }
 
     /// <summary>
@@ -357,7 +387,7 @@ public partial class Monster : ITeamOrMonster
     /// <param name="cause">因为谁移除的Buff</param>
     /// <param name="type">要移除的 Buff 类型</param>
     /// <param name="removeLevel">移除等级（默认移除1级）</param>
-    public void RemoveBuff(Monster cause, BuffType type,int removeLevel = 1)
+    public void RemoveBuff(Monster cause, BuffType type,int removeLevel = 1,bool needPublish = true)
     {
         if (!isAlive) return;
         cause ??= Attacker.Instance;
@@ -368,16 +398,16 @@ public partial class Monster : ITeamOrMonster
         }
         for (int i = 0; i < removeLevel; i++) 
         {
-            //触发移除Buff的其他事件
-            var removeBuffArgs = new MonsterRemoveBuffEventArgs { cause = cause, type = type };
-            eventAggregator.Publish(ref removeBuffArgs);
-            type = removeBuffArgs.type;
+            if(needPublish)
+            {
+                var removeBuffArgs = new MonsterRemoveBuffEventArgs { who = this, cause = cause, type = type };
+                eventAggregator.Publish(ref removeBuffArgs);
+                type = removeBuffArgs.type;
+            }
 
             Debug.Log($" {cause.mName} 为 {mName} 移除了 \"{type}\" 效果");
             buffManager.RemoveBuff(type);
         }
-
-        
     }
     #endregion
     #region 技能相关方法
@@ -388,7 +418,7 @@ public partial class Monster : ITeamOrMonster
     /// <param name="skillLevel">初始技能等级（新学习时生效，默认1级）</param>
     /// <param name="addLevel">已学会时叠加的等级（默认0级，不叠加）</param>
     /// <returns>添加成功返回true</returns>
-    public bool AddSkill<TSkill>(int skillLevel = 1, int addLevel = 0) where TSkill : Skill
+    public bool AddSkill<TSkill>(int skillLevel = 1, int addLevel = 0, bool needPublish = true) where TSkill : Skill
     {
         Type skillType = typeof(TSkill);
         Skill existingSkill = SkillList.Find(skill => skill.GetType() == skillType);
@@ -423,17 +453,21 @@ public partial class Monster : ITeamOrMonster
         //动态创建技能实例
         Skill newSkill = (Skill)constructor.Invoke(new object[] { this, skillLevel });
 
-        var addSkillArgs = new MonsterAddSkillEventArgs
+        if(needPublish)
         {
-            monster = this,
-            skillType = skillType
-        };
-        eventAggregator.Publish(ref addSkillArgs);
+            var addSkillArgs = new MonsterAddSkillEventArgs
+            {
+                who = this,
+                skillType = skillType
+            };
+            eventAggregator.Publish(ref addSkillArgs);
+        }
+        
 
         newSkill.OnEquip(this);//装备时触发，用于被动技能绑定事件等
         //添加到列表
         SkillList.Add(newSkill);
-        Debug.Log($"{mName} 成功学会技能：{newSkill.skillName}");
+        Debug.Log($"{mName} 成功学会技能：{skillLevel}级[{newSkill.skillName}]");
         return true;
     }
 
@@ -485,7 +519,7 @@ public partial class Monster : ITeamOrMonster
     /// </summary>
     /// <param name="target">技能目标（单体魔物）</param>
     /// <returns>使用成功返回true，失败返回false</returns>
-    public bool UseSkill<TSkill, T>(T target)
+    public bool UseSkill<TSkill, T>(T target,bool needPublish = true)
         where T : class, ITeamOrMonster
         where TSkill : Skill, ISkill<T>
     {
@@ -502,16 +536,15 @@ public partial class Monster : ITeamOrMonster
         ISkill<T> skillWithExecute = (ISkill<T>)targetSkill;
         Debug.Log($"{mName} 尝试使用技能[{targetSkill.skillName}]！");
 
-        // 关键修改：先执行技能，再根据结果决定是否发布事件
+        // 先执行技能，再根据结果决定是否发布事件
         bool skillExecuteSuccess = skillWithExecute.Execute(target);
 
-        // 只有技能执行成功，才发布「技能使用事件」（触发回血）
-        if (skillExecuteSuccess)
+        // 只有技能执行成功，才发布「技能使用事件」
+        if (skillExecuteSuccess && needPublish)
         {
-            // 发布“使用技能”事件
             var useSkillArgs = new MonsterUseSkillEventArgs
             {
-                monster = this,
+                who = this,
                 skillType = typeof(TSkill),
                 target = target
             };
@@ -556,7 +589,7 @@ public partial class Monster : ITeamOrMonster
             // 发布“使用技能”事件
             var useSkillArgs = new MonsterUseSkillEventArgs
             {
-                monster = this,
+                who = this,
                 skillType = targetSkill.GetType(),
                 target = target
             };

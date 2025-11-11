@@ -4,15 +4,12 @@ using UnityEngine;
 
 public class Freezing_Debuff : Buff
 {
-    public override string description
-    {
-        get
-        {
-            return "-20%魔力恢复和最大魔力值\n"
-                + "从第二级开始都只减少10%魔力恢复和最大魔力值"
-                + $"当前等级：{level}/{maxLevel}";
-        }
-    }
+    int damageOnRemove = 10;
+    public override string description =>
+        "-20%魔力恢复和最大魔力值\n" +
+        "从第二级开始，每级减少10%魔力恢复速度与最大魔力值" +
+        $"冻结在被移除时会造成[等级*{damageOnRemove}]({level * damageOnRemove}) 点[水系、减益]伤害" +
+        $"当前等级：{level}/{maxLevel}";
 
     public Freezing_Debuff(Monster onwer, BuffType type, int maxLevel = 1, int times = -1) : base(onwer, type, maxLevel, times)
     {
@@ -27,7 +24,7 @@ public class Freezing_Debuff : Buff
             if (e.type == type)
             {
                 //大于0级时移除此效果会造成水系Debuff伤害
-                Damage damage = new Damage(level * 10, true, false, false, DamageType.Water, DamageType.Debuff);
+                Damage damage = new Damage(level * damageOnRemove, true, false, false, DamageType.Water, DamageType.Debuff);
                 owner.Hurt(null, damage, false);
             }
         }

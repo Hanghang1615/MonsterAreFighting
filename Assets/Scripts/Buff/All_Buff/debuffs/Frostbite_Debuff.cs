@@ -4,17 +4,27 @@ using UnityEngine;
 
 public class Frostbite_Debuff : Buff
 {
-    int baseDamageValue = 5;
-    public override string description
+    int baseDamageValue = 7;
+    int realDamageValue
     {
         get
         {
-            return $"每回合造成[等级*{baseDamageValue}]({level * baseDamageValue})点[水系、减益]伤害\n"
-             + "造成伤害以后等级减半\n"
-             + $"当前等级：{level}/{maxLevel}\n"
-             + "（无视防御力减伤；不视护盾值；不可闪避）";
+            if (owner == null)
+            {
+                return baseDamageValue; 
+            }
+            int temp = (int)(baseDamageValue * (1 - owner.relief.Value()));
+            temp = Mathf.Max(1, temp);// 伤害最低为1
+            return temp;
         }
     }
+    public override string description =>
+        $"每回合造成[等级*{realDamageValue}]({level * realDamageValue})点[水系、减益]伤害\n" +
+        "伤害无视护盾和防御力（但会根据防御系数减伤）\n" +
+        "造成伤害以后等级减半\n" +
+       $"当前等级：{level}/{maxLevel}\n" +
+        "（无视防御力减伤；无视护盾值；不可闪避）";
+
 
     public Frostbite_Debuff(Monster onwer, BuffType type, int maxLevel = 10, int times = -1) : base(onwer, type, maxLevel, times)
     {
@@ -22,12 +32,12 @@ public class Frostbite_Debuff : Buff
         isPositive = false;
     }
 
-    public override void OnRoundStart(MonsterRoundStartEventArgs e)
+    public override void OnRoundEnd(MonsterRoundEndEventArgs e)
     {
-        base.OnRoundStart(e);
+        base.OnRoundEnd(e);
         if (level > 0)
         {
-            float damageValue = level * baseDamageValue;
+            float damageValue = level * realDamageValue;
             Damage damage = new Damage(damageValue, true, false, false, DamageType.Water, DamageType.Debuff);
             owner.Hurt(null, damage, false);
 
@@ -44,7 +54,7 @@ public class Frostbite_Debuff : Buff
     {
         if (!isSubscribed)
         {
-            owner.eventAggregator.Subscribe<MonsterRoundStartEventArgs>(OnRoundStart);
+            owner.eventAggregator.Subscribe<MonsterRoundEndEventArgs>(OnRoundEnd);
             isSubscribed = true;
         }
     }
@@ -54,7 +64,7 @@ public class Frostbite_Debuff : Buff
         if (level != 0) return;// 只有在等级为0时才移除效果
         if (isSubscribed)
         {
-            owner.eventAggregator.Unsubscribe<MonsterRoundStartEventArgs>(OnRoundStart);
+            owner.eventAggregator.Unsubscribe<MonsterRoundEndEventArgs>(OnRoundEnd);
             isSubscribed = false;
         }
     }

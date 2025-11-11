@@ -6,16 +6,11 @@ using UnityEngine;
 public class Fire_DeBuff : Buff
 {
     int baseDamageValue = 5;
-    public override string description
-    {
-        get
-        {
-            return $"每回合造成[等级*{baseDamageValue}]({level * baseDamageValue})点[火系、减益]伤害\n"
-             + "对护盾造成2倍伤害，造成伤害以后等级减半\n"
-             + $"当前等级：{level}/{maxLevel}\n"
-             + "（无视防御力减伤；不无视护盾值；不可闪避）";
-        }
-    }
+    public override string description =>
+        $"每回合造成[等级*{baseDamageValue}]({level * baseDamageValue})点[火系、减益]伤害\n" +
+         "对护盾造成2倍伤害，造成伤害以后等级减半\n" +
+        $"当前等级：{level}/{maxLevel}\n" +
+         "（无视防御力减伤；不无视护盾值；不可闪避）";
 
 
     public Fire_DeBuff(Monster onwer, BuffType type, int baseDamage = 5,int maxLevel = 10, int times = -1) : base(onwer, type, maxLevel, times)
@@ -25,9 +20,9 @@ public class Fire_DeBuff : Buff
         isPositive = false;
     }
 
-    public override void OnRoundStart(MonsterRoundStartEventArgs e)
+    public override void OnRoundEnd(MonsterRoundEndEventArgs e)
     {
-        base.OnRoundStart(e);
+        base.OnRoundEnd(e);
         if (level > 0)
         {
             //对护盾的伤害翻倍
@@ -65,7 +60,7 @@ public class Fire_DeBuff : Buff
     {
         if (!isSubscribed)
         {
-            owner.eventAggregator.Subscribe<MonsterRoundStartEventArgs>(OnRoundStart);
+            owner.eventAggregator.Subscribe<MonsterRoundEndEventArgs>(OnRoundEnd);
             isSubscribed = true;
         }
     }
@@ -75,7 +70,7 @@ public class Fire_DeBuff : Buff
         if (level != 0) return;// 只有在等级为0时才移除效果
         if (isSubscribed)
         {
-            owner.eventAggregator.Unsubscribe<MonsterRoundStartEventArgs>(OnRoundStart);
+            owner.eventAggregator.Unsubscribe<MonsterRoundEndEventArgs>(OnRoundEnd);
             isSubscribed = false;
         }
     }

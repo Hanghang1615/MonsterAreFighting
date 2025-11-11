@@ -51,7 +51,7 @@ public enum BuffType
     none = 0,//无
 
     fire = 1,//着火
-    poision,//中毒
+    poison,//中毒
     electrify,//带电
     brokendefense,//破甲
     //petrifaction,//石化
@@ -63,10 +63,30 @@ public enum BuffType
 
     strength = 101,//强力
     protect,//保护
+    iceShield,//寒冰护盾
     //regeneration,//再生
     //supercrue,//治愈强化
     //lucky,//幸运
     //quick,//敏捷
     //givemagic,//魔力输送
     //honour,//荣耀
+}
+
+public enum Relics
+{
+    StarPowerBracelet,//星力手环
+    FrostySnowflake,//冰霜雪花
+}
+
+public enum Skills
+{
+    FireballSkill,//火球术
+    IceBoltSkill,//寒冰弹
+    IceStormSkill,//寒冰风暴
+    DeepFreezeSkill,//深度冻结
+    IceShieldSkill,//寒冰护盾
+
+
+    PowerfulFreeze_Passive,//强效冰冻
+    MoreFreezing_Passive,//多层冻结
 }

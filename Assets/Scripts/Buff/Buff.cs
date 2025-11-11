@@ -99,7 +99,7 @@ public abstract class Buff
     /// <summary>
     /// 回合结束时
     /// </summary>
-    public virtual void OnRoundStart(MonsterRoundStartEventArgs e)
+    public virtual void OnRoundEnd(MonsterRoundEndEventArgs e)
     {
         if (times > 0)
         {
@@ -108,4 +108,6 @@ public abstract class Buff
                 TimesEnd();
         }
     }
+
+    public virtual void OnRoundStart(MonsterRoundStartEventArgs e) { }
 }

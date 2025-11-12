@@ -10,13 +10,16 @@ using UnityEngine;
 /// </summary>
 public class EventAggregator
 {
-   
-
     /// <summary>
     /// 事件订阅列表(事件类型,该事件对应的所有订阅者列表)
     /// </summary>
     Dictionary<Type, List<Delegate>> eventSubscribers = new();// 存储常规订阅（键：事件类型，值：订阅者列表）
     private Dictionary<Type, List<Delegate>> oneTimeSubscribers = new();// 存储存储一次性订阅（键：事件类型，值：一次性订阅者列表）
+
+    // 支持优先级的常规订阅（键：事件类型，值：（优先级，回调函数）列表）
+    private Dictionary<Type, List<(int priority, Delegate callback)>> priorityEventSubscribers = new();
+    // 支持优先级的一次性订阅（键：事件类型，值：（优先级，回调函数）列表）
+    private Dictionary<Type, List<(int priority, Delegate callback)>> priorityOneTimeSubscribers = new();
 
     /// <summary>
     /// <para>订阅事件</para>
@@ -42,6 +45,27 @@ public class EventAggregator
     }
 
     /// <summary>
+    /// <para>订阅事件（支持优先级）</para>
+    /// <para>定义：订阅事件是指某个组件（订阅者）向事件聚合器表明自己对特定类型的事件感兴趣，当该类型的事件发生时，订阅者希望收到通知并执行相应的处理逻辑。</para>
+    /// <para>作用：让订阅者能够监听特定事件，通过优先级控制执行顺序（数值越大越先执行），适用于需要固定执行顺序的多订阅者场景。</para>
+    /// </summary>
+    /// <typeparam name="T">事件参数类型(必须继承自EventArgs)</typeparam>
+    /// <param name="action">当事件触发时要执行的方法</param>
+    /// <param name="priority">优先级（默认0，数值越大越先执行）</param>
+    public void Subscribe<T>(Action<T> action, int priority = 0) where T : EventArgs
+    {
+        Type eventType = typeof(T);
+        if (!priorityEventSubscribers.ContainsKey(eventType))
+        {
+            priorityEventSubscribers[eventType] = new List<(int, Delegate)>();
+        }
+
+        // 添加订阅并按优先级降序排序
+        priorityEventSubscribers[eventType].Add((priority, action));
+        priorityEventSubscribers[eventType].Sort((a, b) => b.priority.CompareTo(a.priority));
+    }
+
+    /// <summary>
     /// 一次性订阅（事件触发后自动取消订阅）
     /// </summary>
     public void SubscribeOnce<T>(Action<T> action) where T : EventArgs
@@ -54,6 +78,23 @@ public class EventAggregator
         oneTimeSubscribers[eventType].Add(action);
     }
 
+    /// <summary>
+    /// 一次性订阅（支持优先级，事件触发后自动取消订阅）
+    /// </summary>
+    /// <param name="action">当事件触发时要执行的方法</param>
+    /// <param name="priority">优先级（默认0，数值越大越先执行）</param>
+    public void SubscribeOnce<T>(Action<T> action, int priority = 0) where T : EventArgs
+    {
+        Type eventType = typeof(T);
+        if (!priorityOneTimeSubscribers.ContainsKey(eventType))
+        {
+            priorityOneTimeSubscribers[eventType] = new List<(int, Delegate)>();
+        }
+
+        // 添加订阅并按优先级降序排序
+        priorityOneTimeSubscribers[eventType].Add((priority, action));
+        priorityOneTimeSubscribers[eventType].Sort((a, b) => b.priority.CompareTo(a.priority));
+    }
 
     /// <summary>
     /// <para>发布事件</para>
@@ -67,7 +108,16 @@ public class EventAggregator
         // 1. 获取事件类型
         Type eventType = typeof(T);
 
-        // 2. 检查是否有模块订阅了该事件
+        // 2. 先执行优先级常规订阅（按优先级降序）
+        if (priorityEventSubscribers.ContainsKey(eventType))
+        {
+            foreach (var (_, callback) in priorityEventSubscribers[eventType])
+            {
+                ((Action<T>)callback)(args);
+            }
+        }
+
+        // 3. 再执行普通常规订阅
         if (eventSubscribers.ContainsKey(eventType))
         {
             // 3. 遍历所有订阅者
@@ -78,7 +128,19 @@ public class EventAggregator
             }
         }
 
-        // 5. 再执行一次性订阅（执行后自动移除）
+        // 4. 执行优先级一次性订阅（执行后自动移除）
+        if (priorityOneTimeSubscribers.ContainsKey(eventType))
+        {
+            var tempSubscribers = priorityOneTimeSubscribers[eventType].ToList();
+            priorityOneTimeSubscribers[eventType].Clear();
+
+            foreach (var (_, callback) in tempSubscribers)
+            {
+                ((Action<T>)callback)(args);
+            }
+        }
+
+        // 5. 最后执行普通一次性订阅（执行后自动移除）
         if (oneTimeSubscribers.ContainsKey(eventType))
         {
             // 先获取获取当前的一次性订阅列表并清空存储（避免二次触发）
@@ -107,29 +169,27 @@ public class EventAggregator
         {
             eventSubscribers[eventType].Remove(action);
         }
+
+        // 同时取消优先级订阅的回调
+        if (priorityEventSubscribers.ContainsKey(eventType))
+        {
+            priorityEventSubscribers[eventType].RemoveAll(item => item.callback == (Delegate)action);
+            if (priorityEventSubscribers[eventType].Count == 0)
+            {
+                priorityEventSubscribers.Remove(eventType);
+            }
+        }
     }
+
     /// <summary>
-    /// <para>一键清空所有订阅（常规订阅 + 一次性订阅）</para>
+    /// <para>一键清空所有订阅（常规订阅 + 一次性订阅 + 优先级订阅）</para>
     /// <para>场景：战斗结束、游戏场景切换、全局重置时使用</para>
     /// </summary>
     public void ClearAllSubscribers()
     {
         eventSubscribers.Clear();
         oneTimeSubscribers.Clear();
+        priorityEventSubscribers.Clear();
+        priorityOneTimeSubscribers.Clear();
     }
 }
-
-
-/*
-   //单例模式
-   private static EventAggregator instance;
-   public static EventAggregator Instance
-   {
-       get
-       {
-           if (instance == null)//第一次调用时创建实例
-               instance = new EventAggregator();
-           return instance;//后续调用直接返回已有实例
-       }
-   }
-   */

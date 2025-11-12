@@ -6,7 +6,7 @@ public class FireBallSkill : Skill, ISkill<Monster>
 {
 
 
-    private float[] damageCoef = { 0.75f , 0.8f, 0.8f};
+    private float[] damageCoef = { 0.75f , 0.8f, 0.7f};
     private int[] atkCount = { 2, 2, 3 };
     private int[] probability = { 50, 65, 80 };
     private int[] addBuffLevel = { 2, 3, 4 };
@@ -15,7 +15,7 @@ public class FireBallSkill : Skill, ISkill<Monster>
         $"【单体伤害】对目标造成{atkCount[skillLevel - 1]}次攻击力×{damageCoef[skillLevel - 1]}的[火系、魔法]伤害\n" +
         $"{probability}%概率为目标添加{addBuffLevel[skillLevel - 1]}层着火debuff\n" +
         $"当前等级：{skillLevel}|消耗魔力：{MAGIC_COST}";
-
+    
     public FireBallSkill(Monster owner, int skillLevel = 1)
         : base(owner, price: 4, Rarity.Green, unlockLevel : 0, SkillType.SingleAtk, skillLevel)
     {

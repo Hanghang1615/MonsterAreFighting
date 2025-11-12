@@ -10,9 +10,10 @@ public class Unlucky_Debuff : Buff
         $"当前等级：{level}/{maxLevel}";
 
 
-    public Unlucky_Debuff(Monster onwer, BuffType type, int maxLevel = 1, int times = -1) : base(onwer, type, maxLevel, times)
+    public Unlucky_Debuff(Monster onwer, int maxLevel = 1, int times = -1) : base(onwer, maxLevel, times)
     {
         buffname = "不幸";
+        type = BuffType.unlucky;
         isPositive = false;
     }
 

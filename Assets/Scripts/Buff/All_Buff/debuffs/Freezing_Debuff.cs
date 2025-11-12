@@ -11,9 +11,10 @@ public class Freezing_Debuff : Buff
         $"冻结在被移除时会造成[等级*{damageOnRemove}]({level * damageOnRemove}) 点[水系、减益]伤害" +
         $"当前等级：{level}/{maxLevel}";
 
-    public Freezing_Debuff(Monster onwer, BuffType type, int maxLevel = 1, int times = -1) : base(onwer, type, maxLevel, times)
+    public Freezing_Debuff(Monster onwer, int maxLevel = 1, int times = -1) : base(onwer, maxLevel, times)
     {
         buffname = "冻结";
+        type = BuffType.freezing;
         isPositive = false;
     }
 

@@ -12,7 +12,7 @@ public class MoreFreezing_Passive : Skill, ISkill<Monster>
       + $"当前等级：{skillLevel}|无法主动释放";
 
     public MoreFreezing_Passive(Monster owner, int skillLevel = 1)
-         : base(owner, price: 4, Rarity.Blue, unlockLevel: 3, SkillType.Passive, skillLevel)
+         : base(owner, price: 4, Rarity.Green, unlockLevel: 1, SkillType.Passive, skillLevel)
     {
         this.owner = owner;
         magicExpend = 0; // 设置技能消耗魔力

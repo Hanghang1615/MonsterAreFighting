@@ -24,20 +24,23 @@ public class BuffManager
     public void initialize()
     {
         //foreach (BuffType type in Enum.GetValues(typeof(BuffType)))
+        deBuffs.Clear();
+        buffs.Clear();
 
-        deBuffs.Add(new Fire_DeBuff(onwer, BuffType.fire));
-        deBuffs.Add(new Poison_DeBuff(onwer, BuffType.poison));
-        deBuffs.Add(new Electrify_DeBuff(onwer, BuffType.electrify));
-        deBuffs.Add(new Brokendefense_Debuff(onwer, BuffType.brokendefense));
-        deBuffs.Add(new Thistle_Debuff(onwer, BuffType.thistle));
-        deBuffs.Add(new Weakness_Debuff(onwer, BuffType.weakness));
-        deBuffs.Add(new Unlucky_Debuff(onwer, BuffType.unlucky));
-        deBuffs.Add(new Freezing_Debuff(onwer, BuffType.freezing));
-        deBuffs.Add(new Frostbite_Debuff(onwer, BuffType.frostbite));
+        deBuffs.Add(new Fire_DeBuff(onwer));
+        deBuffs.Add(new Poison_DeBuff(onwer));
+        deBuffs.Add(new Electrify_DeBuff(onwer));
+        deBuffs.Add(new Brokendefense_Debuff(onwer));
+        deBuffs.Add(new Thistle_Debuff(onwer));
+        deBuffs.Add(new Weakness_Debuff(onwer));
+        deBuffs.Add(new Unlucky_Debuff(onwer));
+        deBuffs.Add(new Freezing_Debuff(onwer));
+        deBuffs.Add(new Frostbite_Debuff(onwer));
+        deBuffs.Add(new FrostBurn_Debuff(onwer));
 
-        buffs.Add(new Strength_Buff(onwer, BuffType.strength));
-        buffs.Add(new Protect_Buff(onwer, BuffType.protect));
-        buffs.Add(new IceShield_Buff(onwer, BuffType.iceShield));
+        buffs.Add(new Strength_Buff(onwer));
+        buffs.Add(new Protect_Buff(onwer));
+        buffs.Add(new IceShield_Buff(onwer));
     }
 
     #region 常用方法

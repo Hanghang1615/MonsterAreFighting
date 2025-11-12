@@ -9,9 +9,10 @@ public class Brokendefense_Debuff : Buff
         "从第二级开始，每级减少10%防御力" +
        $"当前等级：{level}/{maxLevel}";
 
-    public Brokendefense_Debuff(Monster onwer, BuffType type, int maxLevel = 1, int times = -1) : base(onwer, type, maxLevel, times)
+    public Brokendefense_Debuff(Monster onwer, int maxLevel = 1, int times = -1) : base(onwer, maxLevel, times)
     {
         buffname = "破甲";
+        type = BuffType.brokendefense;
         isPositive = false;
     }
 

@@ -13,7 +13,7 @@ public class IceShieldSkill : Skill, ISkill<Monster>
         $"当前等级：{skillLevel}|消耗魔力：{MAGIC_COST}";
 
     public IceShieldSkill(Monster owner, int skillLevel = 1)
-        : base(owner, price: 4, Rarity.Green, unlockLevel: 0, SkillType.SingleBuff, skillLevel)
+        : base(owner, price: 5, Rarity.Green, unlockLevel: 1, SkillType.SingleBuff, skillLevel)
     {
         this.owner = owner;
         magicExpend = MAGIC_COST;

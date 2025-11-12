@@ -8,10 +8,10 @@ using static UnityEngine.GraphicsBuffer;
 public class Test : MonoBehaviour
 {
     /*
-     不知道干什么就：
-        考虑各种事件是否可能影响到Attacker的安全
         测试寒冰相关的4个新主动技能
         
+        [※]战斗结束时取消订阅所有事件导致遗物的效果消失，记得改一下！
+         [可以改成战斗开始时装备每个遗物，战斗结束时卸下每个遗物]
      */
     void Start()
     {
@@ -84,3 +84,7 @@ public class Test : MonoBehaviour
         attacker.BattleEnd();
     }
 }
+/*
+ 备忘录：
+1.如果技能让Monster类修改了属性，一定要添加对应的BattleEnd事件处理，防止属性永久变化
+ */

@@ -11,15 +11,16 @@ public class Poison_DeBuff : Buff
         $"当前等级：{level}/{maxLevel}\n" +
          "（无视防御力减伤；视护盾值；不可闪避）";
 
-    public Poison_DeBuff(Monster onwer, BuffType type, int maxLevel = 10, int times = -1) : base(onwer, type, maxLevel, times)
+    public Poison_DeBuff(Monster onwer, int maxLevel = 10, int times = -1) : base(onwer, maxLevel, times)
     {
         buffname = "中毒";
+        type = BuffType.poison;
         isPositive = false;
     }
 
-    public override void OnRoundEnd(MonsterRoundEndEventArgs e)
+    public override void OnRoundStart(MonsterRoundStartEventArgs e)
     {
-        base.OnRoundEnd(e);
+        base.OnRoundStart(e);
         if (level > 0)
         {
             float damageValue = level * baseDamageValue;
@@ -39,7 +40,7 @@ public class Poison_DeBuff : Buff
     {
         if (!isSubscribed)
         {
-            owner.eventAggregator.Subscribe<MonsterRoundEndEventArgs>(OnRoundEnd);
+            owner.eventAggregator.Subscribe<MonsterRoundStartEventArgs>(OnRoundStart, 3);
             isSubscribed = true;
         }
     }
@@ -49,7 +50,7 @@ public class Poison_DeBuff : Buff
         if (level != 0) return;// 只有在等级为0时才移除效果
         if (isSubscribed)
         {
-            owner.eventAggregator.Unsubscribe<MonsterRoundEndEventArgs>(OnRoundEnd);
+            owner.eventAggregator.Unsubscribe<MonsterRoundStartEventArgs>(OnRoundStart);
             isSubscribed = false;
         }
     }

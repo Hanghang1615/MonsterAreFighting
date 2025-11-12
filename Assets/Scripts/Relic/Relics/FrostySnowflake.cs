@@ -8,7 +8,7 @@ public class FrostySnowflake : Relic
         "当持有者为敌方添加冻结减益时，此遗物将额外添加3级冻伤减益\n" +
         "\"雪上加霜!\"";
 
-    public FrostySnowflake() : base(price: 10, Rarity.Blue)
+    public FrostySnowflake() : base(price: 6, Rarity.Green)
     {
         relicName = "冰霜雪花";
     }
@@ -29,7 +29,7 @@ public class FrostySnowflake : Relic
     {
         if(args.cause == owner && args.type == BuffType.freezing)
         {
-            args.who.AddBuff(owner, BuffType.frostbite, 3);
+            args.who.AddBuff(null, BuffType.frostbite, 3);
         }
     }
 

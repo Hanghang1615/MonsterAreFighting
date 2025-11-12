@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class IceBoltSkill : Skill, ISkill<Monster>
 {
-    private float[] damageCoef = { 0.75f, 0.8f, 0.8f };
+    private float[] damageCoef = { 0.75f, 0.8f, 0.7f };
     private int[] atkCount = { 2, 2, 3 };
     private int[] probability = { 50, 65, 80 };
     private int[] addBuffLevel = { 2, 3, 4 };

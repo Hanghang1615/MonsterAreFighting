@@ -5,13 +5,14 @@ using UnityEngine;
 public class IceShield_Buff : Buff
 {
     public override string description =>
-        "被攻击时使被攻击者获得3-5层冻伤\n" +
+        "被攻击时使被攻击者获得3层冻伤\n" +
         "随后移除1层寒冰护盾" +
         $"当前等级：{level}/{maxLevel}";
 
-    public IceShield_Buff(Monster onwer, BuffType type, int maxLevel = 1, int times = -1) : base(onwer, type, maxLevel, times)
+    public IceShield_Buff(Monster onwer, int maxLevel = 1, int times = -1) : base(onwer, maxLevel, times)
     {
         buffname = "寒冰护盾";
+        type = BuffType.iceShield;
         isPositive = true;
     }
 
@@ -21,8 +22,7 @@ public class IceShield_Buff : Buff
         {
             Monster monster = args.cause;
             if (monster == null || monster == Attacker.Instance) return; 
-            int buffLevel = UnityEngine.Random.Range(3, 6); // 随机生成3到5层冻伤
-            monster.AddBuff(null, BuffType.frostbite, buffLevel);
+            monster.AddBuff(null, BuffType.frostbite, 3);
             owner.RemoveBuff(null, BuffType.iceShield);
         }
     }

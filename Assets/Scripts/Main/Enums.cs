@@ -60,6 +60,7 @@ public enum BuffType
     weakness,//虚弱
     unlucky,//不幸
     frostbite,//冻伤
+    frostburn,//霜冻
 
     strength = 101,//强力
     protect,//保护
@@ -76,6 +77,8 @@ public enum Relics
 {
     StarPowerBracelet,//星力手环
     FrostySnowflake,//冰霜雪花
+    WandofFrosting,//结霜魔杖
+    WaterFlowBadge,//流水徽章
 }
 
 public enum Skills
@@ -85,8 +88,13 @@ public enum Skills
     IceStormSkill,//寒冰风暴
     DeepFreezeSkill,//深度冻结
     IceShieldSkill,//寒冰护盾
+    IceScorchSkill,//冰灼
+    IceSpikeSkill,//冰刺
 
-
-    PowerfulFreeze_Passive,//强效冰冻
     MoreFreezing_Passive,//多层冻结
+    MoreFrostbite_Passive,//多层冻伤
+    PowerfulFreeze_Passive,//强效冰冻
+    HealSurplus_Passive,//治疗过剩
+    CritHeal_Passive,//暴击治疗
+
 }

@@ -8,12 +8,12 @@ public class IceStormSkill : Skill, ISkill<Team>
     private int[] probability = { 40, 50, 70 };
     private const int MAGIC_COST = 60;
     public override string description =>
-        $"【群体伤害】对敌方队伍造成1次攻击力×{damageCoef[skillLevel - 1]}的[水系、魔法]伤害\n" +
+        $"【群体伤害】对敌方每只魔物造成1次攻击力×{damageCoef[skillLevel - 1]}的[水系、魔法]伤害\n" +
         $"{probability}%概率为目标添加1层冻结debuff\n" +
         $"当前等级：{skillLevel}|消耗魔力：{MAGIC_COST}";
 
     public IceStormSkill(Monster owner, int skillLevel = 1)
-        : base(owner, price: 4, Rarity.Green, unlockLevel: 0, SkillType.TeamAtk, skillLevel)
+        : base(owner, price: 4, Rarity.Green, unlockLevel: 2, SkillType.TeamAtk, skillLevel)
     {
         this.owner = owner;
         magicExpend = MAGIC_COST; // 设置技能消耗魔力

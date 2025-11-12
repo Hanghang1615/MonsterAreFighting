@@ -6,23 +6,27 @@ using UnityEngine;
 public class Fire_DeBuff : Buff
 {
     int baseDamageValue = 5;
+    public float levelReduceCoef = 0.5f;
+    string INFO => levelReduceCoef == 0.5f ? "减半" : "减少1/3";
     public override string description =>
         $"每回合造成[等级*{baseDamageValue}]({level * baseDamageValue})点[火系、减益]伤害\n" +
-         "对护盾造成2倍伤害，造成伤害以后等级减半\n" +
+        $"对护盾造成2倍伤害，造成伤害以后等级{INFO}\n" +
         $"当前等级：{level}/{maxLevel}\n" +
          "（无视防御力减伤；不无视护盾值；不可闪避）";
 
 
-    public Fire_DeBuff(Monster onwer, BuffType type, int baseDamage = 5,int maxLevel = 10, int times = -1) : base(onwer, type, maxLevel, times)
+    public Fire_DeBuff(Monster onwer, int baseDamage = 5,int maxLevel = 10, int times = -1) : base(onwer, maxLevel, times)
     {
         baseDamageValue = baseDamage;
         buffname = "着火";
+        type = BuffType.fire;
         isPositive = false;
+        levelReduceCoef = 0.5f;
     }
 
-    public override void OnRoundEnd(MonsterRoundEndEventArgs e)
+    public override void OnRoundStart(MonsterRoundStartEventArgs e)
     {
-        base.OnRoundEnd(e);
+        base.OnRoundStart(e);
         if (level > 0)
         {
             //对护盾的伤害翻倍
@@ -46,7 +50,7 @@ public class Fire_DeBuff : Buff
                 owner.Hurt(null, healthDamage, false);//打生命
             }
 
-            level /= 2;
+            level = (int)(level * levelReduceCoef);
             if (level <= 0)
             {
                 level = 0;
@@ -60,7 +64,7 @@ public class Fire_DeBuff : Buff
     {
         if (!isSubscribed)
         {
-            owner.eventAggregator.Subscribe<MonsterRoundEndEventArgs>(OnRoundEnd);
+            owner.eventAggregator.Subscribe<MonsterRoundStartEventArgs>(OnRoundStart, 3);
             isSubscribed = true;
         }
     }
@@ -70,7 +74,7 @@ public class Fire_DeBuff : Buff
         if (level != 0) return;// 只有在等级为0时才移除效果
         if (isSubscribed)
         {
-            owner.eventAggregator.Unsubscribe<MonsterRoundEndEventArgs>(OnRoundEnd);
+            owner.eventAggregator.Unsubscribe<MonsterRoundStartEventArgs>(OnRoundStart);
             isSubscribed = false;
         }
     }

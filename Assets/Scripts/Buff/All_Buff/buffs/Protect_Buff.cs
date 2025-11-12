@@ -9,9 +9,10 @@ public class Protect_Buff : Buff
         "从第二级开始，每级增加10%防御力" +
         $"当前等级：{level}/{maxLevel}";
 
-    public Protect_Buff(Monster onwer, BuffType type, int maxLevel = 1, int times = -1) : base(onwer, type, maxLevel, times)
+    public Protect_Buff(Monster onwer, int maxLevel = 1, int times = -1) : base(onwer, maxLevel, times)
     {
         buffname = "保护";
+        type = BuffType.protect;
         isPositive = true;
     }
 

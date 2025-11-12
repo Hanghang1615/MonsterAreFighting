@@ -12,9 +12,10 @@ public class Thistle_Debuff : Buff
         $"当前等级：{level}/{maxLevel}\n" +
         "（不无视防御力减伤；不无视护盾值；不可闪避）";
 
-    public Thistle_Debuff(Monster onwer, BuffType type, int maxLevel = 1, int times = -1) : base(onwer, type, maxLevel, times)
+    public Thistle_Debuff(Monster onwer, int maxLevel = 1, int times = -1) : base(onwer, maxLevel, times)
     {
         buffname = "荆棘";
+        type = BuffType.thistle;
         isPositive = false;
     }
 

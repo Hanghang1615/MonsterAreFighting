@@ -58,10 +58,9 @@ public abstract class Buff
     /// <param name="type">Buff种类</param>
     /// <param name="maxLevel">最大等级(默认为1)</param>
     /// <param name="times">持续回合(-1为无限)</param>
-    public Buff(Monster owner, BuffType type, int maxLevel = 1, int times = -1)
+    public Buff(Monster owner, int maxLevel = 1, int times = -1)
     {
         this.owner = owner;
-        this.type = type;
         this.maxLevel = maxLevel;
         this.times = times;
 
@@ -99,7 +98,13 @@ public abstract class Buff
     /// <summary>
     /// 回合结束时
     /// </summary>
-    public virtual void OnRoundEnd(MonsterRoundEndEventArgs e)
+    public virtual void OnRoundEnd(MonsterRoundEndEventArgs e) { }
+
+
+    /// <summary>
+    /// 回合开始时
+    /// </summary>
+    public virtual void OnRoundStart(MonsterRoundStartEventArgs e) 
     {
         if (times > 0)
         {
@@ -108,6 +113,4 @@ public abstract class Buff
                 TimesEnd();
         }
     }
-
-    public virtual void OnRoundStart(MonsterRoundStartEventArgs e) { }
 }

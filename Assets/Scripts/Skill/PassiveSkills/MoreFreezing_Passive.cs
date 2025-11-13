@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class MoreFreezing_Passive : Skill, ISkill<Monster>
+public class MoreFreezing_Passive : Skill, IPassiveSkill
 {
     public int[] moreLevel = { 1, 2, 2 };
 
@@ -17,46 +17,39 @@ public class MoreFreezing_Passive : Skill, ISkill<Monster>
         this.owner = owner;
         magicExpend = 0; // 设置技能消耗魔力
         skillName = "多重冻结";
-    }
-
-    public bool Execute(Monster _)
-    {
-        return false;//被动技能无法主动释放
+        skillTypeName = Skills.MoreFreezing_Passive;
     }
 
     void MoreFreezing(MonsterBattleStartEventArgs args)
     {
         owner.team.other.ExecuteForAllMonsters((monster) =>
         {
-            monster.buffManager.GetBuff(BuffType.freezing).maxLevel += moreLevel[skillLevel - 1];
+            monster.buffManager.GetBuff(BuffType.Freezing).maxLevel += moreLevel[skillLevel - 1];
         });
         if(skillLevel == 3)
         {
             Monster target = owner.team.other.GetRandomAliveMonster();
             if (target != null)
             {
-                target.AddBuff(owner, BuffType.freezing);
+                target.AddBuff(owner, BuffType.Freezing);
             }
         }
     }
 
-    public override bool OnEquip(Monster monster)
+    public void OnBattleStart()
     {
-        owner = monster;
         if (!isSubscribe)
         {
             owner.eventAggregator.Subscribe<MonsterBattleStartEventArgs>(MoreFreezing);
             isSubscribe = true;
         }
-        return true;
     }
-    public override bool OnUnequip()
+    public void OnBattleEnd()
     {
         if (isSubscribe)
         {
             owner.eventAggregator.Unsubscribe<MonsterBattleStartEventArgs>(MoreFreezing);
             isSubscribe = false;
         }
-        return base.OnUnequip();
     }
 }

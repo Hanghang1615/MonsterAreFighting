@@ -29,7 +29,7 @@ public class Frostbite_Debuff : Buff
     public Frostbite_Debuff(Monster onwer, int maxLevel = 10, int times = -1) : base(onwer, maxLevel, times)
     {
         buffname = "冻伤";
-        type = BuffType.frostbite;
+        type = BuffType.Frostbite;
         isPositive = false;
     }
 

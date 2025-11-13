@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class IceShieldSkill : Skill, ISkill<Monster>
+public class IceShieldSkill : Skill, IActiveSkill<Monster>
 {
     private float[] shieldCoef = { 0.5f, 0.275f, 0.3f };
     private int[] addCount = { 1, 2, 2 };
@@ -18,6 +18,7 @@ public class IceShieldSkill : Skill, ISkill<Monster>
         this.owner = owner;
         magicExpend = MAGIC_COST;
         skillName = "寒冰护盾";
+        skillTypeName = Skills.IceShieldSkill;
     }
 
     /// <summary>
@@ -37,7 +38,7 @@ public class IceShieldSkill : Skill, ISkill<Monster>
             target.AddShield(owner, shieldValue);
         }
 
-        target.AddBuff(owner, BuffType.iceShield);
+        target.AddBuff(owner, BuffType.IceShield);
 
         return true;
     }

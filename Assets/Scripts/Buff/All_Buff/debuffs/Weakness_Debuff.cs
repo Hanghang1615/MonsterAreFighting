@@ -12,7 +12,7 @@ public class Weakness_Debuff : Buff
     public Weakness_Debuff(Monster onwer, int maxLevel = 1, int times = -1) : base(onwer, maxLevel, times)
     {
         buffname = "无力";
-        type = BuffType.weakness;
+        type = BuffType.Weakness;
         isPositive = false;
     }
 

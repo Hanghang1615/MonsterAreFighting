@@ -109,7 +109,33 @@ public partial class Monster : ITeamOrMonster
     /// </summary>
     public virtual void BattleStart()
     {
+        //先初始化
         Initialize();
+
+        //再装备所有已装备的遗物效果
+        if (equippedRelics.Count != 0)
+        {
+            foreach (var relic in equippedRelics)
+            {
+                relic.OnBattleStart(this);
+            }
+        }
+        //再装备所有被动技能效果
+        if (SkillList.Count != 0)
+        {
+            foreach (var skill in SkillList)
+            {
+                if(skill.isPassive)
+                {
+                    if (skill is IPassiveSkill passiveSkill)
+                    {
+                        passiveSkill.OnBattleStart();
+                    }
+                }
+            }
+        }
+
+        //最后发布事件
         MonsterBattleStartEventArgs e = new MonsterBattleStartEventArgs() { who = this };
         eventAggregator.Publish(ref e);
     }
@@ -128,8 +154,34 @@ public partial class Monster : ITeamOrMonster
     /// </summary>
     public virtual void BattleEnd() 
     {
+        //先发布事件
         MonsterBattleEndEventArgs e = new MonsterBattleEndEventArgs() { who = this };
         eventAggregator.Publish(ref e);
+
+        //再清除所有已装备的遗物效果
+        if (equippedRelics.Count != 0)
+        {
+            foreach (var relic in equippedRelics)
+            {
+                relic.OnBattleEnd();
+            }
+        }
+        //再清除所有被动技能效果
+        if (SkillList.Count != 0)
+        {
+            foreach (var skill in SkillList)
+            {
+                if (skill.isPassive)
+                {
+                    if (skill is IPassiveSkill passiveSkill)
+                    {
+                        passiveSkill.OnBattleEnd();
+                    }
+                }
+            }
+        }
+
+        //最后清除所有订阅的事件，确保彻底清空
         eventAggregator.ClearAllSubscribers();
     }
 
@@ -231,7 +283,10 @@ public partial class Monster
             return;
         }
 
-        if(needPublish)
+        //根据combo增伤
+        damage.value *= (1 + team.combo * 0.05f);
+
+        if (needPublish)
         {
             var attackArgs = new MonsterAttackEventArgs { who = this, target = target, damage = damage };
             eventAggregator.Publish(ref attackArgs);
@@ -241,6 +296,8 @@ public partial class Monster
         damage.value = Mathf.Floor(damage.value);
         Debug.Log($" {mName} 对 {target.mName} 发动了伤害为 {damage.value} 的攻击!");
         target.Hurt(this, damage);
+
+        team.combo++;
     }
 
     /// <summary>
@@ -264,6 +321,8 @@ public partial class Monster
         Debug.Log($" {cause.mName} 为 {mName} 恢复了 {hp} 点生命值!");
         health += (int)hp;
         health = Math.Min(health, maxHealth.ValueI());
+
+        team.combo++;
     }
 
     /// <summary>
@@ -287,6 +346,8 @@ public partial class Monster
         Debug.Log($" {cause.mName} 为 {mName} 添加了 {s} 点护盾值!");
         shield += (int)s;
         shield = Math.Min(shield, maxHealth.ValueI());
+
+        team.combo++;
     }
 
     /// <summary>
@@ -414,84 +475,60 @@ public partial class Monster
     /// <summary>
     /// 添加技能到技能列表
     /// </summary>
-    /// <typeparam name="TSkill">技能类型（必须继承 Skill，且有 Monster 为参数的构造函数）</typeparam>
-    /// <param name="skillLevel">初始技能等级（新学习时生效，默认1级）</param>
-    /// <param name="addLevel">已学会时叠加的等级（默认0级，不叠加）</param>
+    /// <param name="skill">要添加的技能实例</param>
+    /// <param name="addLevel">未学会时添加addLevel级/已学会时叠加addLevel级</param>
     /// <returns>添加成功返回true</returns>
-    public bool AddSkill<TSkill>(int skillLevel = 1, int addLevel = 0, bool needPublish = true) where TSkill : Skill
+    public bool AddSkill(Skill skill, int addLevel = 1)
     {
-        Type skillType = typeof(TSkill);
-        Skill existingSkill = SkillList.Find(skill => skill.GetType() == skillType);
+        if (skill == null) return false;
 
-        //已拥有该技能，叠加等级
+        skill.owner = this;
+
+        // 检查是否已拥有同类型技能
+        Skill existingSkill = SkillList.Find(s => s.GetType() == skill.GetType());
+
+        // 已拥有该技能，叠加等级
         if (existingSkill != null)
         {
-            addLevel = Mathf.Max(addLevel, 0);
-            if (addLevel <= 0 || existingSkill.skillLevel == 3)
-            {
-                Debug.Log($"{mName} 已学会[{existingSkill.skillName}]！");
-                return false;
-            }
-
-            existingSkill.skillLevel += addLevel; // 利用skillLevel的set访问器自动限制1-3级
-
-            // 输出日志（显示实际最终等级）
-            Debug.Log($"{mName} 已学会[{existingSkill.skillName}]，叠加{addLevel}级，最终等级：{existingSkill.skillLevel}");
+            existingSkill.skillLevel += addLevel;//skillLevel会自己限制在1-3，否则不做修改
+            Debug.Log($"{mName} 的技能[{existingSkill.skillName}]升至{existingSkill.skillLevel}级");
             return true;
         }
 
-        //未拥有该技能，新建技能实例
-
-        // 查找构造函数（参数为 Monster,int）
-        var constructor = skillType.GetConstructor(new[] { typeof(Monster), typeof(int) });
-        if (constructor == null)
-        {
-            Debug.LogError($"{skillType.Name} 缺少[public 构造函数(Monster owner,int skillLevel)]，无法创建实例！");
-            return false;
-        }
-
-        //动态创建技能实例
-        Skill newSkill = (Skill)constructor.Invoke(new object[] { this, skillLevel });
-
-        if(needPublish)
-        {
-            var addSkillArgs = new MonsterAddSkillEventArgs
-            {
-                who = this,
-                skillType = skillType
-            };
-            eventAggregator.Publish(ref addSkillArgs);
-        }
-        
-
-        newSkill.OnEquip(this);//装备时触发，用于被动技能绑定事件等
-        //添加到列表
-        SkillList.Add(newSkill);
-        Debug.Log($"{mName} 成功学会技能：{skillLevel}级[{newSkill.skillName}]");
+        // 未拥有该技能，添加到列表
+        skill.skillLevel = addLevel;//skillLevel会自己限制在1-3，否则不做修改
+        SkillList.Add(skill);
+        Debug.Log($"{mName} 成功学会技能：{skill.skillLevel}级[{skill.skillName}]");
         return true;
     }
 
     /// <summary>
     /// 删除技能（遗忘技能）
     /// </summary>
-    /// <typeparam name="TSkill">要删除的技能类型（必须继承 Skill）</typeparam>
-    /// <returns>删除成功返回true，未找到返回false</returns>
-    public bool RemoveSkill<TSkill>() where TSkill : Skill
+    /// <param name="skill">要删除的技能实例</param>
+    /// <returns>删除成功返回true</returns>
+    public bool RemoveSkill(Skill skill)
     {
-        Type skillType = typeof(TSkill);
+        if (skill == null)return false; 
 
-        // 查找技能列表中该类型的技能
-        Skill skillToRemove = SkillList.Find(skill => skill.GetType() == skillType);
-        if (skillToRemove == null)
+        if (!SkillList.Contains(skill))
         {
-            Debug.Log($"{mName} 未拥有技能[{skillType.Name}]，无法删除！");
+            Debug.Log($"{mName} 未学会技能[{skill.skillName}]，无法删除！");
             return false;
         }
 
-        skillToRemove.OnUnequip();//移除时触发，用于解绑事件等
-        // 从列表中移除
-        SkillList.Remove(skillToRemove);
-        Debug.Log($"{mName} 成功遗忘技能：{skillToRemove.skillName}");
+        // 若为被动技能，执行卸载逻辑
+        if (skill.isPassive)
+        {
+            if (skill is IPassiveSkill passiveSkill)
+            {
+                passiveSkill.OnBattleEnd();
+            }
+        }
+
+        // 从列表移除
+        SkillList.Remove(skill);
+        Debug.Log($"{mName} 成功遗忘技能：{skill.skillName}");
         return true;
     }
 
@@ -504,57 +541,59 @@ public partial class Monster
     {
         if (skillIndex < 0 || skillIndex >= SkillList.Count)
         {
+            Debug.Log($"{mName} 技能索引无效！索引：{skillIndex}，技能总数：{SkillList.Count}");
             return false;
         }
 
         Skill removedSkill = SkillList[skillIndex];
-        removedSkill.OnUnequip();//移除时触发，用于解绑事件等
-        SkillList.RemoveAt(skillIndex);
-        Debug.Log($"{mName} 成功遗忘技能：{removedSkill.skillName}");
-        return true;
+        return RemoveSkill(removedSkill);
     }
 
     /// <summary>
     /// 使用指定技能
     /// </summary>
-    /// <param name="target">技能目标（单体魔物）</param>
-    /// <returns>使用成功返回true，失败返回false</returns>
-    public bool UseSkill<TSkill, T>(T target,bool needPublish = true)
-        where T : class, ITeamOrMonster
-        where TSkill : Skill, ISkill<T>
+    /// <param name="skill">要使用的技能实例</param>
+    /// <param name="target">技能目标（Monster/Team）</param>
+    /// <returns>使用成功返回true</returns>
+    public bool UseSkill<T>(Skill skill, T target) where T : class, ITeamOrMonster
     {
-
-        // 查找技能列表中该类型的技能
-        Skill targetSkill = SkillList.Find(skill => skill.GetType() == typeof(TSkill));
-        if (targetSkill == null)
+        if (skill == null) return false;
+        if (!SkillList.Contains(skill))
         {
-            Debug.Log($"{mName} 未学会该技能！");
+            Debug.Log($"{mName} 未学会技能[{skill.skillName}]，无法使用！");
+            return false;
+        }
+        if (skill.isPassive)
+        {
+            Debug.Log($"{mName} 无法主动使用被动技能[{skill.skillName}]！");
+            return false;
+        }
+        if (!(skill is IActiveSkill<T> activeSkill))
+        {
+            Debug.Log($"{mName} 技能[{skill.skillName}]不是有效的主动技能（未实现IActiveSkill接口）！");
             return false;
         }
 
-        // 泛型约束已保证是 ISkill <T>，直接强转
-        ISkill<T> skillWithExecute = (ISkill<T>)targetSkill;
-        Debug.Log($"{mName} 尝试使用技能[{targetSkill.skillName}]！");
+        Debug.Log($"{mName} 尝试使用技能[{skill.skillName}]！");
+       
+        bool skillExecuteSuccess = activeSkill.Execute(target); //执行技能效果
 
-        // 先执行技能，再根据结果决定是否发布事件
-        bool skillExecuteSuccess = skillWithExecute.Execute(target);
-
-        // 只有技能执行成功，才发布「技能使用事件」
-        if (skillExecuteSuccess && needPublish)
+        if (skillExecuteSuccess)
         {
+            // 发布“技能使用”事件
             var useSkillArgs = new MonsterUseSkillEventArgs
             {
                 who = this,
-                skillType = typeof(TSkill),
+                skillType = skill.GetType(),
                 target = target
             };
             eventAggregator.Publish(ref useSkillArgs);
-            Debug.Log($"{mName} 技能[{targetSkill.skillName}]使用成功！");
+            Debug.Log($"{mName} 技能[{skill.skillName}]使用成功！");
             return true;
         }
         else
         {
-            Debug.Log($"{mName} 技能[{targetSkill.skillName}]使用失败！");
+            Debug.Log($"{mName} 技能[{skill.skillName}]使用失败！");
             return false;
         }
     }
@@ -562,7 +601,7 @@ public partial class Monster
     /// <summary>
     /// 使用指定技能重载：通过技能索引使用技能
     /// </summary>
-    /// <param name="skillIndex">技能列表中的索引（从0开始）</param>
+    /// <param name="skillIndex">技能列表中的索引</param>
     /// <param name="target">技能目标</param>
     /// <returns>使用成功返回true</returns>
     public bool UseSkill<T>(int skillIndex, T target) where T : class, ITeamOrMonster
@@ -574,112 +613,72 @@ public partial class Monster
         }
 
         Skill targetSkill = SkillList[skillIndex];
-
-
-
-        // 泛型约束已保证是 ISkill <T>，直接强转
-        ISkill<T> skillWithExecute = (ISkill<T>)targetSkill;
-        Debug.Log($"{mName} 尝试使用技能[{targetSkill.skillName}]！");
-
-        // 先执行技能，再判断是否发布事件
-        bool skillExecuteSuccess = skillWithExecute.Execute(target);
-
-        if (skillExecuteSuccess)
-        {
-            // 发布“使用技能”事件
-            var useSkillArgs = new MonsterUseSkillEventArgs
-            {
-                who = this,
-                skillType = targetSkill.GetType(),
-                target = target
-            };
-            eventAggregator.Publish(ref useSkillArgs);
-            Debug.Log($"{mName} 技能[{targetSkill.skillName}]使用成功！");
-            return true;
-        }
-        else
-        {
-            Debug.Log($"{mName} 技能[{targetSkill.skillName}]使用失败！");
-            return false;
-        }
+        return UseSkill(targetSkill, target);
     }
     #endregion
     #region 遗物相关方法
     /// <summary>
-    /// 泛型添加遗物（参考 AddSkill 逻辑）
-    /// 自动创建遗物实例+装备，无需传入实例，直接用类型调用
+    /// 添加遗物
     /// </summary>
-    /// <typeparam name="TRelic">要添加的遗物类型（必须继承 Relic）</typeparam>
-    /// <returns>添加+装备成功返回true，失败返回false</returns>
-    public bool AddRelic<TRelic>() where TRelic : Relic
+    /// <param name="relic">要添加的遗物实例</param>
+    /// <returns>添加成功返回true</returns>
+    public bool AddRelic(Relic relic)
     {
-        Type relicType = typeof(TRelic);
+        if (relic == null)
+        {
+            Debug.LogError($"{mName} 无法添加空遗物！");
+            return false;
+        }
 
-        //是否超出最大携带数量
+        // 检查是否超出最大携带数量
         if (equippedRelics.Count >= maxRelicCount)
         {
-            Debug.LogWarning($"{mName} 无法添加[{relicType.Name}]：数量超限！");
+            Debug.LogWarning($"{mName} 无法添加遗物[{relic.relicName}]：数量超限（最大{maxRelicCount}个）！");
             return false;
         }
-        //是否重复装备同一类型遗物
-        if (equippedRelics.Exists(r => r.GetType() == relicType))
-        {
-            Debug.LogWarning($"{mName} 已装备[{relicType.Name}]，无需重复添加！");
-            return false;
-        }
-        //遗物类型是否有公开无参构造函数
-        var constructor = relicType.GetConstructor(Type.EmptyTypes);
-        if (constructor == null)
-        {
-            Debug.LogError($"{relicType.Name} 缺少公开无参构造函数，无法创建实例！");
-            return false;
-        }
-        // 直接反射创建普通类实例（不用AddComponent）
 
-        TRelic newRelic = (TRelic)constructor.Invoke(null);
-
-        //绑定到当前魔物
-        bool equipSuccess = newRelic.OnEquip(this);
-        if (equipSuccess)
+        // 检查是否重复添加同一类型遗物
+        if (equippedRelics.Exists(r => r.GetType() == relic.GetType()))
         {
-            equippedRelics.Add(newRelic);
-            Debug.Log($"{mName} 获得遗物：{newRelic.relicName}！");
-            return true;
-        }
-        else
-        {
-            Debug.LogError($"{mName} 添加{relicType.Name}失败！");
+            Debug.LogWarning($"{mName} 已添加遗物[{relic.relicName}]，不可重复装备！");
             return false;
         }
+
+        // 添加到列表（不执行 OnEquip，仅存储）
+        equippedRelics.Add(relic);
+        Debug.Log($"{mName} 获得遗物：{relic.relicName}（战斗开始后自动装备）！");
+        return true;
     }
 
     /// <summary>
-    /// 泛型卸下遗物（参考 RemoveSkill 逻辑）
-    /// 通过类型卸下对应遗物，无需传入实例
+    /// 卸下遗物
     /// </summary>
-    /// <typeparam name="TRelic">要卸下的遗物类型</typeparam>
-    /// <returns>卸下成功返回true，未找到返回false</returns>
-    public bool RemoveRelic<TRelic>() where TRelic : Relic
+    /// <param name="relic">要移除的遗物实例</param>
+    /// <returns>移除成功返回true</returns>
+    public bool RemoveRelic(Relic relic)
     {
-        Type relicType = typeof(TRelic);
-
-        // 是否已装备的该类型遗物
-        Relic relicToRemove = equippedRelics.Find(r => r.GetType() == relicType);
-        if (relicToRemove == null)
+        if (relic == null)
         {
-            Debug.LogWarning($"{mName} 未装备[{relicType.Name}]，无法卸下！");
+            Debug.LogError($"{mName} 无法移除空遗物！");
             return false;
         }
-        // 调用之前的卸下方法
-        bool unequipSuccess = relicToRemove.OnUnequip();
-        if (unequipSuccess)
+
+        if (!equippedRelics.Contains(relic))
         {
-            // 卸下后销毁遗物对象
-            equippedRelics.Remove(relicToRemove);
-            Debug.Log($"{mName} 成功卸下遗物：{relicToRemove.relicName}！");
-            return true;
+            Debug.LogWarning($"{mName} 未装备遗物[{relic.relicName}]，无法移除！");
+            return false;
         }
-        return false;
+
+        // 若已装备（战斗中），先执行卸下逻辑
+        if (relic.isEquipped)
+        {
+            relic.OnBattleEnd();
+        }
+
+        // 从列表移除
+        equippedRelics.Remove(relic);
+        Debug.Log($"{mName} 成功移除遗物：{relic.relicName}！");
+        return true;
     }
     #endregion
 }

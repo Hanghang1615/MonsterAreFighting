@@ -12,6 +12,7 @@ public class StarPowerBracelet : Relic
     public StarPowerBracelet() : base(price: 5, Rarity.Green)
     {
         relicName = "星力手环";
+        relicTypeNmae = Relics.StarPowerBracelet;
     }
 
     protected override void SubscribeToOwnerEvents()

@@ -12,7 +12,7 @@ public class Brokendefense_Debuff : Buff
     public Brokendefense_Debuff(Monster onwer, int maxLevel = 1, int times = -1) : base(onwer, maxLevel, times)
     {
         buffname = "破甲";
-        type = BuffType.brokendefense;
+        type = BuffType.Brokendefense;
         isPositive = false;
     }
 

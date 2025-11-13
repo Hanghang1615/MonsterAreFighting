@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class IceStormSkill : Skill, ISkill<Team>
+public class IceStormSkill : Skill, IActiveSkill<Team>
 {
     private float[] damageCoef = { 0.9f, 1f, 1.2f };
     private int[] probability = { 40, 50, 70 };
@@ -18,6 +18,7 @@ public class IceStormSkill : Skill, ISkill<Team>
         this.owner = owner;
         magicExpend = MAGIC_COST; // 设置技能消耗魔力
         skillName = "寒冰风暴";
+        skillTypeName = Skills.IceStormSkill;
     }
 
     /// <summary>
@@ -40,7 +41,7 @@ public class IceStormSkill : Skill, ISkill<Team>
             //一定概率添加一层冻伤debuff
             if (owner.Lucky(probability[skillLevel - 1] * (owner.luck - monster.luck + 1), "为目标添加冻结减益"))
             {
-                monster.AddBuff(owner, BuffType.frostbite);
+                monster.AddBuff(owner, BuffType.Frostbite);
             }
         });
 

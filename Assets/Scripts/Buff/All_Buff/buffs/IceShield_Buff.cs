@@ -12,7 +12,7 @@ public class IceShield_Buff : Buff
     public IceShield_Buff(Monster onwer, int maxLevel = 1, int times = -1) : base(onwer, maxLevel, times)
     {
         buffname = "寒冰护盾";
-        type = BuffType.iceShield;
+        type = BuffType.IceShield;
         isPositive = true;
     }
 
@@ -22,8 +22,8 @@ public class IceShield_Buff : Buff
         {
             Monster monster = args.cause;
             if (monster == null || monster == Attacker.Instance) return; 
-            monster.AddBuff(null, BuffType.frostbite, 3);
-            owner.RemoveBuff(null, BuffType.iceShield);
+            monster.AddBuff(null, BuffType.Frostbite, 3);
+            owner.RemoveBuff(null, BuffType.IceShield);
         }
     }
 

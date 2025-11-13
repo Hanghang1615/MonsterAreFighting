@@ -14,7 +14,7 @@ public class Poison_DeBuff : Buff
     public Poison_DeBuff(Monster onwer, int maxLevel = 10, int times = -1) : base(onwer, maxLevel, times)
     {
         buffname = "中毒";
-        type = BuffType.poison;
+        type = BuffType.Poison;
         isPositive = false;
     }
 

@@ -12,7 +12,7 @@ public class Strength_Buff : Buff
     public Strength_Buff(Monster onwer, int maxLevel = 1, int times = -1) : base(onwer, maxLevel, times)
     {
         buffname = "强力";
-        type = BuffType.strength;
+        type = BuffType.Strength;
         isPositive = true;
     }
 

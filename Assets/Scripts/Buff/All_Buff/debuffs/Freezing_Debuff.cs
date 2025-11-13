@@ -14,7 +14,7 @@ public class Freezing_Debuff : Buff
     public Freezing_Debuff(Monster onwer, int maxLevel = 1, int times = -1) : base(onwer, maxLevel, times)
     {
         buffname = "冻结";
-        type = BuffType.freezing;
+        type = BuffType.Freezing;
         isPositive = false;
     }
 

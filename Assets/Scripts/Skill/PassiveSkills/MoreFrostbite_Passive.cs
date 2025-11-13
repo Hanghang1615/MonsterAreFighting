@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using static UnityEngine.UI.GridLayoutGroup;
 
-public class MoreFrostbite_Passive : Skill, ISkill<Monster>
+public class MoreFrostbite_Passive : Skill, IActiveSkill<Monster>
 {
     public int[] moreLevel = { 5, 10, 10 };
 
@@ -18,6 +18,7 @@ public class MoreFrostbite_Passive : Skill, ISkill<Monster>
         this.owner = owner;
         magicExpend = 0; // 设置技能消耗魔力
         skillName = "多重冻伤";
+        skillTypeName = Skills.MoreFrostbite_Passive;
     }
 
     public bool Execute(Monster _)
@@ -29,35 +30,32 @@ public class MoreFrostbite_Passive : Skill, ISkill<Monster>
     {
         owner.team.other.ExecuteForAllMonsters((monster) =>
         {
-            monster.buffManager.GetBuff(BuffType.frostbite).maxLevel += moreLevel[skillLevel - 1];
+            monster.buffManager.GetBuff(BuffType.Frostbite).maxLevel += moreLevel[skillLevel - 1];
         });
         if (skillLevel == 3)
         {
             Monster target = owner.team.other.GetRandomAliveMonster();
             if (target != null)
             {
-                target.AddBuff(owner, BuffType.frostbite, 5);
+                target.AddBuff(owner, BuffType.Frostbite, 5);
             }
         }
     }
 
-    public override bool OnEquip(Monster monster)
+    public void OnEquip(Monster monster)
     {
-        owner = monster;
         if (!isSubscribe)
         {
             owner.eventAggregator.Subscribe<MonsterBattleStartEventArgs>(MoreFrosybite);
             isSubscribe = true;
         }
-        return true;
     }
-    public override bool OnUnequip()
+    public void OnUnequip()
     {
         if (isSubscribe)
         {
             owner.eventAggregator.Unsubscribe<MonsterBattleStartEventArgs>(MoreFrosybite);
             isSubscribe = false;
         }
-        return base.OnUnequip();
     }
 }

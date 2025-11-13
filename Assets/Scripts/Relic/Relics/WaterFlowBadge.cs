@@ -12,6 +12,7 @@ public class WaterFlowBadge : Relic
     public WaterFlowBadge() : base(price: 10, Rarity.Blue)
     {
         relicName = "流水徽章";
+        relicTypeNmae = Relics.WaterFlowBadge;
     }
 
     protected override void SubscribeToOwnerEvents()

@@ -5,7 +5,7 @@ using UnityEngine;
 /// <summary>
 /// 火球术：对目标敌人造成2次自己攻击力x0.75点伤害，并添加1层着火debuff（单体伤害技能）
 /// </summary>
-public class TestSkill : Skill, ISkill<Monster>
+public class TestSkill : Skill, IActiveSkill<Monster>
 {
     private float[] damageCoef = { 0.9f, 0.95f, 1f };
     private int atkCount = 2;

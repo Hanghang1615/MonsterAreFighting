@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class FireBallSkill : Skill, ISkill<Monster>
+public class FireBallSkill : Skill, IActiveSkill<Monster>
 {
 
 
@@ -22,6 +22,7 @@ public class FireBallSkill : Skill, ISkill<Monster>
         this.owner = owner;
         magicExpend = MAGIC_COST; // 设置技能消耗魔力
         skillName = "火球术";
+        skillTypeName = Skills.FireBallSkill;
     }
 
     /// <summary>
@@ -45,7 +46,7 @@ public class FireBallSkill : Skill, ISkill<Monster>
         //一定概率添加一层着火debuff
         if (owner.Lucky(probability[skillLevel - 1] * (owner.luck - target.luck + 1), "为目标添加着火减益")) 
         {
-            target.AddBuff(owner, BuffType.fire, addBuffLevel[skillLevel - 1]);
+            target.AddBuff(owner, BuffType.Fire, addBuffLevel[skillLevel - 1]);
         }
         return true;
     }

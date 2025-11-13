@@ -9,9 +9,6 @@ public class Test : MonoBehaviour
 {
     /*
         测试寒冰相关的4个新主动技能
-        
-        [※]战斗结束时取消订阅所有事件导致遗物的效果消失，记得改一下！
-         [可以改成战斗开始时装备每个遗物，战斗结束时卸下每个遗物]
      */
     void Start()
     {
@@ -50,17 +47,17 @@ public class Test : MonoBehaviour
         target.buffManager.PrintBuffsInfo(false);
 
         Debug.Log("<color=yellow>添加冻结buff</color>");
-        target.AddBuff(attacker, BuffType.freezing);
+        target.AddBuff(attacker, BuffType.Freezing);
         target.PrintMonsterInfo();
         target.buffManager.PrintBuffsInfo(false);
 
         Debug.Log("<color=yellow>m1,m2添加被动技能</color>");
-        m1.AddSkill<MoreFreezing_Passive>(2);
-        m2.AddSkill<MoreFreezing_Passive>(1);
+        m1.AddSkill(SkillFactory.CreateSkill(Skills.MoreFreezing_Passive, m1), 2);
+        m2.AddSkill(SkillFactory.CreateSkill(Skills.MoreFreezing_Passive, m2), 2);
         team1.BattleStart();
 
         Debug.Log("<color=yellow>继续添加冻结buff至5级</color>");
-        target.AddBuff(attacker, BuffType.freezing, 4);
+        target.AddBuff(attacker, BuffType.Freezing, 4);
         target.PrintMonsterInfo();
         target.buffManager.PrintBuffsInfo(false);
 
@@ -69,7 +66,7 @@ public class Test : MonoBehaviour
             +"（应该可以回蓝）");
         target.RoundStart();
 
-        attacker.AddSkill<PowerfulFreeze_Passive>();
+        attacker.AddSkill(SkillFactory.CreateSkill(Skills.PowerfulFreeze_Passive, attacker));
         attacker.BattleStart();
 
         Debug.Log("<color=yellow>回合开始</color>\n"

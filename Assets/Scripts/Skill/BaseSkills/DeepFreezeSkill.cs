@@ -1,7 +1,7 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-public class DeepFreezeSkill : Skill, ISkill<Monster>
+public class DeepFreezeSkill : Skill, IActiveSkill<Monster>
 {
     private float[] damageCoef = { 0.3f, 0.35f, 0.4f };
     private int[] atkCount = { 5, 5, 6 };
@@ -20,6 +20,7 @@ public class DeepFreezeSkill : Skill, ISkill<Monster>
         this.owner = owner;
         magicExpend = MAGIC_COST; // 设置技能消耗魔力
         skillName = "深度冻结";
+        skillTypeName = Skills.DeepFreezeSkill;
     }
 
     /// <summary>
@@ -36,7 +37,7 @@ public class DeepFreezeSkill : Skill, ISkill<Monster>
         float singleDamage = owner.attack.Value() * damageCoef[skillLevel - 1];
         Damage damage = new Damage(singleDamage, false, false, true, DamageType.Water, DamageType.Magic);
 
-        target.AddBuff(owner, BuffType.frostbite, addBuffLevel[skillLevel - 1]);
+        target.AddBuff(owner, BuffType.Frostbite, addBuffLevel[skillLevel - 1]);
         for (int i = 0; i < atkCount[skillLevel - 1]; i++)
         {
             owner.Attack(target, damage);
@@ -44,7 +45,7 @@ public class DeepFreezeSkill : Skill, ISkill<Monster>
             //每一击都有概率添加一层冻结debuff
             if (owner.Lucky(probability[skillLevel - 1] * (owner.luck - target.luck + 1), "为目标添加冻结减益"))
             {
-                target.AddBuff(owner, BuffType.freezing);
+                target.AddBuff(owner, BuffType.Freezing);
             }
         }
         return true;

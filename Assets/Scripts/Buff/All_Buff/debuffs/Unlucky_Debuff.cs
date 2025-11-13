@@ -13,7 +13,7 @@ public class Unlucky_Debuff : Buff
     public Unlucky_Debuff(Monster onwer, int maxLevel = 1, int times = -1) : base(onwer, maxLevel, times)
     {
         buffname = "不幸";
-        type = BuffType.unlucky;
+        type = BuffType.Unlucky;
         isPositive = false;
     }
 

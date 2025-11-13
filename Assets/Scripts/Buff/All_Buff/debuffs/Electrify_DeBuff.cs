@@ -14,7 +14,7 @@ public class Electrify_DeBuff : Buff
     public Electrify_DeBuff(Monster onwer, int maxLevel = 10, int times = -1) : base(onwer, maxLevel, times)
     {
         buffname = "带电";
-        type = BuffType.electrify;
+        type = BuffType.Electrify;
         isPositive = false;
     }
 

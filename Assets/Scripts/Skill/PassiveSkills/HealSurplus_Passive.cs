@@ -2,7 +2,7 @@
 using UnityEngine;
 
 
-public class HealSurplus_Passive : Skill, ISkill<Monster>
+public class HealSurplus_Passive : Skill, IPassiveSkill
 {
     private float[] convertRatio = { 0.7f, 0.8f, 0.9f };
 
@@ -16,12 +16,9 @@ public class HealSurplus_Passive : Skill, ISkill<Monster>
         this.owner = owner;
         magicExpend = 0; // 设置技能消耗魔力
         skillName = "治疗过剩";
+        skillTypeName = Skills.HealSurplus_Passive;
     }
 
-    public bool Execute(Monster _)
-    {
-        return false;//被动技能无法主动释放
-    }
 
     private void OnBattleStart(MonsterBattleStartEventArgs args)
     {
@@ -45,24 +42,21 @@ public class HealSurplus_Passive : Skill, ISkill<Monster>
         args.who.AddShield(owner, shieldValue);
     }
 
-    public override bool OnEquip(Monster monster)
+    public void OnBattleStart()
     {
-        owner = monster;
         if (!isSubscribe)
         {
             owner.eventAggregator.Subscribe<MonsterBattleStartEventArgs>(OnBattleStart);
             isSubscribe = true;
         }
-        return true;
     }
 
-    public override bool OnUnequip()
+    public void OnBattleEnd()
     {
         if (isSubscribe && owner != null)
         {
             owner.eventAggregator.Unsubscribe<MonsterBattleStartEventArgs>(OnBattleStart);
             isSubscribe = false;
         }
-        return base.OnUnequip();
     }
 }

@@ -50,21 +50,21 @@ public enum BuffType
 {
     none = 0,//无
 
-    fire = 1,//着火
-    poison,//中毒
-    electrify,//带电
-    brokendefense,//破甲
+    Fire = 1,//着火
+    Poison,//中毒
+    Electrify,//带电
+    Brokendefense,//破甲
     //petrifaction,//石化
-    thistle,//荆棘
-    freezing,//冻结
-    weakness,//虚弱
-    unlucky,//不幸
-    frostbite,//冻伤
-    frostburn,//霜冻
+    Thistle,//荆棘
+    Freezing,//冻结
+    Weakness,//虚弱
+    Unlucky,//不幸
+    Frostbite,//冻伤
+    Frostburn,//霜冻
 
-    strength = 101,//强力
-    protect,//保护
-    iceShield,//寒冰护盾
+    Strength = 101,//强力
+    Protect,//保护
+    IceShield,//寒冰护盾
     //regeneration,//再生
     //supercrue,//治愈强化
     //lucky,//幸运
@@ -75,15 +75,21 @@ public enum BuffType
 
 public enum Relics
 {
+    none,
+
     StarPowerBracelet,//星力手环
     FrostySnowflake,//冰霜雪花
     WandofFrosting,//结霜魔杖
     WaterFlowBadge,//流水徽章
+    MagmaStone,//岩浆石
+    FireGauntlet,//烈火手套
 }
 
 public enum Skills
 {
-    FireballSkill,//火球术
+    none,
+
+    FireBallSkill,//火球术
     IceBoltSkill,//寒冰弹
     IceStormSkill,//寒冰风暴
     DeepFreezeSkill,//深度冻结

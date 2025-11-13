@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using static UnityEngine.UI.GridLayoutGroup;
 
-public class IceScorchSkill : Skill, ISkill<Monster>
+public class IceScorchSkill : Skill, IActiveSkill<Monster>
 {
     private float[] damageCoef = { 0.8f, 0.85f, 0.9f };
     private int atkCount = 2;
@@ -18,7 +18,9 @@ public class IceScorchSkill : Skill, ISkill<Monster>
         : base(owner, price: 8, Rarity.Blue, unlockLevel: 3, SkillType.SingleAtk, skillLevel)
     {
         this.owner = owner;
+        magicExpend = MAGIC_COST[0];//先设置个基础值，免得商店里看不见
         skillName = "冰灼";
+        skillTypeName = Skills.IceScorchSkill;
     }
 
     /// <summary>
@@ -40,7 +42,7 @@ public class IceScorchSkill : Skill, ISkill<Monster>
             owner.Attack(target, damage);
         }
 
-        target.AddBuff(owner, BuffType.frostburn, addBuffLevel[skillLevel - 1]);
+        target.AddBuff(owner, BuffType.Frostburn, addBuffLevel[skillLevel - 1]);
 
         return true;
     }

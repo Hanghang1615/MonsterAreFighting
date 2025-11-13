@@ -4,6 +4,7 @@ using UnityEngine;
 
 public abstract class Skill
 {
+    #region 基础属性
     /// <summary>
     /// 技能持有者
     /// </summary>
@@ -28,7 +29,7 @@ public abstract class Skill
         get => _skillLevel; //读取时返回私有字段值
         set
         {
-            // 限制值只能是 1、2、3，超出则默认设为 1（或抛出提示）
+            // 限制值只能是 1、2、3,否则不修改
             if (value >= 1 && value <= 3)
             {
                 _skillLevel = value;
@@ -59,9 +60,20 @@ public abstract class Skill
     /// </summary>
     public SkillType skillType;
     private int _skillLevel = 1;
+    /// <summary>
+    /// 被动技能是否已订阅事件
+    /// </summary>
     protected bool isSubscribe = false;
+    /// <summary>
+    /// 是否为被动技能
+    /// </summary>
     public bool isPassive => skillType == SkillType.Passive;
+    /// <summary>
+    /// 技能的对应枚举（每个子类单独赋值）
+    /// </summary>
+    public Skills skillTypeName = Skills.none;
 
+    #endregion
     public Skill(Monster owner, int price, Rarity rarity, int unlockLevel, SkillType skillType, int skillLevel)
     {
         this.owner = owner;
@@ -73,25 +85,6 @@ public abstract class Skill
         isSubscribe = false;
     }
 
-    /// <summary>
-    /// 装备时
-    /// </summary>
-    /// <param name="monster">携带此遗物的魔物</param>
-    public virtual bool OnEquip(Monster monster)
-    {
-        owner = monster;
-        return true;
-    }
-
-    /// <summary>
-    /// 移除时
-    /// </summary>
-    /// <returns></returns>
-    public virtual bool OnUnequip()
-    {
-        owner = null;
-        return true;
-    }
 
     /// <summary>
     /// 校验施法条件
@@ -137,7 +130,11 @@ public abstract class Skill
     }
 }
 
-public interface ISkill<T> where T : class, ITeamOrMonster
+/// <summary>
+/// 主动技能接口
+/// </summary>
+/// <typeparam name="T">目标类型（Monster/Team）</typeparam>
+public interface IActiveSkill<T> where T : class, ITeamOrMonster
 {
     /// <summary>
     /// 执行效果
@@ -145,6 +142,22 @@ public interface ISkill<T> where T : class, ITeamOrMonster
     /// <param name="target">技能目标,可以是Monster也可以是Team</param>
     /// <returns>是否成功执行？</returns>
     bool Execute(T target);
+}
+
+/// <summary>
+/// 被动技能接口：仅被动技能需实现（必须写装备/卸载逻辑）
+/// </summary>
+public interface IPassiveSkill
+{
+    /// <summary>
+    /// 被动技能装备时触发
+    /// </summary>
+    void OnBattleStart();
+
+    /// <summary>
+    /// 被动技能卸载时触发
+    /// </summary>
+    void OnBattleEnd();
 }
 
 /// <summary>

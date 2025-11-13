@@ -11,6 +11,7 @@ public class FrostySnowflake : Relic
     public FrostySnowflake() : base(price: 6, Rarity.Green)
     {
         relicName = "冰霜雪花";
+        relicTypeNmae = Relics.FrostySnowflake;
     }
 
     protected override void SubscribeToOwnerEvents()
@@ -27,9 +28,9 @@ public class FrostySnowflake : Relic
 
     private void OnFreezingAdd(MonsterAddBuffEventArgs args)
     {
-        if(args.cause == owner && args.type == BuffType.freezing)
+        if(args.cause == owner && args.type == BuffType.Freezing)
         {
-            args.who.AddBuff(null, BuffType.frostbite, 3);
+            args.who.AddBuff(null, BuffType.Frostbite, 3);
         }
     }
 

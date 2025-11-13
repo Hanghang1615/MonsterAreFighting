@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class FrostBurn_Debuff : Buff
 {
-    int baseDamageValue = 8;
+    public int baseDamageValue = 8;
     public override string description =>
         $"每回合造成[等级*{baseDamageValue}]({level * baseDamageValue})点[水系、火系、减益]伤害\n" +
         "对护盾造成2倍伤害，造成伤害以后等级减半\n" +
@@ -15,7 +15,7 @@ public class FrostBurn_Debuff : Buff
     public FrostBurn_Debuff(Monster owner, int maxLevel = 10, int times = -1) : base(owner, maxLevel, times)
     {
         buffname = "霜冻";
-        type = BuffType.frostburn;
+        type = BuffType.Frostburn;
         isPositive = false;
     }
 
@@ -62,7 +62,7 @@ public class FrostBurn_Debuff : Buff
         // 回合结束时施加同等级冻伤Debuff（不发布事件）
         if (level > 0 && owner.isAlive)
         {
-            owner.AddBuff(null, BuffType.frostbite, level, 0, -1, false);
+            owner.AddBuff(null, BuffType.Frostbite, level, 0, -1, false);
         }
     }
 

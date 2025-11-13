@@ -3,7 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class PowerfulFreeze_Passive : Skill, ISkill<Monster>
+public class PowerfulFreeze_Passive : Skill, IPassiveSkill
 {
     public int[] debuffLevel = { 5, 5, 4 };
 
@@ -19,12 +19,9 @@ public class PowerfulFreeze_Passive : Skill, ISkill<Monster>
         this.owner = owner;
         magicExpend = 0; // 设置技能消耗魔力
         skillName = "强效冰冻";
+        skillTypeName = Skills.PowerfulFreeze_Passive;
     }
 
-    public bool Execute(Monster _)
-    {
-        return false;//被动技能无法主动释放
-    }
 
     public void PowerfulFreeze(MonsterBattleStartEventArgs args)
     {
@@ -41,31 +38,28 @@ public class PowerfulFreeze_Passive : Skill, ISkill<Monster>
 
     public void TryToFreezing(MonsterRoundStartEventArgs args)
     {
-        if(args.who.buffManager.GetBuff(BuffType.freezing).level >= debuffLevel[skillLevel - 1])
+        if(args.who.buffManager.GetBuff(BuffType.Freezing).level >= debuffLevel[skillLevel - 1])
         {
             args.who.alreadyAttacked = true;//取消此次行动的能力
             Debug.Log($"[PowerfulFreeze_Passive]{args.who.mName}的冻结debuff达到{debuffLevel[skillLevel - 1]}层或以上!");
-            args.who.RemoveBuff(null, BuffType.freezing, -1);//移除所有冻结debuff
+            args.who.RemoveBuff(null, BuffType.Freezing, -1);//移除所有冻结debuff
         }
     }
 
-    public override bool OnEquip(Monster monster)
+    public void OnBattleStart()
     {
-        owner = monster;
         if(!isSubscribe)
         {
             owner.eventAggregator.Subscribe<MonsterBattleStartEventArgs>(PowerfulFreeze);
             isSubscribe = true;
         }
-        return true;
     }
-    public override bool OnUnequip()
+    public void OnBattleEnd()
     {
         if(isSubscribe)
         {
             owner.eventAggregator.Unsubscribe<MonsterBattleStartEventArgs>(PowerfulFreeze);
             isSubscribe = false;
         }
-        return base.OnUnequip();
     }
 }

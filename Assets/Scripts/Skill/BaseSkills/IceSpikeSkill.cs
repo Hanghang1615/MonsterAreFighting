@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class IceSpikeSkill : Skill, ISkill<Monster>
+public class IceSpikeSkill : Skill, IActiveSkill<Monster>
 {
     private int[] atkCount = { 2, 2, 3 };
     private float[] damageCoef = { 0.9f, 0.95f, 0.8f };
@@ -18,6 +18,7 @@ public class IceSpikeSkill : Skill, ISkill<Monster>
         this.owner = owner;
         magicExpend = MAGIC_COST;
         skillName = "冰刺";
+        skillTypeName = Skills.IceSpikeSkill;
     }
 
     /// <summary>

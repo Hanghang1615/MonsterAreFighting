@@ -10,6 +10,7 @@ public class WandofFrosting : Relic
     public WandofFrosting() : base(price: 6, Rarity.Green)
     {
         relicName = "结霜魔杖";
+        relicTypeNmae = Relics.WandofFrosting;
     }
 
     protected override void SubscribeToOwnerEvents()
@@ -31,7 +32,7 @@ public class WandofFrosting : Relic
             if (owner.Lucky(20 * owner.luck, "[结霜魔杖]添加减益"))
             {
                 int randomLevel = UnityEngine.Random.Range(1, 4);
-                args.target.AddBuff(null, BuffType.frostbite, randomLevel);
+                args.target.AddBuff(null, BuffType.Frostbite, randomLevel);
             }
         }
     }

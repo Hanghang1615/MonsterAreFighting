@@ -5,7 +5,7 @@ using UnityEngine;
 
 public class Fire_DeBuff : Buff
 {
-    int baseDamageValue = 5;
+    public int baseDamageValue = 5;
     public float levelReduceCoef = 0.5f;
     string INFO => levelReduceCoef == 0.5f ? "减半" : "减少1/3";
     public override string description =>
@@ -19,7 +19,7 @@ public class Fire_DeBuff : Buff
     {
         baseDamageValue = baseDamage;
         buffname = "着火";
-        type = BuffType.fire;
+        type = BuffType.Fire;
         isPositive = false;
         levelReduceCoef = 0.5f;
     }

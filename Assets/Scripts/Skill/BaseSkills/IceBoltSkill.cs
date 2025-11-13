@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class IceBoltSkill : Skill, ISkill<Monster>
+public class IceBoltSkill : Skill, IActiveSkill<Monster>
 {
     private float[] damageCoef = { 0.75f, 0.8f, 0.7f };
     private int[] atkCount = { 2, 2, 3 };
@@ -20,6 +20,7 @@ public class IceBoltSkill : Skill, ISkill<Monster>
         this.owner = owner;
         magicExpend = MAGIC_COST;
         skillName = "寒冰弹";
+        skillTypeName = Skills.IceBoltSkill;
     }
 
     /// <summary>
@@ -43,7 +44,7 @@ public class IceBoltSkill : Skill, ISkill<Monster>
         //一定概率添加一层冻伤debuff
         if (owner.Lucky(probability[skillLevel - 1] * (owner.luck - target.luck + 1), "为目标添加冻伤减益"))
         {
-            target.AddBuff(owner, BuffType.frostbite, addBuffLevel[skillLevel - 1]);
+            target.AddBuff(owner, BuffType.Frostbite, addBuffLevel[skillLevel - 1]);
         }
         return true;
     }

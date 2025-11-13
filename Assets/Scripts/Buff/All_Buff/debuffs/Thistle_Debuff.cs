@@ -15,7 +15,7 @@ public class Thistle_Debuff : Buff
     public Thistle_Debuff(Monster onwer, int maxLevel = 1, int times = -1) : base(onwer, maxLevel, times)
     {
         buffname = "荆棘";
-        type = BuffType.thistle;
+        type = BuffType.Thistle;
         isPositive = false;
     }
 

@@ -12,7 +12,7 @@ public class Protect_Buff : Buff
     public Protect_Buff(Monster onwer, int maxLevel = 1, int times = -1) : base(onwer, maxLevel, times)
     {
         buffname = "保护";
-        type = BuffType.protect;
+        type = BuffType.Protect;
         isPositive = true;
     }
 

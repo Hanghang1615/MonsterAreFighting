@@ -14,20 +14,22 @@ public abstract class Relic
     public virtual string description => "未知效果";
     public string relicName = "未知遗物";//名字
     public bool isEquipped = false; // 装备状态
+    public Relics relicTypeNmae = Relics.none;
 
     public Relic(int price, Rarity rarity)
     {
         this.price = price;
         this.rarity = rarity;
+        isEquipped = false;
     }
 
 
 
     /// <summary>
-    /// 装备时
+    /// 战斗开始时生效
     /// </summary>
     /// <param name="monster">携带此遗物的魔物</param>
-    public virtual bool OnEquip(Monster monster)
+    public virtual bool OnBattleStart(Monster monster)
     {
         if (monster == null || !monster.isAlive || isEquipped)
         {
@@ -37,7 +39,7 @@ public abstract class Relic
         owner = monster;
         isEquipped = true;
 
-        // 订阅装备者的事件（和 EventAggregator 配合，实现遗物效果）
+        // 订阅装备者的事件
         SubscribeToOwnerEvents();
 
         // 打印装备日志
@@ -50,9 +52,9 @@ public abstract class Relic
     }
 
     /// <summary>
-    /// 移除时
+    /// 战斗结束时移除所有效果
     /// </summary>
-    public virtual bool OnUnequip()
+    public virtual bool OnBattleEnd()
     {
         // 是否已装备
         if (!isEquipped || owner == null)
@@ -94,7 +96,7 @@ public abstract class Relic
     {
         if (isEquipped)
         {
-            OnUnequip();
+            OnBattleEnd();
         }
     }
 

@@ -36,6 +36,7 @@ public class MoreFreezing_Passive : Skill, IPassiveSkill
         }
     }
 
+
     public void OnBattleStart()
     {
         if (!isSubscribe)

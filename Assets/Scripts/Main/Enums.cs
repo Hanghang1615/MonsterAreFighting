@@ -102,5 +102,7 @@ public enum Skills
     PowerfulFreeze_Passive,//强效冰冻
     HealSurplus_Passive,//治疗过剩
     CritHeal_Passive,//暴击治疗
+    Thermotherapy_Passive,//保温疗法
+    Cryotherapy_Passive,//低温疗法
 
 }

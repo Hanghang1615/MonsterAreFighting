@@ -6,7 +6,7 @@ public class IceStormSkill : Skill, IActiveSkill<Team>
 {
     private float[] damageCoef = { 0.9f, 1f, 1.2f };
     private int[] probability = { 40, 50, 70 };
-    private const int MAGIC_COST = 60;
+    private const int MAGIC_COST = 55;
     public override string description =>
         $"【群体伤害】对敌方每只魔物造成1次攻击力×{damageCoef[skillLevel - 1]}的[水系、魔法]伤害\n" +
         $"{probability}%概率为目标添加1层冻结debuff\n" +
@@ -41,7 +41,7 @@ public class IceStormSkill : Skill, IActiveSkill<Team>
             //一定概率添加一层冻伤debuff
             if (owner.Lucky(probability[skillLevel - 1] * (owner.luck - monster.luck + 1), "为目标添加冻结减益"))
             {
-                monster.AddBuff(owner, BuffType.Frostbite);
+                monster.AddBuff(owner, BuffType.Freezing);
             }
         });
 

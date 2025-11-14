@@ -22,29 +22,6 @@ public class EventAggregator
     private Dictionary<Type, List<(int priority, Delegate callback)>> priorityOneTimeSubscribers = new();
 
     /// <summary>
-    /// <para>订阅事件</para>
-    /// <para>定义：订阅事件是指某个组件（订阅者）向事件聚合器表明自己对特定类型的事件感兴趣，当该类型的事件发生时，订阅者希望收到通知并执行相应的处理逻辑。</para>
-    /// <para>作用：让订阅者能够监听特定事件，当事件触发时，订阅者可以执行相应的操作。这使得不同组件之间可以在不直接依赖彼此的情况下进行通信。</para>
-    /// </summary>
-    /// <typeparam name="T">事件参数类型(必须继承自EventArgs)</typeparam>
-    /// <param name="action">当事件触发时要执行的方法</param>
-    public void Subscribe<T>(Action<T> action) where T : EventArgs
-    {
-        // 1. 获取事件类型（例如MonsterHurtEventArgs）
-        Type eventType = typeof(T);
-
-        // 2. 检查是否已有该类型事件的订阅者列表
-        if (!eventSubscribers.ContainsKey(eventType))
-        {
-            // 如果没有，创建一个新的空列表
-            eventSubscribers[eventType] = new List<Delegate>();
-        }
-
-        // 3. 将订阅者的方法添加到对应事件的列表中
-        eventSubscribers[eventType].Add(action);
-    }
-
-    /// <summary>
     /// <para>订阅事件（支持优先级）</para>
     /// <para>定义：订阅事件是指某个组件（订阅者）向事件聚合器表明自己对特定类型的事件感兴趣，当该类型的事件发生时，订阅者希望收到通知并执行相应的处理逻辑。</para>
     /// <para>作用：让订阅者能够监听特定事件，通过优先级控制执行顺序（数值越大越先执行），适用于需要固定执行顺序的多订阅者场景。</para>
@@ -108,22 +85,22 @@ public class EventAggregator
         // 1. 获取事件类型
         Type eventType = typeof(T);
 
-        // 2. 先执行优先级常规订阅（按优先级降序）
+        // 2. 先执行优先级常规订阅（按优先级降序）——修改：遍历副本
         if (priorityEventSubscribers.ContainsKey(eventType))
         {
-            foreach (var (_, callback) in priorityEventSubscribers[eventType])
+            // 用.ToList()创建副本，遍历副本
+            foreach (var (_, callback) in priorityEventSubscribers[eventType].ToList())
             {
                 ((Action<T>)callback)(args);
             }
         }
 
-        // 3. 再执行普通常规订阅
+        // 3. 再执行普通常规订阅——修改：遍历副本
         if (eventSubscribers.ContainsKey(eventType))
         {
-            // 3. 遍历所有订阅者
-            foreach (Delegate action in eventSubscribers[eventType])
+            // 用.ToList()创建副本，遍历副本
+            foreach (Delegate action in eventSubscribers[eventType].ToList())
             {
-                // 4. 执行每个订阅者的方法，并传入事件数据
                 ((Action<T>)action)(args);
             }
         }
@@ -143,11 +120,9 @@ public class EventAggregator
         // 5. 最后执行普通一次性订阅（执行后自动移除）
         if (oneTimeSubscribers.ContainsKey(eventType))
         {
-            // 先获取获取当前的一次性订阅列表并清空存储（避免二次触发）
             var tempSubscribers = oneTimeSubscribers[eventType].ToList();
             oneTimeSubscribers[eventType].Clear();
 
-            // 执行触发一次性订阅的方法
             foreach (Delegate action in tempSubscribers)
             {
                 ((Action<T>)action)(args);

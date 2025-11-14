@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class Team : ITeamOrMonster
@@ -88,34 +89,58 @@ public class Team : ITeamOrMonster
     }
 
     /// <summary>
+    /// 自定义筛选队伍中的魔物（支持任意筛选逻辑，返回所有符合条件的魔物列表）
+    /// </summary>
+    /// <param name="filter">筛选逻辑（匿名函数表达式，返回bool表示是否符合条件）</param>
+    /// <param name="includeDead">是否包含已死亡的魔物（默认false：只筛选存活魔物）</param>
+    /// <returns>所有符合筛选条件的魔物列表（无符合条件时返回空列表，非null）</returns>
+    public List<Monster> GetMonsters(Func<Monster, bool> filter, bool includeDead = false)
+    {
+        if (filter == null)
+        {
+            Debug.LogError("筛选逻辑（filter）不能为空！返回空列表");
+            return new List<Monster>();
+        }
+
+        List<Monster> result = new List<Monster>();
+        foreach (Monster monster in monsterList)
+        {
+            // 控制是否包含死亡魔物：默认只保留存活的
+            if (!includeDead && !monster.isAlive)
+                continue;
+
+            // 应用自定义筛选逻辑，符合条件则加入结果列表
+            if (filter(monster))
+            {
+                result.Add(monster);
+            }
+        }
+
+        return result;
+    }
+
+
+    /// <summary>
     /// 获取指定类型的一个魔物
     /// </summary>
     /// <param name="type">选择的类型</param>
-    /// <returns>monsterList中指定类型的Monster对象</returns>
-    public Monster GetMonster(ChooseMonsterType type)
+    /// <returns>monsterList中指定类型的Monster对象列表</returns>
+    public List<Monster> GetMonsters(ChooseMonsterType type)
     {
         switch (type)
         {
             case ChooseMonsterType.HealthMax:
-                Monster monster_HPmax = monsterList[0];
-                foreach (Monster m in monsterList)
-                {
-                    if (m.health > monster_HPmax.health)
-                        monster_HPmax = m;
-                }
-                return monster_HPmax;
+                int maxHealth = monsterList.Max(m => m.health);
+                return GetMonsters(m => m.health == maxHealth);
 
             case ChooseMonsterType.HealthMin:
-                Monster monster_HPmin = monsterList[0];
-                foreach (Monster m in monsterList)
-                {
-                    if (m.health < monster_HPmin.health)
-                        monster_HPmin = m;
-                }
-                return monster_HPmin;
+                int minHealth = monsterList.Min(m => m.health);
+                return GetMonsters(m => m.health == minHealth);
 
+            default:
+                Debug.LogWarning($"你怎么找到这个奇怪的类型的?：{type}");
+                return new List<Monster>();
         }
-        return null;
     }
 
     /// <summary>

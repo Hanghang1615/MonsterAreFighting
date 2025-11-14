@@ -49,6 +49,8 @@ public static class SkillFactory
             Skills.PowerfulFreeze_Passive => new PowerfulFreeze_Passive(owner, skillLevel),
             Skills.HealSurplus_Passive => new HealSurplus_Passive(owner, skillLevel),
             Skills.CritHeal_Passive => new CritHeal_Passive(owner, skillLevel),
+            Skills.Thermotherapy_Passive => new Thermotherapy_Passive(owner, skillLevel),
+            Skills.Cryotherapy_Passive => new Cryotherapy_Passive(owner, skillLevel),
 
             _ => null
         };

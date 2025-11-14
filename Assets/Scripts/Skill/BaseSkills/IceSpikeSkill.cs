@@ -6,7 +6,7 @@ public class IceSpikeSkill : Skill, IActiveSkill<Monster>
 {
     private int[] atkCount = { 2, 2, 3 };
     private float[] damageCoef = { 0.9f, 0.95f, 0.8f };
-    private const int MAGIC_COST = 65;
+    private const int MAGIC_COST = 55;
 
     public override string description =>
         $"【单体伤害】对目标造成{atkCount[skillLevel - 1]}次攻击力×[{damageCoef[skillLevel - 1]}]的[水系、物理]伤害\n" +

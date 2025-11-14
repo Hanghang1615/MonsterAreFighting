@@ -4,13 +4,13 @@ using UnityEngine;
 
 public class IceBoltSkill : Skill, IActiveSkill<Monster>
 {
-    private float[] damageCoef = { 0.75f, 0.8f, 0.7f };
-    private int[] atkCount = { 2, 2, 3 };
+    private float[] damageCoef = { 0.75f, 0.8f, 0.85f };
+    private int atkCount = 2;
     private int[] probability = { 50, 65, 80 };
     private int[] addBuffLevel = { 2, 3, 4 };
-    private const int MAGIC_COST = 50;
+    private const int MAGIC_COST = 40;
     public override string description =>
-        $"【单体伤害】对目标造成{atkCount[skillLevel - 1]}次攻击力×{damageCoef[skillLevel - 1]}的[水系、魔法]伤害\n" +
+        $"【单体伤害】对目标造成{atkCount}次攻击力×{damageCoef[skillLevel - 1]}的[水系、魔法]伤害\n" +
         $"{probability}%概率为目标添加{addBuffLevel[skillLevel - 1]}层冻伤debuff\n" +
         $"当前等级：{skillLevel}|消耗魔力：{MAGIC_COST}";
 
@@ -36,7 +36,7 @@ public class IceBoltSkill : Skill, IActiveSkill<Monster>
 
         float singleDamage = owner.attack.Value() * damageCoef[skillLevel - 1];
         Damage damage = new Damage(singleDamage, false, false, true, DamageType.Water, DamageType.Magic);
-        for (int i = 0; i < atkCount[skillLevel - 1]; i++)
+        for (int i = 0; i < atkCount; i++)
         {
             owner.Attack(target, damage);
         }

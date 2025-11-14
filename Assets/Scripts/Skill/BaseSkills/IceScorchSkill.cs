@@ -8,7 +8,7 @@ public class IceScorchSkill : Skill, IActiveSkill<Monster>
     private float[] damageCoef = { 0.8f, 0.85f, 0.9f };
     private int atkCount = 2;
     private int[] addBuffLevel = { 4, 5, 6 };
-    private int[] MAGIC_COST = { 65, 60, 60 };
+    private int[] MAGIC_COST = { 65, 60, 55 };
     public override string description =>
         $"【单体伤害】对目标造成{atkCount}次攻击力×{damageCoef[skillLevel - 1]}的[水系、魔法]伤害\n" +
         $"为目标添加{addBuffLevel[skillLevel - 1]}层霜冻debuff\n" +

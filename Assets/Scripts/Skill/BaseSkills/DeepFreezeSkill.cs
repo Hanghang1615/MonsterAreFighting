@@ -3,13 +3,13 @@ using System.Collections.Generic;
 using UnityEngine;
 public class DeepFreezeSkill : Skill, IActiveSkill<Monster>
 {
-    private float[] damageCoef = { 0.3f, 0.35f, 0.4f };
-    private int[] atkCount = { 5, 5, 6 };
-    private int[] probability = { 25, 25, 30 };
+    private float damageCoef = 0.25f;
+    private int[] atkCount = { 5, 6, 7 };
+    private int[] probability = { 30, 35, 40 };
     private const int MAGIC_COST = 70;
     private int[] addBuffLevel = { 3, 4, 5 };
     public override string description =>
-        $"【单体伤害】对目标造成{atkCount[skillLevel - 1]}次攻击力×{damageCoef[skillLevel - 1]}的[水系、魔法]伤害\n" +
+        $"【单体伤害】对目标造成{atkCount[skillLevel - 1]}次攻击力×{damageCoef}的[水系、魔法]伤害\n" +
         $"对目标添加{addBuffLevel[skillLevel - 1]}层冻伤debuff" +
         $"每一击都有{probability}%概率为目标添加1层冻结debuff\n" +
         $"当前等级：{skillLevel}|消耗魔力：{MAGIC_COST}";
@@ -34,7 +34,7 @@ public class DeepFreezeSkill : Skill, IActiveSkill<Monster>
 
         owner.MagicExpend(magicExpend);//消耗魔力
 
-        float singleDamage = owner.attack.Value() * damageCoef[skillLevel - 1];
+        float singleDamage = owner.attack.Value() * damageCoef;
         Damage damage = new Damage(singleDamage, false, false, true, DamageType.Water, DamageType.Magic);
 
         target.AddBuff(owner, BuffType.Frostbite, addBuffLevel[skillLevel - 1]);

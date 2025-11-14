@@ -22,63 +22,66 @@ public class Test : MonoBehaviour
         Monster target = targetObj.GetComponent<MonsterComponent>().self;
         target.mName = "受伤魔物";
         */
-        Monster attacker = new Monster("攻击魔物");
-        Monster target = new Monster("测试魔物");
-        Monster m1 = new Monster("魔物1");
-        Monster m2 = new Monster("魔物2");
-        Monster m3 = new Monster("魔物3");
-        Monster m4 = new Monster("魔物4");
-        Team team1 = new Team(attacker, m1, m2);
-        Team team2 = new Team(target, m3, m4);
+        Monster atk1 = new Monster("攻击魔物1");
+        Monster atk2 = new Monster("攻击魔物2");
+        Monster atk3 = new Monster("攻击魔物3");
+        Monster tar1 = new Monster("测试魔物1");
+        Monster tar2 = new Monster("测试魔物2");
+        Monster tar3 = new Monster("测试魔物3");
+        Team atkTeam = new Team(atk1, atk2, atk3);
+        Team tarTeam = new Team(tar1, tar2, tar3);
         
-        team1.Initialize();
-        team2.Initialize();
+        atkTeam.Initialize();
+        tarTeam.Initialize();
 
-        team1.SetOtherTeam(team2);
-        team2.SetOtherTeam(team1);
+        atkTeam.SetOtherTeam(tarTeam);
+        tarTeam.SetOtherTeam(atkTeam);
 
-        Debug.Log("<color=yellow>检查队伍是否加入成功</color>");
-        target.team.ExecuteForAllMonsters((monster) => monster.PrintSimpleMonsterInfo(), false);
-        attacker.team.ExecuteForAllMonsters((monster) => monster.PrintSimpleMonsterInfo(), false);
+        //Debug.Log("<color=yellow>检查队伍是否加入成功</color>");
+        //target.team.ExecuteForAllMonsters((monster) => monster.PrintSimpleMonsterInfo(), false);
+        //attacker.team.ExecuteForAllMonsters((monster) => monster.PrintSimpleMonsterInfo(), false);
+
+        //添加技能和遗物
+        Debug.Log("<color=yellow>添加技能和遗物</color>");
+
+        atk1.AddSkill(Skills.IceStormSkill, 1);
+        atk2.AddSkill(Skills.IceStormSkill, 2);
+        atk3.AddSkill(Skills.IceStormSkill, 3);
+
+        Debug.Log("<color=yellow>战斗开始</color>");
+        atkTeam.Initialize();
+        tarTeam.Initialize() ;
+        atkTeam.BattleStart();
+        tarTeam.BattleStart();
+
+        Debug.Log("<color=yellow>atk第一回合</color>");
+        atkTeam.RoundStart();
+        atk1.UseSkill(Skills.IceStormSkill, tarTeam);
+        tar1.AddBuff(atk1, BuffType.Frostbite);
+        atkTeam.RoundEnd();
+
+        Debug.Log("<color=green>atk第一回合结束，打印信息</color>");
+        tarTeam.ExecuteForAllMonsters((m) =>
+        {
+            m.PrintSimpleMonsterInfo();
+            m.buffManager.PrintBuffsInfo(false);
+        });
+
+        Debug.Log("<color=yellow>tar第一回合</color>");
+        tarTeam.RoundStart();
+        tarTeam.RoundEnd();
+
+        Debug.Log("<color=green>tar第一回合，打印信息</color>");
+        tarTeam.ExecuteForAllMonsters((m) =>
+        {
+            m.PrintSimpleMonsterInfo();
+            m.buffManager.PrintBuffsInfo(false);
+        });
 
 
-        Debug.Log("<color=yellow>测试魔物初始信息</color>");
-        target.PrintMonsterInfo();
-        target.buffManager.PrintBuffsInfo(false);
-
-        Debug.Log("<color=yellow>添加冻结buff</color>");
-        target.AddBuff(attacker, BuffType.Freezing);
-        target.PrintMonsterInfo();
-        target.buffManager.PrintBuffsInfo(false);
-
-        Debug.Log("<color=yellow>m1,m2添加被动技能</color>");
-        m1.AddSkill(SkillFactory.CreateSkill(Skills.MoreFreezing_Passive, m1), 2);
-        m2.AddSkill(SkillFactory.CreateSkill(Skills.MoreFreezing_Passive, m2), 2);
-        team1.BattleStart();
-
-        Debug.Log("<color=yellow>继续添加冻结buff至5级</color>");
-        target.AddBuff(attacker, BuffType.Freezing, 4);
-        target.PrintMonsterInfo();
-        target.buffManager.PrintBuffsInfo(false);
-
-        Debug.Log("<color=yellow>回合开始</color>\n"
-            + "attacker未添加被动的情况下检查是否可以回蓝\n"
-            +"（应该可以回蓝）");
-        target.RoundStart();
-
-        attacker.AddSkill(SkillFactory.CreateSkill(Skills.PowerfulFreeze_Passive, attacker));
-        attacker.BattleStart();
-
-        Debug.Log("<color=yellow>回合开始</color>\n"
-            + "attacker添加被动以后检查是否可以回蓝\n"
-            + "（应该不可以回蓝，并且冻结层数改为1）");
-        target.RoundStart();
-
-        target.PrintMonsterInfo();
-        target.buffManager.PrintBuffsInfo(false);
-
-        target.BattleEnd();
-        attacker.BattleEnd();
+        Debug.Log("<color=yellow>测试结束</color>");
+        tar1.BattleEnd();
+        atk1.BattleEnd();
     }
 }
 /*

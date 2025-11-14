@@ -4,9 +4,9 @@ using UnityEngine;
 
 public class IceShieldSkill : Skill, IActiveSkill<Monster>
 {
-    private float[] shieldCoef = { 0.5f, 0.275f, 0.3f };
+    private float[] shieldCoef = { 0.5f, 0.35f, 0.5f };
     private int[] addCount = { 1, 2, 2 };
-    private const int MAGIC_COST = 60;
+    private const int MAGIC_COST = 50;
     public override string description =>
         $"【单体增益】对目标添加[(治愈力+防御力)*{shieldCoef[skillLevel - 1]}]点护盾，添加{addCount[skillLevel - 1]}次\n" +
         $"为目标添加1层寒冰护盾buff\n" +

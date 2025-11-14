@@ -1,8 +1,6 @@
 ﻿using System;
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using static UnityEngine.GraphicsBuffer;
 
 /// <summary>
 /// 魔物
@@ -21,12 +19,27 @@ public partial class Monster : ITeamOrMonster
     public Data defense = new(50);      //防御力
     public Data reMagic = new(40);      //魔力恢复
     public Data cure = new(50);         //治愈力
-    public Data critRate = new(0.1f);   //暴击率(f)
-    public Data critDamage = new(1.5f); //暴击伤害倍率(f)
-    public Data relief = new(0.2f);     //伤害减免（所到的伤害=伤害-防御力*伤害减免）(f)
+    /// <summary>
+    /// 暴击率(f)
+    /// </summary>
+    public Data critRate = new(0.1f);   
+    /// <summary>
+    /// 暴击伤害倍率(f)
+    /// </summary>
+    public Data critDamage = new(1.5f); 
+    /// <summary>
+    /// 伤害减免（所到的伤害=伤害-防御力*伤害减免）(f)
+    /// </summary>
+    public Data relief = new(0.2f);     
     public Data luck = new(1);          //幸运值(f)
-    public Data dodge = new(0);         //闪避率(%)
-    public Data hitRate = new(100);     //命中率(%)
+    /// <summary>
+    /// 闪避率(%)
+    /// </summary>
+    public Data dodge = new(0);         
+    /// <summary>
+    /// 命中率(%)
+    /// </summary>
+    public Data hitRate = new(100);
 
     public int exp = 0;//经验
     
@@ -61,6 +74,7 @@ public partial class Monster : ITeamOrMonster
     public Team team;//所属队伍
 
     #endregion
+    #region 流程相关
     public Monster() { }
     /// <summary>
     /// 魔物初始化
@@ -109,8 +123,6 @@ public partial class Monster : ITeamOrMonster
     /// </summary>
     public virtual void BattleStart()
     {
-        //先初始化
-        Initialize();
 
         //再装备所有已装备的遗物效果
         if (equippedRelics.Count != 0)
@@ -184,8 +196,7 @@ public partial class Monster : ITeamOrMonster
         //最后清除所有订阅的事件，确保彻底清空
         eventAggregator.ClearAllSubscribers();
     }
-
-    //private void Start() { }
+    #endregion
 }
 
 //常用方法
@@ -204,11 +215,7 @@ public partial class Monster
         float damageValue = damage.value;
 
         //闪避
-        if (damage.canDodge && Lucky(dodge * luck, "闪避"))
-        {
-            Debug.Log($" {mName} 躲开了 {cause.mName} 的攻击!");
-            return;
-        }
+        if (damage.canDodge && Lucky(dodge * luck, "闪避攻击")) return;
 
         if (!damage.ignoreDefense)//没有无视防御力的话
             damageValue = Mathf.Floor(damageValue - defense * relief);//自身防御力减伤
@@ -277,14 +284,15 @@ public partial class Monster
             Debug.LogError("<color=red>攻击目标为空！</color>");
             return;
         }
-        if (!Lucky(hitRate * luck, "命中"))
-        {
-            Debug.Log($" {mName} 打歪了...");
-            return;
-        }
+        if (!Lucky(hitRate * luck, "攻击命中")) return;
 
         //根据combo增伤
         damage.value *= (1 + team.combo * 0.05f);
+
+        if (Lucky(critRate * luck, "造成暴击"))
+        {
+            damage.value *= critDamage;
+        }
 
         if (needPublish)
         {
@@ -429,7 +437,9 @@ public partial class Monster
                     cause = cause,
                     type = type,
                     maxLevel_ADD = maxLevel_ADD,
-                    times = times
+                    times = times,
+                    addLevel = addLevel,
+                    addLevelCount = i + 1
                 };
                 eventAggregator.Publish(ref addBuffArgs);
                 type = addBuffArgs.type;
@@ -470,6 +480,8 @@ public partial class Monster
             buffManager.RemoveBuff(type);
         }
     }
+
+
     #endregion
     #region 技能相关方法
     /// <summary>
@@ -552,48 +564,53 @@ public partial class Monster
     /// <summary>
     /// 使用指定技能
     /// </summary>
-    /// <param name="skill">要使用的技能实例</param>
+    /// <param name="type">要使用的技能枚举类型</param>
     /// <param name="target">技能目标（Monster/Team）</param>
     /// <returns>使用成功返回true</returns>
-    public bool UseSkill<T>(Skill skill, T target) where T : class, ITeamOrMonster
+    public bool UseSkill<T>(Skills type, T target) where T : class, ITeamOrMonster
     {
-        if (skill == null) return false;
-        if (!SkillList.Contains(skill))
+        if (type == Skills.none)return false;
+
+        Skill targetSkill = SkillList.Find(skill => skill.skillTypeName == type);
+        if (targetSkill == null)
         {
-            Debug.Log($"{mName} 未学会技能[{skill.skillName}]，无法使用！");
-            return false;
-        }
-        if (skill.isPassive)
-        {
-            Debug.Log($"{mName} 无法主动使用被动技能[{skill.skillName}]！");
-            return false;
-        }
-        if (!(skill is IActiveSkill<T> activeSkill))
-        {
-            Debug.Log($"{mName} 技能[{skill.skillName}]不是有效的主动技能（未实现IActiveSkill接口）！");
+            Debug.Log($"{mName} 未学会技能[{type}]，无法使用！");
             return false;
         }
 
-        Debug.Log($"{mName} 尝试使用技能[{skill.skillName}]！");
-       
-        bool skillExecuteSuccess = activeSkill.Execute(target); //执行技能效果
+        if (targetSkill.isPassive)
+        {
+            Debug.Log($"{mName} 无法主动使用被动技能[{targetSkill.skillName}]！");
+            return false;
+        }
 
+        if (!(targetSkill is IActiveSkill<T> activeSkill))
+        {
+            Debug.Log($"{mName} 技能[{targetSkill.skillName}]不是有效的{typeof(T).Name}目标主动技能（未实现IActiveSkill<{typeof(T).Name}>接口）！");
+            return false;
+        }
+
+        Debug.Log($"{mName} 尝试使用技能[{targetSkill.skillName}]");
+
+        //执行技能效果
+        bool skillExecuteSuccess = activeSkill.Execute(target);
+
+        //技能执行成功后发布事件
         if (skillExecuteSuccess)
         {
-            // 发布“技能使用”事件
             var useSkillArgs = new MonsterUseSkillEventArgs
             {
                 who = this,
-                skillType = skill.GetType(),
+                skillType = targetSkill.GetType(),
                 target = target
             };
             eventAggregator.Publish(ref useSkillArgs);
-            Debug.Log($"{mName} 技能[{skill.skillName}]使用成功！");
+            Debug.Log($"{mName} 技能[{targetSkill.skillName}]使用成功！");
             return true;
         }
         else
         {
-            Debug.Log($"{mName} 技能[{skill.skillName}]使用失败！");
+            Debug.Log($"{mName} 技能[{targetSkill.skillName}]使用失败！");
             return false;
         }
     }
@@ -613,7 +630,18 @@ public partial class Monster
         }
 
         Skill targetSkill = SkillList[skillIndex];
-        return UseSkill(targetSkill, target);
+        return UseSkill(targetSkill.skillTypeName, target);
+    }
+
+    /// <summary>
+    /// 添加技能重载：通过技能类型添加技能
+    /// </summary>
+    /// <param name="type">添加的技能类型</param>
+    /// <param name="addLevel">添加的等级</param>
+    /// <returns></returns>
+    public bool AddSkill(Skills type, int addLevel = 1)
+    {
+        return AddSkill(SkillFactory.CreateSkill(type,this), addLevel);
     }
     #endregion
     #region 遗物相关方法
@@ -680,9 +708,20 @@ public partial class Monster
         Debug.Log($"{mName} 成功移除遗物：{relic.relicName}！");
         return true;
     }
+
+    /// <summary>
+    /// 添加遗物重载：通过遗物类型添加遗物
+    /// <para>非测试时不建议调用此函数，因为会直接创建一个新的遗物</para>
+    /// <para>游戏实际过程同一遗物只有一个</para>
+    /// </summary>
+    /// <param name="type">遗物类型</param>
+    public bool AddRelic(Relics type)
+    {
+        return AddRelic(RelicFactory.CreateRelic(type));
+    }
+
     #endregion
 }
-
 
 //一些小方法
 public partial class Monster

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
 
 
@@ -113,6 +114,9 @@ public class MonsterAddBuffEventArgs : EventArgs
     public BuffType type;
     public int maxLevel_ADD;
     public int times;
+
+    public int addLevel;//添加的层数
+    public int addLevelCount;//正在添加第几层
 }
 
 /// <summary>

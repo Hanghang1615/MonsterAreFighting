@@ -21,6 +21,8 @@ public class IceBoltSkill : Skill, IActiveSkill<Monster>
         magicExpend = MAGIC_COST;
         skillName = "寒冰弹";
         skillTypeName = Skills.IceBoltSkill;
+        factions.Add(Faction.Atk);
+        factions.Add(Faction.Water);
     }
 
     /// <summary>

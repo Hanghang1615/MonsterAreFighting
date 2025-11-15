@@ -18,9 +18,10 @@ public class MoreFreezing_Passive : Skill, IPassiveSkill
         magicExpend = 0; // 设置技能消耗魔力
         skillName = "多重冻结";
         skillTypeName = Skills.MoreFreezing_Passive;
+        factions.Add(Faction.Water);
     }
 
-    void MoreFreezing(MonsterBattleStartEventArgs args)
+    void MoreFreezing()
     {
         owner.team.other.ExecuteForAllMonsters((monster) =>
         {
@@ -39,18 +40,10 @@ public class MoreFreezing_Passive : Skill, IPassiveSkill
 
     public void OnBattleStart()
     {
-        if (!isSubscribe)
-        {
-            owner.eventAggregator.Subscribe<MonsterBattleStartEventArgs>(MoreFreezing);
-            isSubscribe = true;
-        }
+        MoreFreezing();
     }
     public void OnBattleEnd()
     {
-        if (isSubscribe)
-        {
-            owner.eventAggregator.Unsubscribe<MonsterBattleStartEventArgs>(MoreFreezing);
-            isSubscribe = false;
-        }
+
     }
 }

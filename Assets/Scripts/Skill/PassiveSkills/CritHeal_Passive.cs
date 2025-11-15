@@ -17,6 +17,7 @@ public class CritHeal_Passive : Skill, IPassiveSkill
         magicExpend = 0; // 设置技能消耗魔力
         skillName = "暴击治疗";
         skillTypeName = Skills.CritHeal_Passive;
+        factions.Add(Faction.Cure);
     }
 
 

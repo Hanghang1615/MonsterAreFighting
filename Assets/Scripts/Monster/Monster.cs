@@ -52,6 +52,10 @@ public partial class Monster : ITeamOrMonster
     /// 回合内是否已进行过攻击
     /// </summary>
     public bool alreadyAttacked;
+    /// <summary>
+    /// 老化模式，开启后每回合会自动添加Old_Buff
+    /// </summary>
+    public bool OldMode = false;
 
     [Header("当前状态")]
     public int health;
@@ -115,7 +119,9 @@ public partial class Monster : ITeamOrMonster
         eventAggregator.Publish(ref e);
 
         if (alreadyAttacked) return;
+
         AddMagic(null, reMagic.Value());
+        if (OldMode) AddBuff(null, BuffType.Old, addLevel: 1, needPublish: false);
     }
 
     /// <summary>

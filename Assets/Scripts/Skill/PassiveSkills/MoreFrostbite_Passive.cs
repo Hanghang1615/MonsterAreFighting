@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using static UnityEngine.UI.GridLayoutGroup;
 
-public class MoreFrostbite_Passive : Skill, IActiveSkill<Monster>
+public class MoreFrostbite_Passive : Skill, IPassiveSkill
 {
     public int[] moreLevel = { 5, 10, 10 };
 
@@ -19,18 +19,16 @@ public class MoreFrostbite_Passive : Skill, IActiveSkill<Monster>
         magicExpend = 0; // 设置技能消耗魔力
         skillName = "多重冻伤";
         skillTypeName = Skills.MoreFrostbite_Passive;
+        factions.Add(Faction.Water);
     }
 
-    public bool Execute(Monster _)
-    {
-        return false;//被动技能无法主动释放
-    }
 
     void MoreFrosybite(MonsterBattleStartEventArgs args)
     {
         owner.team.other.ExecuteForAllMonsters((monster) =>
         {
             monster.buffManager.GetBuff(BuffType.Frostbite).maxLevel += moreLevel[skillLevel - 1];
+            Debug.Log($"<color=lightblue>[多重冻伤]{monster.mName}的冻伤最大等级改为：{monster.buffManager.GetBuff(BuffType.Frostbite).maxLevel}</color>");
         });
         if (skillLevel == 3)
         {
@@ -42,7 +40,7 @@ public class MoreFrostbite_Passive : Skill, IActiveSkill<Monster>
         }
     }
 
-    public void OnEquip(Monster monster)
+    public void OnBattleStart()
     {
         if (!isSubscribe)
         {
@@ -50,7 +48,7 @@ public class MoreFrostbite_Passive : Skill, IActiveSkill<Monster>
             isSubscribe = true;
         }
     }
-    public void OnUnequip()
+    public void OnBattleEnd()
     {
         if (isSubscribe)
         {

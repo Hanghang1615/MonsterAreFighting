@@ -21,6 +21,8 @@ public class DeepFreezeSkill : Skill, IActiveSkill<Monster>
         magicExpend = MAGIC_COST; // 设置技能消耗魔力
         skillName = "深度冻结";
         skillTypeName = Skills.DeepFreezeSkill;
+        factions.Add(Faction.Atk);
+        factions.Add(Faction.Water);
     }
 
     /// <summary>

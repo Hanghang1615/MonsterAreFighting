@@ -12,6 +12,7 @@ public class MagmaStone : Relic
     {
         relicName = "岩浆石";
         relicTypeNmae = Relics.MagmaStone;
+        factions.Add(Faction.Fire);
     }
 
     protected override void SubscribeToOwnerEvents()

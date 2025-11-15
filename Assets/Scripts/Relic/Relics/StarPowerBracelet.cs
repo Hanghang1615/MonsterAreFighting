@@ -13,6 +13,7 @@ public class StarPowerBracelet : Relic
     {
         relicName = "星力手环";
         relicTypeNmae = Relics.StarPowerBracelet;
+        factions.Add(Faction.None);
     }
 
     protected override void SubscribeToOwnerEvents()

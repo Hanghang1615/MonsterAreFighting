@@ -20,6 +20,7 @@ public class PowerfulFreeze_Passive : Skill, IPassiveSkill
         magicExpend = 0; // 设置技能消耗魔力
         skillName = "强效冰冻";
         skillTypeName = Skills.PowerfulFreeze_Passive;
+        factions.Add(Faction.Water);
     }
 
 

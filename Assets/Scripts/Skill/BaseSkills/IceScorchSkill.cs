@@ -21,6 +21,8 @@ public class IceScorchSkill : Skill, IActiveSkill<Monster>
         magicExpend = MAGIC_COST[0];//先设置个基础值，免得商店里看不见
         skillName = "冰灼";
         skillTypeName = Skills.IceScorchSkill;
+        factions.Add(Faction.Atk);
+        factions.Add(Faction.Water);
     }
 
     /// <summary>

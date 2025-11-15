@@ -8,7 +8,7 @@ using static UnityEngine.GraphicsBuffer;
 public class Test : MonoBehaviour
 {
     /*
-        测试寒冰相关的4个新主动技能
+        删除被动里不必要的（订阅战斗开始事件），因为发布事件之前就会触发被动技能的OnBattleStart()函数
      */
     void Start()
     {
@@ -44,40 +44,51 @@ public class Test : MonoBehaviour
         //添加技能和遗物
         Debug.Log("<color=yellow>添加技能和遗物</color>");
 
-        atk1.AddSkill(Skills.IceStormSkill, 1);
-        atk2.AddSkill(Skills.IceStormSkill, 2);
-        atk3.AddSkill(Skills.IceStormSkill, 3);
+        atk1.AddSkill(Skills.MoreFrostbite_Passive, 2);
+        atk2.AddSkill(Skills.MoreFrostbite_Passive, 2);
+
+        tar1.AddSkill(Skills.Thermotherapy_Passive, 1);
+        tar2.AddSkill(Skills.Thermotherapy_Passive, 3);
 
         Debug.Log("<color=yellow>战斗开始</color>");
         atkTeam.Initialize();
         tarTeam.Initialize() ;
         atkTeam.BattleStart();
         tarTeam.BattleStart();
-
+        
         Debug.Log("<color=yellow>atk第一回合</color>");
         atkTeam.RoundStart();
-        atk1.UseSkill(Skills.IceStormSkill, tarTeam);
-        tar1.AddBuff(atk1, BuffType.Frostbite);
+        tar3.AddBuff(atk1, BuffType.Frostbite, 30);
         atkTeam.RoundEnd();
 
         Debug.Log("<color=green>atk第一回合结束，打印信息</color>");
+        tar3.buffManager.PrintBuffsInfo(false);
+        /*
         tarTeam.ExecuteForAllMonsters((m) =>
         {
             m.PrintSimpleMonsterInfo();
             m.buffManager.PrintBuffsInfo(false);
         });
-
+        */
         Debug.Log("<color=yellow>tar第一回合</color>");
         tarTeam.RoundStart();
+        tar3.buffManager.PrintBuffsInfo(false);
+        tar3.RemoveBuff(tar3, BuffType.Frostbite);
+        tar3.buffManager.PrintBuffsInfo(false);
+        tar3.RemoveBuff(tar1, BuffType.Frostbite);
+        tar3.buffManager.PrintBuffsInfo(false);
+        tar3.RemoveBuff(tar2, BuffType.Frostbite);
+        tar3.buffManager.PrintBuffsInfo(false);
         tarTeam.RoundEnd();
 
         Debug.Log("<color=green>tar第一回合，打印信息</color>");
+        /*
         tarTeam.ExecuteForAllMonsters((m) =>
         {
             m.PrintSimpleMonsterInfo();
             m.buffManager.PrintBuffsInfo(false);
         });
-
+        */
 
         Debug.Log("<color=yellow>测试结束</color>");
         tar1.BattleEnd();

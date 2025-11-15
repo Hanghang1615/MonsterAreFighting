@@ -12,6 +12,7 @@ public class FrostySnowflake : Relic
     {
         relicName = "冰霜雪花";
         relicTypeNmae = Relics.FrostySnowflake;
+        factions.Add(Faction.Water);
     }
 
     protected override void SubscribeToOwnerEvents()

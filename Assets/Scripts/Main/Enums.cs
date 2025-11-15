@@ -22,7 +22,9 @@ public enum AdditiveType
     PostAdd   // 乘区后加法
 }
 
-
+/// <summary>
+/// 技能攻击类型
+/// </summary>
 public enum SkillType
 {
     SingleAtk,      //单体伤害
@@ -30,6 +32,57 @@ public enum SkillType
     SingleBuff,     //单体增益
     TeamBuff,       //群体增益
     Passive,        //被动技能
+}
+
+/// <summary>
+/// 流派
+/// </summary>
+public enum Faction
+{
+    /// <summary>
+    /// 普通流派
+    /// </summary>
+    None,
+    /// <summary>
+    /// 攻击
+    /// </summary>
+    Atk,
+    /// <summary>
+    /// 水系流派（冻结、冻伤、霜冻）
+    /// </summary>
+    Water,
+    /// <summary>
+    /// 火系流派（着火）
+    /// </summary>
+    Fire,
+    /// <summary>
+    /// 风系流派（带电）
+    /// </summary>
+    Wind,
+    /// <summary>
+    /// 土系流派（中毒、荆棘缠绕）
+    /// </summary>
+    Dirt,
+    /// <summary>
+    /// 治疗（回血、驱散debuff）
+    /// </summary>
+    Cure,
+    /// <summary>
+    /// 护盾（加盾）
+    /// </summary>
+    Shield,
+    /// <summary>
+    /// 物理（流血）
+    /// </summary>
+    Physical,
+    /// <summary>
+    /// 老化
+    /// </summary>
+    Old,
+    /*预计还有：
+    物理流血流派、盾爆流派
+    攻击强化流派（每个buff+10伤害，攻击完默认移除所有）
+     */
 }
 
 public enum Rarity
@@ -71,6 +124,7 @@ public enum BuffType
     //quick,//敏捷
     //givemagic,//魔力输送
     //honour,//荣耀
+    Old,//老化
 }
 
 public enum Relics
@@ -104,5 +158,6 @@ public enum Skills
     CritHeal_Passive,//暴击治疗
     Thermotherapy_Passive,//保温疗法
     Cryotherapy_Passive,//低温疗法
+    PerpetualIceberg_Passive,//永恒冰山
 
 }

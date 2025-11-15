@@ -17,6 +17,7 @@ public class Cryotherapy_Passive : Skill, IPassiveSkill
         magicExpend = 0; // 被动技能无魔力消耗
         skillName = "低温疗法";
         skillTypeName = Skills.Cryotherapy_Passive;
+        factions.Add(Faction.Cure);
     }
 
     private void OnBuffRemove(MonsterRemoveBuffEventArgs args)

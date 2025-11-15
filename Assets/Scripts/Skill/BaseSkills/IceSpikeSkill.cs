@@ -19,6 +19,10 @@ public class IceSpikeSkill : Skill, IActiveSkill<Monster>
         magicExpend = MAGIC_COST;
         skillName = "冰刺";
         skillTypeName = Skills.IceSpikeSkill;
+        factions.Add(Faction.Atk);
+        factions.Add(Faction.Water);
+        factions.Add(Faction.Physical);
+
     }
 
     /// <summary>

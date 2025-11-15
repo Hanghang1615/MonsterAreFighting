@@ -17,6 +17,7 @@ public class HealSurplus_Passive : Skill, IPassiveSkill
         magicExpend = 0; // 设置技能消耗魔力
         skillName = "治疗过剩";
         skillTypeName = Skills.HealSurplus_Passive;
+        factions.Add(Faction.Cure);
     }
 
 

@@ -19,6 +19,8 @@ public class IceStormSkill : Skill, IActiveSkill<Team>
         magicExpend = MAGIC_COST; // 设置技能消耗魔力
         skillName = "寒冰风暴";
         skillTypeName = Skills.IceStormSkill;
+        factions.Add(Faction.Atk);
+        factions.Add(Faction.Water);
     }
 
     /// <summary>

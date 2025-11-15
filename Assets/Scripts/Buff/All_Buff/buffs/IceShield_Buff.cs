@@ -5,7 +5,7 @@ using UnityEngine;
 public class IceShield_Buff : Buff
 {
     public override string description =>
-        "被攻击时使被攻击者获得3层冻伤\n" +
+        "被攻击时使被攻击者获得3层冻伤，此次伤害减10\n" +
         "随后移除1层寒冰护盾" +
         $"当前等级：{level}/{maxLevel}";
 
@@ -20,10 +20,12 @@ public class IceShield_Buff : Buff
     {
         if (level > 0)
         {
+            args.damage.value = Mathf.Max(0, args.damage.value - 10);//伤害减10
+
             Monster monster = args.cause;
             if (monster == null || monster == Attacker.Instance) return; 
             monster.AddBuff(null, BuffType.Frostbite, 3);
-            owner.RemoveBuff(null, BuffType.IceShield);
+            owner.RemoveBuff(null, BuffType.IceShield);//触发后移除
         }
     }
 

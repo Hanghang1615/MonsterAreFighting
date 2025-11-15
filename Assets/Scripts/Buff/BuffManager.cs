@@ -10,13 +10,13 @@ using static UnityEngine.UI.GridLayoutGroup;
 /// </summary>
 public class BuffManager
 {
-    public Monster onwer;
+    public Monster owner;
     public List<Buff> buffs = new List<Buff>();
     public List<Buff> deBuffs = new List<Buff>();
 
     public BuffManager(Monster onwer)
     {
-        this.onwer = onwer;
+        this.owner = onwer;
         buffs = new List<Buff>();
         deBuffs = new List<Buff>();
     }
@@ -28,20 +28,22 @@ public class BuffManager
         deBuffs.Clear();
         buffs.Clear();
 
-        deBuffs.Add(new Fire_DeBuff(onwer));
-        deBuffs.Add(new Poison_DeBuff(onwer));
-        deBuffs.Add(new Electrify_DeBuff(onwer));
-        deBuffs.Add(new Brokendefense_Debuff(onwer));
-        deBuffs.Add(new Thistle_Debuff(onwer));
-        deBuffs.Add(new Weakness_Debuff(onwer));
-        deBuffs.Add(new Unlucky_Debuff(onwer));
-        deBuffs.Add(new Freezing_Debuff(onwer));
-        deBuffs.Add(new Frostbite_Debuff(onwer));
-        deBuffs.Add(new FrostBurn_Debuff(onwer));
+        deBuffs.Add(new Fire_DeBuff(owner));
+        deBuffs.Add(new Poison_DeBuff(owner));
+        deBuffs.Add(new Electrify_DeBuff(owner));
+        deBuffs.Add(new Brokendefense_Debuff(owner));
+        deBuffs.Add(new Thistle_Debuff(owner));
+        deBuffs.Add(new Weakness_Debuff(owner));
+        deBuffs.Add(new Unlucky_Debuff(owner));
+        deBuffs.Add(new Freezing_Debuff(owner));
+        deBuffs.Add(new Frostbite_Debuff(owner));
+        deBuffs.Add(new FrostBurn_Debuff(owner));
 
-        buffs.Add(new Strength_Buff(onwer));
-        buffs.Add(new Protect_Buff(onwer));
-        buffs.Add(new IceShield_Buff(onwer));
+        buffs.Add(new Strength_Buff(owner));
+        buffs.Add(new Protect_Buff(owner));
+        buffs.Add(new IceShield_Buff(owner));
+
+        buffs.Add(new Old_Buff(owner));
     }
 
     #region 常用方法
@@ -93,7 +95,9 @@ public class BuffManager
     /// <param name="removeLevel">移除等级(默认移除1级，负数则移除所有层数)</param>
     public void RemoveBuff(BuffType type, int removeLevel = 1)
     {
-        if (type == BuffType.none) return;//将Buff改为none类型可以取消移除
+        //将Buff改为none类型可以取消移除
+        //老化buff不能移除
+        if (type == BuffType.none || type == BuffType.Old) return;
 
         ProcessBuff(UseTypeGetBuffList(type), buffList =>
         {
@@ -162,7 +166,9 @@ public class BuffManager
         {
             foreach (Buff b in buffList)
             {
-                if (b.level > 0)//当前等级大于0级就可以移除
+                //当前等级大于0级就可以移除
+                //老化不能被移除
+                if (b.level > 0 && b.type != BuffType.Old)
                     typeList.Add(b.type);
             }
         });
@@ -267,7 +273,7 @@ public class BuffManager
         {
             buffInfo = buffInfo.TrimEnd('\n');
         }
-        Debug.Log(isPositive ? "当前增益Buff信息：\n" + buffInfo : "当前减益Buff信息：\n" + buffInfo);
+        Debug.Log(isPositive ? $"[{owner.mName}]当前增益Buff信息：\n" + buffInfo : $"[{owner.mName}]当前减益Buff信息：\n" + buffInfo);
     }
     #endregion
 }

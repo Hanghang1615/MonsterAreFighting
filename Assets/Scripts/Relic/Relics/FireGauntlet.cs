@@ -13,6 +13,8 @@ public class FireGauntlet : Relic
     {
         relicName = "烈火手套";
         relicTypeNmae = Relics.FireGauntlet;
+        factions.Add(Faction.Fire);
+        factions.Add(Faction.Water);
     }
 
     protected override void SubscribeToOwnerEvents()

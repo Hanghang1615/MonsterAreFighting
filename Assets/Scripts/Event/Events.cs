@@ -147,3 +147,11 @@ public class MonsterUseSkillEventArgs : EventArgs
     public Type skillType;     // 使用的技能类型
     public object target;      // 技能目标（Monster 或 Team）
 }
+/// <summary>
+/// 老化事件
+/// </summary>
+public class MonsterOldEventArgs : EventArgs
+{
+    public Monster who;
+    public int Oldlevel;//老化层数
+}

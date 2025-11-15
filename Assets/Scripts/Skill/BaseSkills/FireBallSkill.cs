@@ -23,6 +23,8 @@ public class FireBallSkill : Skill, IActiveSkill<Monster>
         magicExpend = MAGIC_COST; // 设置技能消耗魔力
         skillName = "火球术";
         skillTypeName = Skills.FireBallSkill;
+        factions.Add(Faction.Atk);
+        factions.Add(Faction.Fire);
     }
 
     /// <summary>

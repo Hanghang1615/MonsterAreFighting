@@ -15,7 +15,7 @@ public abstract class Relic
     public string relicName = "未知遗物";//名字
     public bool isEquipped = false; // 装备状态
     public Relics relicTypeNmae = Relics.none;
-
+    public List<Faction> factions = new();
     public Relic(int price, Rarity rarity)
     {
         this.price = price;

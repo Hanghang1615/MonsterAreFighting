@@ -13,13 +13,11 @@ public class EventAggregator
     /// <summary>
     /// 事件订阅列表(事件类型,该事件对应的所有订阅者列表)
     /// </summary>
-    Dictionary<Type, List<Delegate>> eventSubscribers = new();// 存储常规订阅（键：事件类型，值：订阅者列表）
-    private Dictionary<Type, List<Delegate>> oneTimeSubscribers = new();// 存储存储一次性订阅（键：事件类型，值：一次性订阅者列表）
 
     // 支持优先级的常规订阅（键：事件类型，值：（优先级，回调函数）列表）
-    private Dictionary<Type, List<(int priority, Delegate callback)>> priorityEventSubscribers = new();
+    private Dictionary<Type, List<(int priority, Delegate callback)>> EventSubscribers = new();
     // 支持优先级的一次性订阅（键：事件类型，值：（优先级，回调函数）列表）
-    private Dictionary<Type, List<(int priority, Delegate callback)>> priorityOneTimeSubscribers = new();
+    private Dictionary<Type, List<(int priority, Delegate callback)>> OneTimeSubscribers = new();
 
     /// <summary>
     /// <para>订阅事件（支持优先级）</para>
@@ -32,27 +30,14 @@ public class EventAggregator
     public void Subscribe<T>(Action<T> action, int priority = 0) where T : EventArgs
     {
         Type eventType = typeof(T);
-        if (!priorityEventSubscribers.ContainsKey(eventType))
+        if (!EventSubscribers.ContainsKey(eventType))
         {
-            priorityEventSubscribers[eventType] = new List<(int, Delegate)>();
+            EventSubscribers[eventType] = new List<(int, Delegate)>();
         }
 
         // 添加订阅并按优先级降序排序
-        priorityEventSubscribers[eventType].Add((priority, action));
-        priorityEventSubscribers[eventType].Sort((a, b) => b.priority.CompareTo(a.priority));
-    }
-
-    /// <summary>
-    /// 一次性订阅（事件触发后自动取消订阅）
-    /// </summary>
-    public void SubscribeOnce<T>(Action<T> action) where T : EventArgs
-    {
-        Type eventType = typeof(T);
-        if (!oneTimeSubscribers.ContainsKey(eventType))
-        {
-            oneTimeSubscribers[eventType] = new List<Delegate>();
-        }
-        oneTimeSubscribers[eventType].Add(action);
+        EventSubscribers[eventType].Add((priority, action));
+        EventSubscribers[eventType].Sort((a, b) => b.priority.CompareTo(a.priority));
     }
 
     /// <summary>
@@ -63,14 +48,14 @@ public class EventAggregator
     public void SubscribeOnce<T>(Action<T> action, int priority = 0) where T : EventArgs
     {
         Type eventType = typeof(T);
-        if (!priorityOneTimeSubscribers.ContainsKey(eventType))
+        if (!OneTimeSubscribers.ContainsKey(eventType))
         {
-            priorityOneTimeSubscribers[eventType] = new List<(int, Delegate)>();
+            OneTimeSubscribers[eventType] = new List<(int, Delegate)>();
         }
 
         // 添加订阅并按优先级降序排序
-        priorityOneTimeSubscribers[eventType].Add((priority, action));
-        priorityOneTimeSubscribers[eventType].Sort((a, b) => b.priority.CompareTo(a.priority));
+        OneTimeSubscribers[eventType].Add((priority, action));
+        OneTimeSubscribers[eventType].Sort((a, b) => b.priority.CompareTo(a.priority));
     }
 
     /// <summary>
@@ -85,47 +70,25 @@ public class EventAggregator
         // 1. 获取事件类型
         Type eventType = typeof(T);
 
-        // 2. 先执行优先级常规订阅（按优先级降序）——修改：遍历副本
-        if (priorityEventSubscribers.ContainsKey(eventType))
+        // 2. 执行常规订阅（按优先级降序）
+        if (EventSubscribers.ContainsKey(eventType))
         {
-            // 用.ToList()创建副本，遍历副本
-            foreach (var (_, callback) in priorityEventSubscribers[eventType].ToList())
+            // 用.ToList()创建副本，遍历副本，有些函数执行过程可能会修改这个字典
+            foreach (var (_, callback) in EventSubscribers[eventType].ToList())
             {
                 ((Action<T>)callback)(args);
             }
         }
 
-        // 3. 再执行普通常规订阅——修改：遍历副本
-        if (eventSubscribers.ContainsKey(eventType))
+        // 3. 执行优先级一次性订阅（执行后自动移除）
+        if (OneTimeSubscribers.ContainsKey(eventType))
         {
-            // 用.ToList()创建副本，遍历副本
-            foreach (Delegate action in eventSubscribers[eventType].ToList())
-            {
-                ((Action<T>)action)(args);
-            }
-        }
-
-        // 4. 执行优先级一次性订阅（执行后自动移除）
-        if (priorityOneTimeSubscribers.ContainsKey(eventType))
-        {
-            var tempSubscribers = priorityOneTimeSubscribers[eventType].ToList();
-            priorityOneTimeSubscribers[eventType].Clear();
+            var tempSubscribers = OneTimeSubscribers[eventType].ToList();
+            OneTimeSubscribers[eventType].Clear();
 
             foreach (var (_, callback) in tempSubscribers)
             {
                 ((Action<T>)callback)(args);
-            }
-        }
-
-        // 5. 最后执行普通一次性订阅（执行后自动移除）
-        if (oneTimeSubscribers.ContainsKey(eventType))
-        {
-            var tempSubscribers = oneTimeSubscribers[eventType].ToList();
-            oneTimeSubscribers[eventType].Clear();
-
-            foreach (Delegate action in tempSubscribers)
-            {
-                ((Action<T>)action)(args);
             }
         }
     }
@@ -140,18 +103,14 @@ public class EventAggregator
     public void Unsubscribe<T>(Action<T> action) where T : EventArgs
     {
         Type eventType = typeof(T);
-        if (eventSubscribers.ContainsKey(eventType))
-        {
-            eventSubscribers[eventType].Remove(action);
-        }
 
         // 同时取消优先级订阅的回调
-        if (priorityEventSubscribers.ContainsKey(eventType))
+        if (EventSubscribers.ContainsKey(eventType))
         {
-            priorityEventSubscribers[eventType].RemoveAll(item => item.callback == (Delegate)action);
-            if (priorityEventSubscribers[eventType].Count == 0)
+            EventSubscribers[eventType].RemoveAll(item => item.callback == (Delegate)action);
+            if (EventSubscribers[eventType].Count == 0)
             {
-                priorityEventSubscribers.Remove(eventType);
+                EventSubscribers.Remove(eventType);
             }
         }
     }
@@ -162,9 +121,7 @@ public class EventAggregator
     /// </summary>
     public void ClearAllSubscribers()
     {
-        eventSubscribers.Clear();
-        oneTimeSubscribers.Clear();
-        priorityEventSubscribers.Clear();
-        priorityOneTimeSubscribers.Clear();
+        EventSubscribers.Clear();
+        OneTimeSubscribers.Clear();
     }
 }

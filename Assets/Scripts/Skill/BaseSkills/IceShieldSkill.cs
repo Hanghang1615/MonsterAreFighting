@@ -19,6 +19,8 @@ public class IceShieldSkill : Skill, IActiveSkill<Monster>
         magicExpend = MAGIC_COST;
         skillName = "寒冰护盾";
         skillTypeName = Skills.IceShieldSkill;
+        factions.Add(Faction.Shield);
+        factions.Add(Faction.Water);
     }
 
     /// <summary>

@@ -72,6 +72,10 @@ public abstract class Skill
     /// 技能的对应枚举（每个子类单独赋值）
     /// </summary>
     public Skills skillTypeName = Skills.none;
+    /// <summary>
+    /// 流派列表
+    /// </summary>
+    public List<Faction> factions = new();
 
     #endregion
     public Skill(Monster owner, int price, Rarity rarity, int unlockLevel, SkillType skillType, int skillLevel)

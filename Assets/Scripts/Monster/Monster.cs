@@ -80,6 +80,10 @@ public partial class Monster : ITeamOrMonster
     #endregion
     #region 流程相关
     public Monster() { }
+    public Monster(string name)
+    {
+        mName = name;
+    }
     /// <summary>
     /// 魔物初始化
     /// </summary>
@@ -754,18 +758,18 @@ public partial class Monster
     public void PrintMonsterInfo()
     {
         Debug.Log($"怪物名称: {mName}\n" +
+          $"弱点属性: {string.Join(", ", weaknesses)}\n" +
+          $"抗性属性: {string.Join(", ", resistances)}\n" +
+          $"护盾值: {shield}\n" +
           $"生命值/最大生命值: {health}/{maxHealth.ValueI()}\n" +
           $"魔法值/最大魔法值: {magic}/{maxMagic.ValueI()}\n" +
           $"魔力恢复:{reMagic.ValueI()} \n" +
-          $"护盾值: {shield}\n" +
           $"攻击力: {attack.ValueI()}\n" +
           $"防御力/伤害减免率: {defense.ValueI()}/ {relief.Value()}\n" +
           $"暴击率/暴击伤害: {critRate.Value()}/{critDamage.Value()}\n" +
           $"幸运值: {luck.Value()}\n" +
           $"闪避率: {dodge.Value()}\n" +
           $"命中率: {hitRate.Value()}\n" +
-          $"弱点属性: {string.Join(", ", weaknesses)}\n" +
-          $"抗性属性: {string.Join(", ", resistances)}\n" +
           $"是否存活: {isAlive}");
     }
 
@@ -792,16 +796,4 @@ public partial class Monster
     {
         Attack(target, new(damage_, ignoreDefense, ignoreSheil, canDodge, damageTypes));
     }
-
-    public Monster(string name)
-    {
-        this.mName = name;
-    }
-
-
-    /*public void Attack(Monster target, float damage_, params DamageType[] damageTypes)
-    {
-        Attack(target, new(damage_, damageTypes));
-    }
-    */
 }

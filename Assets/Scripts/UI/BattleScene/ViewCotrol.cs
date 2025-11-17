@@ -13,8 +13,12 @@ public class ViewCotrol : MonoBehaviour
 
     public void Start()
     {
-        range = (ViewProtRect.rect.height - ScrollRect.rect.height) / 2f;
+        
+        //Debug.Log(ViewProtRect.rect.height);
+        //Debug.Log(ScrollRect.rect.height);
+        //Debug.Log(range);
     }
+
 
     public void Update()
     {
@@ -22,6 +26,7 @@ public class ViewCotrol : MonoBehaviour
     }
     public void SetPos()
     {
+        range = (ScrollRect.rect.height -ViewProtRect.rect.height) / 2f;
         Vector3 pos = ScrollRect.localPosition;
         pos.y = Mathf.Lerp(-1 * range, range, slider.value);
         ScrollRect.localPosition = pos;

@@ -5,7 +5,9 @@ using UnityEngine;
 using UnityEngine.UI;
 
 
-
+/// <summary>
+/// 简易信息控制器
+/// </summary>
 public class SimpleInfoCotrol : MonoBehaviour
 {
     public TMP_Text monsterName;

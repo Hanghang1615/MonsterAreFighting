@@ -7,13 +7,11 @@ using UnityEngine;
 public class MonsterInfoCotrol : MonoBehaviour
 {
     Monster viewMonster;
-    public TMP_Text monsterName;
     public List<TMP_Text> infoList = new();
 
     void Update()
     {
         if (infoList.Count < 12 || viewMonster == null) return;
-        monsterName.text = $"{viewMonster.mName}：";
         infoList[0].text = $"弱点属性: {DamegeTypeToString(viewMonster.weaknesses)}";
         infoList[1].text = $"抗性属性: {DamegeTypeToString(viewMonster.resistances)}";
         infoList[2].text = $"护盾值:  {viewMonster.shield}";

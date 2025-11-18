@@ -1,8 +1,10 @@
-﻿using System.Collections;
+﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using static UnityEditor.PlayerSettings;
 
 public class BattleSceneMain : MonoBehaviour
 {
@@ -17,6 +19,7 @@ public class BattleSceneMain : MonoBehaviour
     public ToggleGroup toggleGroup;//属性，技能，buff的切换按钮组
 
     public GameObject MonsterInfo;//属性
+    public GameObject SkillInfo;//技能
     public GameObject BuffInfo;//buff
 
     public GameObject simpleInfoPrefab;//简易信息预制体
@@ -25,7 +28,7 @@ public class BattleSceneMain : MonoBehaviour
 
     public MonsterInfoCotrol monsterInfoCotrol;
     public BuffInfoCotrol buffInfoCotrol;
-
+    public SkillInfoCotrol skillInfoCotrol;
     void Start()
     {
         #region 初始化
@@ -65,9 +68,9 @@ public class BattleSceneMain : MonoBehaviour
                 infoButton.onClick.AddListener(() =>
                 {
                     viewMonster = simpleInfoCotrol.monster;
-                    monsterInfoCotrol.SetMonster(viewMonster);
-                    buffInfoCotrol.SetMonster(viewMonster);
-                    buffInfoCotrol.showBuffInfo();//实时调整
+                    MonsterInfoRefreshButton();
+                    BuffInfoRefreshButton();
+                    SkillInfoRefreshButton();
                 });
             }
             if (i == 3) break;
@@ -89,9 +92,9 @@ public class BattleSceneMain : MonoBehaviour
                 infoButton.onClick.AddListener(() =>
                 {
                     viewMonster = simpleInfoCotrol.monster;
-                    monsterInfoCotrol.SetMonster(viewMonster);
-                    buffInfoCotrol.SetMonster(viewMonster);
-                    buffInfoCotrol.showBuffInfo();//实时调整
+                    MonsterInfoRefreshButton();
+                    BuffInfoRefreshButton();
+                    SkillInfoRefreshButton();
                 });
             }
             if (i == 6) break;
@@ -101,6 +104,7 @@ public class BattleSceneMain : MonoBehaviour
         monsterInfoCotrol.SetMonster(viewMonster);
         MonsterInfo.SetActive(false);
         BuffInfo.SetActive(false);
+        SkillInfo.SetActive(false);
 
         PlayersMonsterList[0].AddBuff(EnemyMonsterList[0], BuffType.Fire, 3);
         PlayersMonsterList[0].AddBuff(EnemyMonsterList[0], BuffType.Freezing);
@@ -112,6 +116,17 @@ public class BattleSceneMain : MonoBehaviour
 
         PlayersMonsterList[1].AddBuff(EnemyMonsterList[0], BuffType.IceShield);
         PlayersMonsterList[1].AddBuff(EnemyMonsterList[0], BuffType.Unlucky);
+
+        PlayersMonsterList[2].AddSkill(Skills.MoreFreezing_Passive);
+        PlayersMonsterList[2].AddSkill(Skills.DeepFreezeSkill);
+        PlayersMonsterList[2].AddSkill(Skills.MoreFrostbite_Passive);
+        PlayersMonsterList[2].AddSkill(Skills.IceShieldSkill);
+        PlayersMonsterList[2].AddSkill(Skills.FireBallSkill);
+        PlayersMonsterList[2].AddSkill(Skills.IceSpikeSkill);
+
+        PlayersMonsterList[1].AddSkill(Skills.IceSpikeSkill);
+        PlayersMonsterList[1].AddSkill(Skills.IceScorchSkill);
+
     }
 
     public void OnToggleChange()
@@ -122,17 +137,21 @@ public class BattleSceneMain : MonoBehaviour
             {
                 case "InfoButton_Up":
                     BuffInfo.SetActive(false);
+                    SkillInfo.SetActive(false);
                     MonsterInfo.SetActive(true);
+                    monsterInfoCotrol.ShowMonsterInfo();
                     break;
                 case "SkillButton_Up":
                     MonsterInfo.SetActive(false);
                     BuffInfo.SetActive(false);
-
+                    SkillInfo.SetActive(true);
+                    skillInfoCotrol.ShowSkillInfo();
                     break;
                 case "BuffButton_Up":
                     MonsterInfo.SetActive(false);
+                    SkillInfo.SetActive(false);
                     BuffInfo.SetActive(true);
-                    buffInfoCotrol.showBuffInfo();
+                    buffInfoCotrol.ShowBuffInfo();
 
                     break;
 
@@ -154,6 +173,29 @@ public class BattleSceneMain : MonoBehaviour
     public void BuffInfoRefreshButton()
     {
         buffInfoCotrol.SetMonster(viewMonster);
-        buffInfoCotrol.showBuffInfo();
+        buffInfoCotrol.ShowBuffInfo();
+        buffInfoCotrol.description.text = "";
+        Vector3 pos = buffInfoCotrol.ListScroll.localPosition;
+        pos.y = (buffInfoCotrol.ViewPort.rect.height - buffInfoCotrol.ListScroll.rect.height) / 2f;
+        buffInfoCotrol.ListScroll.localPosition = pos;
+    }
+
+    public void SkillInfoRefreshButton()
+    {
+        skillInfoCotrol.SetMonster(viewMonster);
+        skillInfoCotrol.ShowSkillInfo();
+        skillInfoCotrol.description.text = "";
+        Vector3 pos = skillInfoCotrol.ListScroll.localPosition;
+        pos.y = (skillInfoCotrol.ViewPort.rect.height - skillInfoCotrol.ListScroll.rect.height) / 2f;
+        skillInfoCotrol.ListScroll.localPosition = pos;
+    }
+
+    public void MonsterInfoRefreshButton()
+    {
+        monsterInfoCotrol.SetMonster(viewMonster);
+        monsterInfoCotrol.ShowMonsterInfo();
+        Vector3 pos = monsterInfoCotrol.ListScroll.localPosition;
+        pos.y = (monsterInfoCotrol.ViewPort.rect.height - monsterInfoCotrol.ListScroll.rect.height) / 2f;
+        monsterInfoCotrol.ListScroll.localPosition = pos;
     }
 }

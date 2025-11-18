@@ -5,8 +5,8 @@ using UnityEngine;
 public class Old_Buff : Buff
 {
     public override string description =>
-        "该Buff没有任何效果\n" +
-        $"当前等级：{level}";
+        "该Buff没有任何效果" +
+        "只有拥有对应被动时能获得对应增益";
 
     //默认0级不可获得
     public Old_Buff(Monster onwer, int maxLevel = 0, int times = -1) : base(onwer, maxLevel, times)

@@ -6,8 +6,7 @@ public class Unlucky_Debuff : Buff
 {
     public override string description =>
         "减少0.2幸运值\n" +
-        "从第二级开始，每级减少0.1幸运值" +
-        $"当前等级：{level}/{maxLevel}";
+        "从第二级开始，每级减少0.1幸运值";
 
 
     public Unlucky_Debuff(Monster onwer, int maxLevel = 1, int times = -1) : base(onwer, maxLevel, times)

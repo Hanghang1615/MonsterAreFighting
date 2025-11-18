@@ -8,7 +8,6 @@ public class Electrify_DeBuff : Buff
     public override string description =>
         $"每次受到伤害时，额外受到[等级*{baseDamageValue}]({level * baseDamageValue})点[风系、减益]伤害" +
         $"造成伤害以后等级减1\n" +
-       $"当前等级：{level}/{maxLevel}\n" +
         "（无视防御力减伤；无视护盾值；不可闪避）";
 
     public Electrify_DeBuff(Monster onwer, int maxLevel = 10, int times = -1) : base(onwer, maxLevel, times)

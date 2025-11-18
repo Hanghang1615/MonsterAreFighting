@@ -9,7 +9,6 @@ public class Thistle_Debuff : Buff
     public override string description =>
         $"每次消耗魔力时，受到[消耗魔力的{damagePercentage * 100}%]点[土系、减益]伤害\n" +
         "从第二级开始，每级只有第一级伤害的一半\n" +
-        $"当前等级：{level}/{maxLevel}\n" +
         "（不无视防御力减伤；不无视护盾值；不可闪避）";
 
     public Thistle_Debuff(Monster onwer, int maxLevel = 1, int times = -1) : base(onwer, maxLevel, times)

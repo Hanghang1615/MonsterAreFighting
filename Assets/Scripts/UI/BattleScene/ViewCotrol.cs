@@ -17,12 +17,20 @@ public class ViewCotrol : MonoBehaviour
         //Debug.Log(ViewProtRect.rect.height);
         //Debug.Log(ScrollRect.rect.height);
         //Debug.Log(range);
+        slider.onValueChanged.AddListener(delegate { SetPos(); });
+        
+        // 绑定 ScrollRect 的滑动事件到 InverseSetPos
+        ScrollRect scrollRectComponent = ScrollRect.GetComponentInParent<ScrollRect>();
+        if (scrollRectComponent != null)
+        {
+            scrollRectComponent.onValueChanged.AddListener(delegate { InverseSetPos(); });
+        }
     }
 
 
     public void Update()
     {
-        SetPos();
+
     }
     public void SetPos()
     {
@@ -30,31 +38,32 @@ public class ViewCotrol : MonoBehaviour
         //Debug.Log(temp);
         if (temp <= 0)
         {
-            // 固定内容到可视区域中心（或顶部/底部，根据需求调整）
             Vector3 pos = ScrollRect.localPosition;
-            pos.y = (ViewProtRect.rect.height - ScrollRect.rect.height) / 2f;
+            pos.y = 0;
             ScrollRect.localPosition = pos;
-            slider.interactable = false;
             return;
         }
         else
         {
-            // 内容高度 > 可视区域时，正常执行滚动逻辑
-
             range = temp / 2f;
             Vector3 pos = ScrollRect.localPosition;
             pos.y = Mathf.Lerp(-1 * range, range, slider.value);
             ScrollRect.localPosition = pos;
-            slider.interactable = true; // 恢复Slider交互
         }
-
     }
 
+    public void InverseSetPos()
+    {
+        float temp = ScrollRect.rect.height - ViewProtRect.rect.height;
+        if (temp <= 0)
+        {
+            slider.value = 0.5f;
+        }
+        else
+        {
+            range = temp / 2f;
+            slider.value = Mathf.InverseLerp(-range, range, ScrollRect.localPosition.y);
+        }
+    }
 }
-/*
-public void InverseSetPos()
-{
-    slider.value = Mathf.InverseLerp(-1 * range, range, ScrollRect.localPosition.y);
-}
-*/
 

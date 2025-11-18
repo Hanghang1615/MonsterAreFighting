@@ -22,7 +22,6 @@ public class Frostbite_Debuff : Buff
         $"每回合造成[等级*{realDamageValue}]({level * realDamageValue})点[水系、减益]伤害\n" +
         "伤害无视护盾和防御力（但会根据防御系数减伤）\n" +
         "造成伤害以后等级减半\n" +
-       $"当前等级：{level}/{maxLevel}\n" +
         "（无视防御力减伤；无视护盾值；不可闪避）";
 
 

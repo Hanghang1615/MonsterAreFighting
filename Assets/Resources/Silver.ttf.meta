@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 79ac7c1649365794991fc6ce5d2874a6
+guid: 19fd76de0c318924294d3930bd4a2ac9
 TrueTypeFontImporter:
   externalObjects: {}
   serializedVersion: 4
@@ -9,7 +9,7 @@ TrueTypeFontImporter:
   characterPadding: 1
   includeFontData: 1
   fontNames:
-  - HYPixel 11px
+  - Silver
   fallbackFontReferences: []
   customCharacters: 
   fontRenderingMode: 0

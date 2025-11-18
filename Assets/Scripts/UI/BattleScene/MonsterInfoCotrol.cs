@@ -9,7 +9,10 @@ public class MonsterInfoCotrol : MonoBehaviour
     Monster viewMonster;
     public List<TMP_Text> infoList = new();
 
-    void Update()
+    public RectTransform ListScroll;//列表Content
+    public RectTransform ViewPort;
+
+    public void ShowMonsterInfo()
     {
         if (infoList.Count < 12 || viewMonster == null) return;
         infoList[0].text = $"弱点属性: {DamegeTypeToString(viewMonster.weaknesses)}";

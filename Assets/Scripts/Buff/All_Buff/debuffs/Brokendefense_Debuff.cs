@@ -6,8 +6,7 @@ public class Brokendefense_Debuff : Buff
 {
     public override string description =>
         "减少20%防御力\n" +
-        "从第二级开始，每级减少10%防御力" +
-       $"当前等级：{level}/{maxLevel}";
+        "从第二级开始，每级减少10%防御力";
 
     public Brokendefense_Debuff(Monster onwer, int maxLevel = 1, int times = -1) : base(onwer, maxLevel, times)
     {

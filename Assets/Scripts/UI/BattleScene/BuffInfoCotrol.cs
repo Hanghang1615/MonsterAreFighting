@@ -1,7 +1,9 @@
-﻿using System.Collections;
+﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class BuffInfoCotrol : MonoBehaviour
 {
@@ -9,13 +11,18 @@ public class BuffInfoCotrol : MonoBehaviour
     public GameObject ItemPrefab;
     public GameObject NullPrefab;
     public GameObject parent;//buff信息UI的父物体
+    public RectTransform Content;//描述信息框
+    public RectTransform ListScroll;//列表Content
+    public RectTransform ViewPort;
+
+    public TMP_Text description;//buff描述文本
 
     public void SetMonster(Monster m)
     {
         viewMonster = m;
     }
 
-    public void showBuffInfo()
+    public void ShowBuffInfo()
     {
         //这里根据viewMonster的buffmanager生成buff信息UI。（Monster类里有属性public BuffManager buffManager;）
         //只要是大于0级的buff都要显示。先展示debuff再展示buff。
@@ -56,14 +63,22 @@ public class BuffInfoCotrol : MonoBehaviour
         foreach (Buff buff in buffList)
         {
             if (buff.level <= 0) continue;
-            Debug.Log($"{buff.buffname}被找到并开始添加");
+            //Debug.Log($"{buff.buffname}被找到并开始添加");
             //实例化ItemPrefab到父物体
             GameObject item = Instantiate(ItemPrefab, parent.transform);
             TMP_Text buffText = item.GetComponentInChildren<TMP_Text>();
+            Button infoButton = item.GetComponent<Button>();
+            infoButton.onClick.AddListener(() =>
+            {
+                Vector3 pos = Content.localPosition;
+                pos.y = 0;
+                Content.localPosition = pos;
+                description.text = $"{buff.buffname}：{buff.description}";
+            });
             if (buffText != null)
             {
                 // 设置文本：Buff名称 + Lv.等级/最大等级（比如“着火：Lv.2/10”）
-                buffText.text = $"{buff.buffname}：Lv.{buff.level}/{buff.maxLevel}";
+                buffText.text = $"{buff.buffname}：Lv {buff.level} / {buff.maxLevel}";
             }
         }
     }

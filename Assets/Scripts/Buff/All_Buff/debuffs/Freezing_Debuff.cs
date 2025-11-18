@@ -8,8 +8,7 @@ public class Freezing_Debuff : Buff
     public override string description =>
         "-20%魔力恢复和最大魔力值\n" +
         "从第二级开始，每级减少10%魔力恢复速度与最大魔力值" +
-        $"冻结在被移除时会造成[等级*{damageOnRemove}]({level * damageOnRemove}) 点[水系、减益]伤害" +
-        $"当前等级：{level}/{maxLevel}";
+        $"冻结在被移除时会造成[等级*{damageOnRemove}]({level * damageOnRemove}) 点[水系、减益]伤害";
 
     public Freezing_Debuff(Monster onwer, int maxLevel = 1, int times = -1) : base(onwer, maxLevel, times)
     {

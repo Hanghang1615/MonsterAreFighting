@@ -6,8 +6,7 @@ public class Strength_Buff : Buff
 {
     public override string description =>
         "增加20%攻击力\n" +
-        "从第二级开始，每级增加10%攻击力" +
-        $"当前等级：{level}/{maxLevel}";
+        "从第二级开始，每级增加10%攻击力";
 
     public Strength_Buff(Monster onwer, int maxLevel = 1, int times = -1) : base(onwer, maxLevel, times)
     {

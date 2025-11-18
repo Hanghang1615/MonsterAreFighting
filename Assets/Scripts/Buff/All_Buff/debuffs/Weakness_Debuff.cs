@@ -6,8 +6,7 @@ public class Weakness_Debuff : Buff
 {
     public override string description =>
         "减少20%攻击力\n" +
-        "从第二级开始，每级减少10%攻击力" +
-        $"当前等级：{level}/{maxLevel}";
+        "从第二级开始，每级减少10%攻击力";
 
     public Weakness_Debuff(Monster onwer, int maxLevel = 1, int times = -1) : base(onwer, maxLevel, times)
     {

@@ -6,8 +6,7 @@ public class IceShield_Buff : Buff
 {
     public override string description =>
         "被攻击时使被攻击者获得3层冻伤，此次伤害减10\n" +
-        "随后移除1层寒冰护盾" +
-        $"当前等级：{level}/{maxLevel}";
+        "随后移除1层寒冰护盾";
 
     public IceShield_Buff(Monster onwer, int maxLevel = 1, int times = -1) : base(onwer, maxLevel, times)
     {

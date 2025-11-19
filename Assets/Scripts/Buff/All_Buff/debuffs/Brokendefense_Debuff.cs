@@ -1,0 +1,38 @@
+﻿using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+public class Brokendefense_Debuff : Buff
+{
+    public override string description =>
+        "减少20%防御力\n" +
+        "从第二级开始，每级减少10%防御力";
+
+    public Brokendefense_Debuff(Monster onwer, int maxLevel = 1, int times = -1) : base(onwer, maxLevel, times)
+    {
+        buffname = "破甲";
+        type = BuffType.Brokendefense;
+        isPositive = false;
+    }
+
+    public override void AddEffect()
+    {
+        if (level > maxLevel) return;
+
+        owner.defense.RemoveAdditive(this);
+
+
+        float subValue = level > 0 ? (-0.2f - (level - 1) * 0.1f) : 0f;
+
+        owner.defense.AddAdditive(this, AdditiveType.Multi, subValue);
+    }
+
+    public override void RemoveEffect()
+    {
+        owner.defense.RemoveAdditive(this);
+        if (level != 0)
+        {
+            AddEffect();
+        }   
+    }
+}

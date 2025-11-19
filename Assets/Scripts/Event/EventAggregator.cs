@@ -1,0 +1,127 @@
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+
+/// <summary>
+/// 事件聚合器
+/// </summary>
+public class EventAggregator
+{
+    /// <summary>
+    /// 事件订阅列表(事件类型,该事件对应的所有订阅者列表)
+    /// </summary>
+
+    // 支持优先级的常规订阅（键：事件类型，值：（优先级，回调函数）列表）
+    private Dictionary<Type, List<(int priority, Delegate callback)>> EventSubscribers = new();
+    // 支持优先级的一次性订阅（键：事件类型，值：（优先级，回调函数）列表）
+    private Dictionary<Type, List<(int priority, Delegate callback)>> OneTimeSubscribers = new();
+
+    /// <summary>
+    /// <para>订阅事件（支持优先级）</para>
+    /// <para>定义：订阅事件是指某个组件（订阅者）向事件聚合器表明自己对特定类型的事件感兴趣，当该类型的事件发生时，订阅者希望收到通知并执行相应的处理逻辑。</para>
+    /// <para>作用：让订阅者能够监听特定事件，通过优先级控制执行顺序（数值越大越先执行），适用于需要固定执行顺序的多订阅者场景。</para>
+    /// </summary>
+    /// <typeparam name="T">事件参数类型(必须继承自EventArgs)</typeparam>
+    /// <param name="action">当事件触发时要执行的方法</param>
+    /// <param name="priority">优先级（默认0，数值越大越先执行）</param>
+    public void Subscribe<T>(Action<T> action, int priority = 0) where T : EventArgs
+    {
+        Type eventType = typeof(T);
+        if (!EventSubscribers.ContainsKey(eventType))
+        {
+            EventSubscribers[eventType] = new List<(int, Delegate)>();
+        }
+
+        // 添加订阅并按优先级降序排序
+        EventSubscribers[eventType].Add((priority, action));
+        EventSubscribers[eventType].Sort((a, b) => b.priority.CompareTo(a.priority));
+    }
+
+    /// <summary>
+    /// 一次性订阅（支持优先级，事件触发后自动取消订阅）
+    /// </summary>
+    /// <param name="action">当事件触发时要执行的方法</param>
+    /// <param name="priority">优先级（默认0，数值越大越先执行）</param>
+    public void SubscribeOnce<T>(Action<T> action, int priority = 0) where T : EventArgs
+    {
+        Type eventType = typeof(T);
+        if (!OneTimeSubscribers.ContainsKey(eventType))
+        {
+            OneTimeSubscribers[eventType] = new List<(int, Delegate)>();
+        }
+
+        // 添加订阅并按优先级降序排序
+        OneTimeSubscribers[eventType].Add((priority, action));
+        OneTimeSubscribers[eventType].Sort((a, b) => b.priority.CompareTo(a.priority));
+    }
+
+    /// <summary>
+    /// <para>发布事件</para>
+    /// <para>定义：发布事件是指某个组件（发布者）向事件聚合器发送一个特定类型的事件，并携带相关的事件数据。事件聚合器会将该事件通知给所有订阅了该类型事件的订阅者。</para>
+    /// <para>作用：触发事件，通知所有对该事件感兴趣的订阅者执行相应的操作。这使得发布者可以在不关心有哪些订阅者的情况下，将信息传递给其他组件。</para>
+    /// </summary>
+    /// <typeparam name="T">事件参数类型</typeparam>
+    /// <param name="args">事件附带的数据</param>
+    public void Publish<T>(ref T args) where T : EventArgs
+    {
+        // 1. 获取事件类型
+        Type eventType = typeof(T);
+
+        // 2. 执行常规订阅（按优先级降序）
+        if (EventSubscribers.ContainsKey(eventType))
+        {
+            // 用.ToList()创建副本，遍历副本，有些函数执行过程可能会修改这个字典
+            foreach (var (_, callback) in EventSubscribers[eventType].ToList())
+            {
+                ((Action<T>)callback)(args);
+            }
+        }
+
+        // 3. 执行优先级一次性订阅（执行后自动移除）
+        if (OneTimeSubscribers.ContainsKey(eventType))
+        {
+            var tempSubscribers = OneTimeSubscribers[eventType].ToList();
+            OneTimeSubscribers[eventType].Clear();
+
+            foreach (var (_, callback) in tempSubscribers)
+            {
+                ((Action<T>)callback)(args);
+            }
+        }
+    }
+
+    /// <summary>
+    /// <para>取消订阅事件</para>
+    /// <para>定义：取消订阅事件是指从事件聚合器中移除某个订阅者对特定类型事件的监听。当订阅者不再需要接收该事件的通知时，通过此方法解除关联。</para>
+    /// <para>作用：避免订阅者继续接收已不再关心的事件通知，释放资源，防止内存泄漏（如组件销毁前需取消订阅）。</para>
+    /// </summary>
+    /// <typeparam name="T">事件参数类型</typeparam>
+    /// <param name="action">要取消订阅的方法</param>
+    public void Unsubscribe<T>(Action<T> action) where T : EventArgs
+    {
+        Type eventType = typeof(T);
+
+        // 同时取消优先级订阅的回调
+        if (EventSubscribers.ContainsKey(eventType))
+        {
+            EventSubscribers[eventType].RemoveAll(item => item.callback == (Delegate)action);
+            if (EventSubscribers[eventType].Count == 0)
+            {
+                EventSubscribers.Remove(eventType);
+            }
+        }
+    }
+
+    /// <summary>
+    /// <para>一键清空所有订阅（常规订阅 + 一次性订阅 + 优先级订阅）</para>
+    /// <para>场景：战斗结束、游戏场景切换、全局重置时使用</para>
+    /// </summary>
+    public void ClearAllSubscribers()
+    {
+        EventSubscribers.Clear();
+        OneTimeSubscribers.Clear();
+    }
+}

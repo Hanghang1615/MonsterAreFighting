@@ -12,13 +12,13 @@ public class MoreFreezing_Passive : Skill, IPassiveSkill
       + $"当前等级：{skillLevel}|无法主动释放";
 
     public MoreFreezing_Passive(Monster owner, int skillLevel = 1)
-         : base(owner, price: 4, Rarity.Green, unlockLevel: 1, SkillType.Passive, skillLevel)
+         : base(owner, price: 4, Rarity.Green, SkillType.Passive, skillLevel)
     {
         this.owner = owner;
-        magicExpend = 0; // 设置技能消耗魔力
+        magicExpend = new int[] { 0, 0, 0 };
         skillName = "多重冻结";
         skillTypeName = Skills.MoreFreezing_Passive;
-        factions.Add(Faction.Water);
+        factions.Add(Faction.Speacial);
     }
 
     void MoreFreezing()

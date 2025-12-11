@@ -20,6 +20,7 @@ public class BuffInfoCotrol : MonoBehaviour
     public void SetMonster(Monster m)
     {
         viewMonster = m;
+        description.text = "";
     }
 
     public void ShowBuffInfo()

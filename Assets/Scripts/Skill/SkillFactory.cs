@@ -22,11 +22,13 @@ public static class SkillFactory
             return null;
         }
 
+        /*
         if (owner == null)
         {
             Debug.LogError("技能工厂：技能持有者（Monster）不能为空！");
             return null;
         }
+        */
 
         // 限制技能等级在1-3级范围内
         skillLevel = Mathf.Clamp(skillLevel, 1, 3);
@@ -34,6 +36,8 @@ public static class SkillFactory
         // 按枚举类型匹配对应的技能实例（switch表达式，与遗物工厂风格一致）
         return skillType switch
         {
+            Skills.NormalAttack => new NormalAttack(owner, skillLevel),
+
             // 主动技能
             Skills.FireBallSkill => new FireBallSkill(owner, skillLevel),
             Skills.IceBoltSkill => new IceBoltSkill(owner, skillLevel),
@@ -42,6 +46,10 @@ public static class SkillFactory
             Skills.IceShieldSkill => new IceShieldSkill(owner, skillLevel),
             Skills.IceScorchSkill => new IceScorchSkill(owner, skillLevel),
             Skills.IceSpikeSkill => new IceSpikeSkill(owner, skillLevel),
+            Skills.FrostEssenceHealSkill => new FrostEssenceHealSkill(owner, skillLevel),
+            Skills.RegenHealSkill => new RegenHealSkill(owner, skillLevel),
+            Skills.LifeReverseSkill => new LifeReverseSkill(owner, skillLevel),
+            Skills.FireTornadoSkill => new FireTornadoSkill(owner, skillLevel),
 
             // 被动技能
             Skills.MoreFreezing_Passive => new MoreFreezing_Passive(owner, skillLevel),
@@ -52,6 +60,10 @@ public static class SkillFactory
             Skills.Thermotherapy_Passive => new Thermotherapy_Passive(owner, skillLevel),
             Skills.Cryotherapy_Passive => new Cryotherapy_Passive(owner, skillLevel),
             Skills.PerpetualIceberg_Passive => new PerpetualIceberg_Passive(owner, skillLevel),
+            Skills.RegenSpread_Passive => new RegenSpread_Passive(owner, skillLevel),
+            Skills.LRC_Passive => new LRC_Passive(owner,skillLevel),
+            Skills.MoreFire_Passive => new MoreFire_Passive(owner,skillLevel),
+            
 
             _ => null
         };

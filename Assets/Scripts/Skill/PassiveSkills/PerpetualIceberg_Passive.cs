@@ -14,10 +14,10 @@ public class PerpetualIceberg_Passive : Skill, IPassiveSkill
         $"当前等级：{skillLevel}|无法主动释放";
 
     public PerpetualIceberg_Passive(Monster owner, int skillLevel = 1)
-         : base(owner, price: 10, Rarity.Blue, unlockLevel: 3, SkillType.Passive, skillLevel)
+         : base(owner, price: 10, Rarity.Blue, SkillType.Passive, skillLevel)
     {
         this.owner = owner;
-        magicExpend = 0; // 被动技能无魔力消耗
+        magicExpend = new int[] { 0, 0, 0 };
         skillName = "永恒冰山";
         skillTypeName = Skills.PerpetualIceberg_Passive;
 

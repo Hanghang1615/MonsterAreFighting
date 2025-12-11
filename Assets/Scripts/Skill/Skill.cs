@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public abstract class Skill
+public abstract class Skill : IItem
 {
     #region 基础属性
     /// <summary>
@@ -17,10 +17,6 @@ public abstract class Skill
     /// 稀有度
     /// </summary>
     public Rarity rarity = Rarity.White;
-    /// <summary>
-    /// 多少级解锁
-    /// </summary>
-    public int unlockLevel = 0;
     /// <summary>
     /// 技能等级
     /// </summary>
@@ -39,7 +35,11 @@ public abstract class Skill
     /// <summary>
     /// 消耗的魔力值
     /// </summary>
-    public int magicExpend;
+    protected int[] magicExpend;
+    /// <summary>
+    /// 消耗的魔力值
+    /// </summary>
+    public int MagicExpend => magicExpend[skillLevel - 1];
     /// <summary>
     /// 描述
     /// </summary>
@@ -76,19 +76,29 @@ public abstract class Skill
     /// 流派列表
     /// </summary>
     public List<Faction> factions = new();
-
+    /// <summary>
+    /// 是否为额外行动
+    /// </summary>
+    public bool isExtraAction = false;
+    /// <summary>
+    /// 方便AI知道这个增益技能是干嘛的
+    /// </summary>
+    public BuffSkillTypeAI typeToAI = BuffSkillTypeAI.Other;
     #endregion
-    public Skill(Monster owner, int price, Rarity rarity, int unlockLevel, SkillType skillType, int skillLevel)
+    public Skill(Monster owner, int price, Rarity rarity, SkillType skillType, int skillLevel)
     {
         this.owner = owner;
         this.price = price;
         this.rarity = rarity;
-        this.unlockLevel = unlockLevel;
         this.skillType = skillType;
         this.skillLevel = skillLevel;
         isSubscribe = false;
     }
 
+    public void SetOwner(Monster m)
+    {
+        owner = m;
+    }
 
     /// <summary>
     /// 校验施法条件
@@ -105,11 +115,6 @@ public abstract class Skill
             Debug.LogWarning("技能施放失败：目标无效或已死亡");
             return false;
         }
-        if (owner.magic < magicExpend)//魔力值是否足够
-        {
-            Debug.LogWarning("技能施放失败：魔力值不足");
-            return false;
-        }
         return true;
     }
 
@@ -123,10 +128,6 @@ public abstract class Skill
             return false;
         }
         if (target == null || target.AllIsDead())//目标存在且非全部死亡
-        {
-            return false;
-        }
-        if (owner.magic < magicExpend)//魔力值是否足够
         {
             return false;
         }

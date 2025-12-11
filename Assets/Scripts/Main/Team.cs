@@ -6,11 +6,12 @@ using UnityEngine;
 
 public class Team : ITeamOrMonster
 {
-    List<Monster> monsterList = new();
+    public List<Monster> monsterList { get; private set; } = new();
+    public int MaxCount = 3;
     public Team other;
     public int combo = 0;
     public bool isOver = false;
-
+    public int AliveMonsterCount => monsterList.Count(monster => monster.isAlive);
     public Team(params Monster[] monsters)
     {
         monsterList = new List<Monster>(monsters);
@@ -21,10 +22,10 @@ public class Team : ITeamOrMonster
     /// <summary>
     /// 初始化
     /// </summary>
-    public void Initialize()
+    public void Init()
     {
         isOver = false;
-        ExecuteForAllMonsters((monster) => monster.Initialize(), false);
+        ExecuteForAllMonsters((monster) => monster.Init(), false);
     }
 
     /// <summary>
@@ -74,6 +75,27 @@ public class Team : ITeamOrMonster
     }
 
     /// <summary>
+    /// 是否全部已经攻击过
+    /// </summary>
+    /// <returns>如果全部已经攻击过返还true,否则返还false</returns>
+    public bool AllIsAlreadyAttacked()
+    {
+        bool allIsAlreadyAttacked = true;
+        foreach (Monster monster in monsterList)
+        {
+            if (monster.isAlive && !monster.alreadyAction) allIsAlreadyAttacked = false;//只要有一个存活的没攻击过就返回false
+        }
+        return allIsAlreadyAttacked;
+    }
+
+    public void AddMonster(Monster monster)
+    {
+        if (monsterList.Count >= MaxCount) return;
+        monster.team = this;
+        monsterList.Add(monster);
+    }
+
+    /// <summary>
     /// 随机返回一个还活着的魔物
     /// </summary>
     /// <returns>存活的随机魔物（无存活时返回null）</returns>
@@ -81,12 +103,33 @@ public class Team : ITeamOrMonster
     {
         if(AllIsDead())return null;
         // 筛选出所有存活的魔物
-        List<Monster> aliveMonsters = monsterList.FindAll(monster => !monster.isAlive);
+        List<Monster> aliveMonsters = monsterList.FindAll(monster => monster.isAlive);
 
         // 随机选取一个存活魔物（使用Unity的Random类保证随机性）
         int randomIndex = UnityEngine.Random.Range(0, aliveMonsters.Count);
         return aliveMonsters[randomIndex];
     }
+
+    /// <summary>
+    /// 随机返回一个活着且未使用过技能的魔物
+    /// </summary>
+    /// <returns>活着且未攻击的魔物（无符合条件时返回null）</returns>
+    public Monster GetRandomAliveUnattackedMonster()
+    {
+        if (AllIsDead())
+            return null;
+
+        //筛选条件：存活（isAlive=true）且未使用技能（alreadyAttacked=false）
+        List<Monster> compliants = monsterList.FindAll(m =>
+            m.isAlive && !m.alreadyAction
+        );
+
+        if (compliants.Count == 0)
+            return null;
+        int randomIndex = UnityEngine.Random.Range(0, compliants.Count);
+        return compliants[randomIndex];
+    }
+
 
     /// <summary>
     /// 自定义筛选队伍中的魔物（支持任意筛选逻辑，返回所有符合条件的魔物列表）

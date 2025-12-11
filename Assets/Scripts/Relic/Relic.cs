@@ -6,7 +6,7 @@ using UnityEngine;
 /// <summary>
 /// 遗物
 /// </summary>
-public abstract class Relic
+public abstract class Relic: IItem
 {
     public Monster owner;
     public int price = 10;

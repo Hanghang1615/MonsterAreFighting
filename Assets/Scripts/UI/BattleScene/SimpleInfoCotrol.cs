@@ -20,7 +20,13 @@ public class SimpleInfoCotrol : MonoBehaviour
 
     public void Update()
     {
-        monsterName.text = monster.mName;
+        if (monster == null) return;
+        if (!monster.isAlive)
+            monsterName.text = "×" + monster.mName + "×";
+        else if (monster.alreadyAction)
+            monsterName.text = "*" + monster.mName;
+        else
+            monsterName.text = monster.mName;
         shield.value = monster.shield / monster.maxHealth;
         health.value = monster.health / monster.maxHealth;
         magic.value = monster.magic / monster.maxMagic;

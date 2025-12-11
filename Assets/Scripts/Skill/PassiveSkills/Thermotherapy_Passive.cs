@@ -10,10 +10,10 @@ public class Thermotherapy_Passive : Skill, IPassiveSkill
         $"当前等级：{skillLevel}|无法主动释放";
 
     public Thermotherapy_Passive(Monster owner, int skillLevel = 1)
-         : base(owner, price: 5, Rarity.Green, unlockLevel: 0, SkillType.Passive, skillLevel)
+         : base(owner, price: 5, Rarity.Green, SkillType.Passive, skillLevel)
     {
         this.owner = owner;
-        magicExpend = 0; // 设置技能消耗魔力
+        magicExpend = new int[] { 0, 0, 0 };
         skillName = "保温疗法";
         skillTypeName = Skills.CritHeal_Passive;
         factions.Add(Faction.Cure);

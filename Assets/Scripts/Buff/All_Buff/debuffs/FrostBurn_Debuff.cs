@@ -6,7 +6,7 @@ public class FrostBurn_Debuff : Buff
 {
     public int baseDamageValue = 8;
     public override string description =>
-        $"每回合造成[等级*{baseDamageValue}]({level * baseDamageValue})点[水系、火系、减益]伤害\n" +
+        $"每回合造成[等级×{baseDamageValue}]({level * baseDamageValue})点[水系、火系、减益]伤害\n" +
         "对护盾造成2倍伤害，造成伤害以后等级减半\n" +
         "回合结束时施加同等级的冻伤Debuff\n" +
         "（无视防御力减伤；不无视护盾值；不可闪避）";

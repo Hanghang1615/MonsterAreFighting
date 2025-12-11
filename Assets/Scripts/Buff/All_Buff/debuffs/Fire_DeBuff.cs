@@ -9,7 +9,7 @@ public class Fire_DeBuff : Buff
     public float levelReduceCoef = 0.5f;
     string INFO => levelReduceCoef == 0.5f ? "减半" : "减少1/3";
     public override string description =>
-        $"每回合造成[等级*{baseDamageValue}]({level * baseDamageValue})点[火系、减益]伤害\n" +
+        $"每回合造成[等级×{baseDamageValue}]({level * baseDamageValue})点[火系、减益]伤害\n" +
         $"对护盾造成2倍伤害，造成伤害以后等级{INFO}\n" +
          "（无视防御力减伤；不无视护盾值；不可闪避）";
 

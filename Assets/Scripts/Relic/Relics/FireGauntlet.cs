@@ -6,7 +6,7 @@ public class FireGauntlet : Relic
 {
 
     public override string description =>
-        $"使敌方所有魔物的着火Debuff基础伤害提升至7" +
+        $"使敌方所有魔物的着火Debuff基础伤害提升至7\n" +
         $"霜冻Debuff基础伤害提升至10";
 
     public FireGauntlet() : base(price: 11, Rarity.Blue)

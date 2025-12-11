@@ -28,7 +28,7 @@ public class Attacker : Monster
     {
         return;
     }
-    public override void Initialize()
+    public override void Init()
     {
         return;
     }

@@ -11,10 +11,10 @@ public class HealSurplus_Passive : Skill, IPassiveSkill
       + $"当前等级：{skillLevel}|无法主动释放";
 
     public HealSurplus_Passive(Monster owner, int skillLevel = 1)
-         : base(owner, price: 8, Rarity.Blue, unlockLevel: 2, SkillType.Passive, skillLevel)
+         : base(owner, price: 8, Rarity.Blue, SkillType.Passive, skillLevel)
     {
         this.owner = owner;
-        magicExpend = 0; // 设置技能消耗魔力
+        magicExpend = new int[] { 0, 0, 0 };
         skillName = "治疗过剩";
         skillTypeName = Skills.HealSurplus_Passive;
         factions.Add(Faction.Cure);

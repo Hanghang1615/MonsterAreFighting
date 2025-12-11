@@ -35,6 +35,19 @@ public enum SkillType
 }
 
 /// <summary>
+/// 方便AI理解这个增益技能的具体作用
+/// </summary>
+public enum BuffSkillTypeAI
+{
+    Other,//不是增益技能
+    Buff,//主要添加BUFF
+    Cure,//主要治疗
+    Shiled,//主要加盾
+    Magic,//主要魔力维护
+    reMoveBuff,//移除debuff
+}
+
+/// <summary>
 /// 流派
 /// </summary>
 public enum Faction
@@ -43,6 +56,10 @@ public enum Faction
     /// 普通流派
     /// </summary>
     None,
+    /// <summary>
+    /// 独特
+    /// </summary>
+    Speacial,
     /// <summary>
     /// 攻击
     /// </summary>
@@ -79,6 +96,10 @@ public enum Faction
     /// 老化
     /// </summary>
     Old,
+    /// <summary>
+    /// 回蓝
+    /// </summary>
+    ReMagic,
     /*预计还有：
     物理流血流派、盾爆流派
     攻击强化流派（每个buff+10伤害，攻击完默认移除所有）
@@ -118,10 +139,10 @@ public enum BuffType
     Strength = 101,//强力
     Protect,//保护
     IceShield,//寒冰护盾
-    //regeneration,//再生
-    //supercrue,//治愈强化
-    //lucky,//幸运
-    //quick,//敏捷
+    Regeneration,//再生
+    SuperCrue,//治愈强化
+    Lucky,//幸运
+    Quick,//敏捷
     //givemagic,//魔力输送
     //honour,//荣耀
     Old,//老化
@@ -142,6 +163,7 @@ public enum Relics
 public enum Skills
 {
     none,
+    NormalAttack,//普通攻击
 
     FireBallSkill,//火球术
     IceBoltSkill,//寒冰弹
@@ -150,14 +172,20 @@ public enum Skills
     IceShieldSkill,//寒冰护盾
     IceScorchSkill,//冰灼
     IceSpikeSkill,//冰刺
+    FrostEssenceHealSkill,//冰霜精华
+    RegenHealSkill,//再生治疗
+    LifeReverseSkill,//生命逆流
+    FireTornadoSkill,//火龙卷
 
-    MoreFreezing_Passive,//多层冻结
-    MoreFrostbite_Passive,//多层冻伤
+    MoreFreezing_Passive,//多重冻结
+    MoreFrostbite_Passive,//多重冻伤
     PowerfulFreeze_Passive,//强效冰冻
     HealSurplus_Passive,//治疗过剩
     CritHeal_Passive,//暴击治疗
     Thermotherapy_Passive,//保温疗法
     Cryotherapy_Passive,//低温疗法
     PerpetualIceberg_Passive,//永恒冰山
-
+    RegenSpread_Passive,//再生蔓延
+    LRC_Passive,//
+    MoreFire_Passive,//多重着火
 }

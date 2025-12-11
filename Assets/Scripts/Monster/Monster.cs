@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 /// <summary>
@@ -13,8 +14,8 @@ public partial class Monster : ITeamOrMonster
     public readonly EventAggregator eventAggregator = new();
 
     [Header("基础属性")]
-    public Data maxHealth = new(500);   //最大生命值
-    public Data maxMagic = new(120);    //最大魔力值
+    public Data maxHealth = new(300);   //最大生命值
+    public Data maxMagic = new(95);    //最大魔力值
     public Data attack = new(60);       //攻击力
     public Data defense = new(50);      //防御力
     public Data reMagic = new(40);      //魔力恢复
@@ -48,10 +49,15 @@ public partial class Monster : ITeamOrMonster
 
 
     public string mName = "父类";
+    public string description = "这是Monster的描述";
     /// <summary>
-    /// 回合内是否已进行过攻击
+    /// 回合内是否已进行过行动
     /// </summary>
-    public bool alreadyAttacked;
+    public bool alreadyAction;
+    /// <summary>
+    /// 回合内是否已进行过额外行动
+    /// </summary>
+    public bool alreadyExtraAction;
     /// <summary>
     /// 老化模式，开启后每回合会自动添加Old_Buff
     /// </summary>
@@ -64,30 +70,38 @@ public partial class Monster : ITeamOrMonster
     public bool isAlive;
 
     [Header("其他属性")]
-    public readonly List<DamageType> weaknesses = new List<DamageType>();
-    public readonly List<DamageType> resistances = new List<DamageType>();
+    public readonly List<DamageType> weaknesses = new();
+    public readonly List<DamageType> resistances = new();
 
     public BuffManager buffManager;
 
-    public readonly List<Skill> SkillList = new List<Skill>();//技能列表
-    public readonly List<Skill> AllSkillList = new List<Skill>();//总技能池
+    public readonly List<Skill> SkillList = new();//技能列表
+    /// <summary>
+    /// 该魔物可以刷新的所有技能列表，存储类型为Skills枚举
+    /// </summary>
+    public List<Skills> AllSkills = new();
 
     public int maxRelicCount = 3; // 最大携带遗物数量
-    public readonly List<Relic> equippedRelics = new List<Relic>(); // 已装备的遗物列表
+    public readonly List<Relic> RelicList = new(); // 遗物列表
 
     public Team team;//所属队伍
-
+    public bool isPlayer = false;//是否为玩家队伍成员
     #endregion
     #region 流程相关
-    public Monster() { }
+    public Monster() {
+        health = maxHealth.ValueI();
+        AddSkill(Skills.NormalAttack);
+    }
     public Monster(string name)
     {
         mName = name;
+        health = maxHealth.ValueI();
+        AddSkill(Skills.NormalAttack);
     }
     /// <summary>
     /// 魔物初始化
     /// </summary>
-    public virtual void Initialize()
+    public virtual void Init()
     {
         maxHealth.ClearAllAdditives();
         maxMagic.ClearAllAdditives();
@@ -103,13 +117,14 @@ public partial class Monster : ITeamOrMonster
         hitRate.ClearAllAdditives();
 
         isAlive = true;
-        health = maxHealth.ValueI();
+        // health = maxHealth.ValueI();
+        health = Math.Max(health, (int)(maxHealth.Value() * 0.5));
         magic = maxMagic.ValueI();
         shield = 0;
 
         buffManager = new BuffManager(this);
-        buffManager.initialize();
-
+        buffManager.Init();
+        
     }
 
     /// <summary>
@@ -118,11 +133,12 @@ public partial class Monster : ITeamOrMonster
     public virtual void RoundStart()
     {
         if (!isAlive) return;
-        alreadyAttacked = false;
+        alreadyAction = false;
+        alreadyExtraAction = false;
         MonsterRoundStartEventArgs e = new MonsterRoundStartEventArgs() { who = this };
         eventAggregator.Publish(ref e);
 
-        if (alreadyAttacked) return;
+        if (alreadyAction) return;
 
         AddMagic(null, reMagic.Value());
         if (OldMode) AddBuff(null, BuffType.Old, addLevel: 1, needPublish: false);
@@ -135,9 +151,9 @@ public partial class Monster : ITeamOrMonster
     {
 
         //再装备所有已装备的遗物效果
-        if (equippedRelics.Count != 0)
+        if (RelicList.Count != 0)
         {
-            foreach (var relic in equippedRelics)
+            foreach (var relic in RelicList)
             {
                 relic.OnBattleStart(this);
             }
@@ -181,9 +197,9 @@ public partial class Monster : ITeamOrMonster
         eventAggregator.Publish(ref e);
 
         //再清除所有已装备的遗物效果
-        if (equippedRelics.Count != 0)
+        if (RelicList.Count != 0)
         {
-            foreach (var relic in equippedRelics)
+            foreach (var relic in RelicList)
             {
                 relic.OnBattleEnd();
             }
@@ -327,6 +343,7 @@ public partial class Monster
     public void Heal(Monster cause, float hp, bool needPublish = true)
     {
         if (!isAlive) return;
+        if (hp < 0) return;
         cause ??= Attacker.Instance;
 
         if(needPublish)
@@ -399,7 +416,7 @@ public partial class Monster
     {
         if(needPublish)
         {
-            var magicExpendArgs = new MonsterMagicExpendEventArgs { magic = m };
+            var magicExpendArgs = new MonsterMagicExpendEventArgs { who = this,magic = m };
             eventAggregator.Publish(ref magicExpendArgs);
             m = magicExpendArgs.magic;
         }
@@ -531,7 +548,7 @@ public partial class Monster
     /// <returns>删除成功返回true</returns>
     public bool RemoveSkill(Skill skill)
     {
-        if (skill == null)return false; 
+        if (skill == null || skill.skillTypeName == Skills.NormalAttack) return false;
 
         if (!SkillList.Contains(skill))
         {
@@ -602,6 +619,12 @@ public partial class Monster
 
         Debug.Log($"{mName} 尝试使用技能[{targetSkill.skillName}]");
 
+        if(magic < targetSkill.MagicExpend)
+        {
+            Debug.Log($"{mName} 没有足够的魔力释放[{targetSkill.skillName}]！");
+            return false;
+        }
+        MagicExpend(targetSkill.MagicExpend);
         //执行技能效果
         bool skillExecuteSuccess = activeSkill.Execute(target);
 
@@ -615,6 +638,10 @@ public partial class Monster
                 target = target
             };
             eventAggregator.Publish(ref useSkillArgs);
+            if (targetSkill.isExtraAction)
+                alreadyExtraAction = true;
+            else
+                alreadyAction = true;
             Debug.Log($"{mName} 技能[{targetSkill.skillName}]使用成功！");
             return true;
         }
@@ -669,21 +696,21 @@ public partial class Monster
         }
 
         // 检查是否超出最大携带数量
-        if (equippedRelics.Count >= maxRelicCount)
+        if (RelicList.Count >= maxRelicCount)
         {
             Debug.LogWarning($"{mName} 无法添加遗物[{relic.relicName}]：数量超限（最大{maxRelicCount}个）！");
             return false;
         }
 
         // 检查是否重复添加同一类型遗物
-        if (equippedRelics.Exists(r => r.GetType() == relic.GetType()))
+        if (RelicList.Exists(r => r.GetType() == relic.GetType()))
         {
             Debug.LogWarning($"{mName} 已添加遗物[{relic.relicName}]，不可重复装备！");
             return false;
         }
 
         // 添加到列表（不执行 OnEquip，仅存储）
-        equippedRelics.Add(relic);
+        RelicList.Add(relic);
         Debug.Log($"{mName} 获得遗物：{relic.relicName}（战斗开始后自动装备）！");
         return true;
     }
@@ -701,7 +728,7 @@ public partial class Monster
             return false;
         }
 
-        if (!equippedRelics.Contains(relic))
+        if (!RelicList.Contains(relic))
         {
             Debug.LogWarning($"{mName} 未装备遗物[{relic.relicName}]，无法移除！");
             return false;
@@ -714,7 +741,7 @@ public partial class Monster
         }
 
         // 从列表移除
-        equippedRelics.Remove(relic);
+        RelicList.Remove(relic);
         Debug.Log($"{mName} 成功移除遗物：{relic.relicName}！");
         return true;
     }
@@ -795,5 +822,59 @@ public partial class Monster
     public void Attack(Monster target, float damage_, bool ignoreDefense = false, bool ignoreSheil = false, bool canDodge = true, params DamageType[] damageTypes)
     {
         Attack(target, new(damage_, ignoreDefense, ignoreSheil, canDodge, damageTypes));
+    }
+
+    /// <summary>
+    /// 随机获取一个可执行的主动技能实例（适配AI优先级逻辑）
+    /// 规则：80%优先额外攻击技能，20%选普通主动技能；无可用则返回基础攻击
+    /// </summary>
+    /// <returns>可执行的技能实例</returns>
+    public Skill GetRandomUsableSkillInstance()
+    {
+        // 筛选所有可用主动技能（非被动、魔力足够、未执行主行动）
+        List<Skill> allUsableSkills = SkillList
+            .Where(skill =>
+                !skill.isPassive
+                && magic >= skill.MagicExpend // 改用对外可访问的MagicExpend字段
+                && !alreadyAction
+                && (skill.isExtraAction ? !alreadyExtraAction : true)// 新增：额外行动需未执行
+                && skill.skillTypeName != Skills.NormalAttack) 
+            .ToList();
+
+        if (allUsableSkills.Count == 0)
+        {
+            // 无可用主动技能：返回基础攻击
+            Debug.Log($"{mName} 无可用主动技能，默认使用基础攻击");
+            return SkillList.Find(skill => skill.skillTypeName == Skills.NormalAttack);
+        }
+
+        // 拆分：额外攻击技能 和 普通主动技能
+        List<Skill> extraActionSkills = allUsableSkills
+            .Where(skill => skill.isExtraAction)
+            .ToList();
+        List<Skill> normalActionSkills = allUsableSkills
+            .Where(skill => !skill.isExtraAction)
+            .ToList();
+
+        // 80%概率优先选额外攻击（仅当有可用时）
+        float randomRate = UnityEngine.Random.value;
+        if (extraActionSkills.Count > 0 && randomRate < 0.8f)
+        {
+            int randomIndex = UnityEngine.Random.Range(0, extraActionSkills.Count);
+            Skill selectedSkill = extraActionSkills[randomIndex];
+            return selectedSkill;
+        }
+
+        // 20%概率或无额外攻击时，选普通主动技能
+        if (normalActionSkills.Count > 0)
+        {
+            int randomIndex = UnityEngine.Random.Range(0, normalActionSkills.Count);
+            Skill selectedSkill = normalActionSkills[randomIndex];
+            return selectedSkill;
+        }
+        else
+        {
+            return extraActionSkills[0];
+        }
     }
 }

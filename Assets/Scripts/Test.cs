@@ -12,16 +12,6 @@ public class Test : MonoBehaviour
      */
     void Start()
     {
-        /*
-        GameObject attackerObj = new GameObject("攻击魔物");
-        attackerObj.AddComponent<MonsterComponent>();
-        Monster attacker = attackerObj.GetComponent<MonsterComponent>().self;
-        attacker.mName = "攻击魔物";
-        GameObject targetObj = new GameObject("受伤魔物");
-        targetObj.AddComponent<MonsterComponent>();
-        Monster target = targetObj.GetComponent<MonsterComponent>().self;
-        target.mName = "受伤魔物";
-        */
         Monster atk1 = new Monster("攻击魔物1");
         Monster atk2 = new Monster("攻击魔物2");
         Monster atk3 = new Monster("攻击魔物3");
@@ -31,8 +21,8 @@ public class Test : MonoBehaviour
         Team atkTeam = new Team(atk1, atk2, atk3);
         Team tarTeam = new Team(tar1, tar2, tar3);
         
-        atkTeam.Initialize();
-        tarTeam.Initialize();
+        atkTeam.Init();
+        tarTeam.Init();
 
         atkTeam.SetOtherTeam(tarTeam);
         tarTeam.SetOtherTeam(atkTeam);
@@ -51,8 +41,8 @@ public class Test : MonoBehaviour
         tar2.AddSkill(Skills.Thermotherapy_Passive, 3);
 
         Debug.Log("<color=yellow>战斗开始</color>");
-        atkTeam.Initialize();
-        tarTeam.Initialize() ;
+        atkTeam.Init();
+        tarTeam.Init() ;
         atkTeam.BattleStart();
         tarTeam.BattleStart();
         

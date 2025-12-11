@@ -6,7 +6,7 @@ public class Poison_DeBuff : Buff
 {
     int baseDamageValue = 5;
     public override string description =>
-        $"每回合造成[等级*{baseDamageValue}]({level * baseDamageValue})点[土系、减益]伤害\n" +
+        $"每回合造成[等级×{baseDamageValue}]({level * baseDamageValue})点[土系、减益]伤害\n" +
          "绕过耗护盾直接作用于生命值，造成伤害以后等级减半\n" +
          "（无视防御力减伤；视护盾值；不可闪避）";
 

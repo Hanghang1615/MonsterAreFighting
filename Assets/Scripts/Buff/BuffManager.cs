@@ -22,7 +22,7 @@ public class BuffManager
     }
 
     //初始化
-    public void initialize()
+    public void Init()
     {
         //foreach (BuffType type in Enum.GetValues(typeof(BuffType)))
         deBuffs.Clear();
@@ -42,6 +42,10 @@ public class BuffManager
         buffs.Add(new Strength_Buff(owner));
         buffs.Add(new Protect_Buff(owner));
         buffs.Add(new IceShield_Buff(owner));
+        buffs.Add(new Regeneration_Buff(owner));
+        buffs.Add(new Lucky_Buff(owner));
+        buffs.Add(new Quick_Buff(owner));
+        buffs.Add(new SuperCrue_Buff(owner));
 
         buffs.Add(new Old_Buff(owner));
     }

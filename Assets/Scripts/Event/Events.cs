@@ -100,8 +100,8 @@ public class MonsterAddMagicEventArgs : EventArgs
 /// </summary>
 public class MonsterMagicExpendEventArgs : EventArgs
 {
-    public Monster who;
-    public float magic;
+    public Monster who;//谁消耗魔力值了
+    public float magic;//消耗了多少
 }
 
 /// <summary>
@@ -109,8 +109,8 @@ public class MonsterMagicExpendEventArgs : EventArgs
 /// </summary>
 public class MonsterAddBuffEventArgs : EventArgs
 {
-    public Monster who;
-    public Monster cause;
+    public Monster who;//谁被添加buff
+    public Monster cause;//谁添加的buff
     public BuffType type;
     public int maxLevel_ADD;
     public int times;

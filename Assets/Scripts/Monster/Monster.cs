@@ -43,10 +43,10 @@ public partial class Monster : ITeamOrMonster
     public Data hitRate = new(100);
 
     public int exp = 0;//经验
-    
+    public int level = 0;//等级
     // 只读，从n-1级升到n级需要经验n点
-    public int level => exp <= 0 ? 0 : (int)((Mathf.Sqrt(1 + 8 * exp) - 1) / 2);
-
+    public int spentExp => level * (level + 1) / 2;//已花费的经验
+    public int currentExp => exp - spentExp;//当前剩余的经验值
 
     public string mName = "父类";
     public string description = "这是Monster的描述";
@@ -876,5 +876,64 @@ public partial class Monster
         {
             return extraActionSkills[0];
         }
+    }
+
+    /// <summary>
+    /// 随机获取n个不同的可刷新的技能枚举
+    /// </summary>
+    /// <param name="n"></param>
+    /// <returns></returns>
+    public List<Skills> GetRandomSkills(int n)
+    {
+        if (AllSkills == null || AllSkills.Count == 0)
+        {
+            return new List<Skills>();
+        }
+
+        //创建副本，避免操作时修改原列表
+        List<Skills> tempList = new List<Skills>(AllSkills);
+
+        int takeCount = Math.Min(n, tempList.Count);
+
+        if (takeCount <= 0)
+        {
+            return new List<Skills>();
+        }
+
+        //随机打乱列表，取前takeCount个
+        var randomSkills = tempList.OrderBy(skill => UnityEngine.Random.value).Take(takeCount).ToList();
+
+        return randomSkills;
+    }
+
+    /// <summary>
+    /// 重载：随机获取n个不同的可刷新的技能枚举，排除指定技能
+    /// </summary>
+    /// <param name="n"></param>
+    /// <param name="excludeSkills"></param>
+    /// <returns></returns>
+    public List<Skills> GetRandomSkills(int n, HashSet<Skills> excludeSkills = null)
+    {
+        if (AllSkills == null || AllSkills.Count == 0)
+        {
+            return new List<Skills>();
+        }
+
+        //筛选出 非排除 的技能
+        List<Skills> tempList = new List<Skills>(AllSkills);
+        if (excludeSkills != null && excludeSkills.Count > 0)
+        {
+            tempList = tempList.Where(skill => !excludeSkills.Contains(skill)).ToList();
+        }
+        int takeCount = Math.Min(n, tempList.Count);
+        //若排除后无可用技能，直接用全部技能兜底
+        if (takeCount <= 0)
+        {
+            tempList = new List<Skills>(AllSkills); //兜底：用所有技能
+            takeCount = Math.Min(n, tempList.Count);
+        }
+        //随机取技能（和原逻辑一致）
+        var randomSkills = tempList.OrderBy(skill => UnityEngine.Random.value).Take(takeCount).ToList();
+        return randomSkills;
     }
 }

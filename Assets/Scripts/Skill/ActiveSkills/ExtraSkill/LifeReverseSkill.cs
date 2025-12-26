@@ -41,7 +41,7 @@ public class LifeReverseSkill : Skill,IActiveSkill<Monster>
             buff.OnEffect(new MonsterRoundStartEventArgs() { who = target });
         }
         Damage damage = new(levelCout * 5, true, false, true, DamageType.None);
-        owner.Attack(owner.team.other.GetRandomAliveMonster(), damage);
+        owner.Attack(owner.team.other.GetRandomMonster(), damage);
         return true;
     }
 }

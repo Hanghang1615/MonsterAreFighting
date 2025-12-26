@@ -29,7 +29,7 @@ public class MoreFreezing_Passive : Skill, IPassiveSkill
         });
         if(skillLevel == 3)
         {
-            Monster target = owner.team.other.GetRandomAliveMonster();
+            Monster target = owner.team.other.GetRandomMonster();
             if (target != null)
             {
                 target.AddBuff(owner, BuffType.Freezing);

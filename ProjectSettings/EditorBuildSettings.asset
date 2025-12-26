@@ -14,4 +14,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/BattleScene.unity
     guid: 087bfa7561d571740b13a5431c083caa
+  - enabled: 1
+    path: Assets/Scenes/ShopScene.unity
+    guid: 53bc82a1029aa114c8bd213b1f755b9c
   m_configObjects: {}

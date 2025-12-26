@@ -101,7 +101,7 @@ public class BattleSceneMain : MonoBehaviour
             Buff_B();
         }
 
-        // 新增：实时检查战斗结束（处理技能/DEBUFF导致的即时死亡）
+        // 实时检查战斗结束（处理技能/DEBUFF导致的即时死亡）
         if (state != BattleState.Victory && state != BattleState.Failure)
         {
             CheckBattleEndCondition();
@@ -109,7 +109,7 @@ public class BattleSceneMain : MonoBehaviour
 
     }
     /// <summary>
-    /// 战斗主流程协程（核心新增）
+    /// 战斗主流程协程
     /// </summary>
     private IEnumerator BattleFlowCoroutine()
     {
@@ -359,7 +359,7 @@ public class BattleSceneMain : MonoBehaviour
     }
 
     /// <summary>
-    /// 检查战斗结束条件（核心新增）
+    /// 检查战斗结束条件
     /// </summary>
     private bool CheckBattleEndCondition()
     {
@@ -386,7 +386,7 @@ public class BattleSceneMain : MonoBehaviour
     }
 
     /// <summary>
-    /// 停止战斗协程（新增）
+    /// 停止战斗协程
     /// </summary>
     private void StopBattleCoroutine()
     {
@@ -767,7 +767,7 @@ public class BattleSceneMain : MonoBehaviour
                     else
                     {
                         // 50%概率：随机攻击玩家方存活目标
-                        target = GameData.playerTeam.GetRandomAliveMonster();
+                        target = GameData.playerTeam.GetRandomMonster();
                         actionTip = $"{attacker.mName} 对 {target.mName} 使用了【{usableSkill.skillName}】！";
                     }
 

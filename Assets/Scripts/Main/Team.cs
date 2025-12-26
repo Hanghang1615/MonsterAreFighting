@@ -88,26 +88,40 @@ public class Team : ITeamOrMonster
         return allIsAlreadyAttacked;
     }
 
-    public void AddMonster(Monster monster)
+    public bool AddMonster(Monster monster)
     {
-        if (monsterList.Count >= MaxCount) return;
+        if (monsterList.Count >= MaxCount) return false;
         monster.team = this;
         monsterList.Add(monster);
+        return true;
+    }
+
+    public bool RemoveMonster(Monster monster)
+    {
+        return monsterList.Remove(monster);
     }
 
     /// <summary>
-    /// 随机返回一个还活着的魔物
+    /// 随机返回一个魔物
     /// </summary>
-    /// <returns>存活的随机魔物（无存活时返回null）</returns>
-    public Monster GetRandomAliveMonster()
+    /// <param name="needAlive">返回的魔物是否需要是存活的</param>
+    /// <returns>随机魔物（无存活时返回null）</returns>
+    public Monster GetRandomMonster(bool needAlive = true)
     {
-        if(AllIsDead())return null;
-        // 筛选出所有存活的魔物
-        List<Monster> aliveMonsters = monsterList.FindAll(monster => monster.isAlive);
+        if(needAlive)
+        {
+            if (AllIsDead()) return null;
 
-        // 随机选取一个存活魔物（使用Unity的Random类保证随机性）
-        int randomIndex = UnityEngine.Random.Range(0, aliveMonsters.Count);
-        return aliveMonsters[randomIndex];
+            List<Monster> aliveMonsters = monsterList.FindAll(monster => monster.isAlive);
+            int randomIndex = UnityEngine.Random.Range(0, aliveMonsters.Count);
+            return aliveMonsters[randomIndex];
+        }
+        else
+        {
+            int randomIndex = UnityEngine.Random.Range(0, monsterList.Count);
+            return monsterList[randomIndex];
+        }
+       
     }
 
     /// <summary>

@@ -35,13 +35,18 @@ public class PackageViewCotrol : MonoBehaviour
         relicInfoCotrol = rc;
         MonsterName = name;
 
+        Init();
+    }
+
+    public void Init()
+    {
         CoinText.text = $"金币:{GameData.coin}";
         SwitchButtonText.text = "查看魔物.Ctrl";
-        TransferButton.onClick.AddListener(() => { 
+        TransferButton.onClick.AddListener(() => {
             if (isBackageSkillorRelic)
             {
                 //从背包装备到当前怪物
-                switch(rightView)
+                switch (rightView)
                 {
                     case RightViewState.SkillView:
                         if (currentMonster == null)
@@ -68,9 +73,14 @@ public class PackageViewCotrol : MonoBehaviour
                             TipsManager.Instance.ShowTips("请先选择一个魔物");
                             return;
                         }
-                        if(relicInfoCotrol.currentRelic == null)
+                        if (relicInfoCotrol.currentRelic == null)
                         {
                             TipsManager.Instance.ShowTips("请先选择一个遗物");
+                            return;
+                        }
+                        if(currentMonster.RelicList.Count >= currentMonster.maxRelicCount)
+                        {
+                            TipsManager.Instance.ShowTips($"{currentMonster.mName}的遗物栏已满，无法装备更多遗物");
                             return;
                         }
                         currentMonster.AddRelic(relicInfoCotrol.currentRelic);
@@ -135,8 +145,8 @@ public class PackageViewCotrol : MonoBehaviour
                 }
             }
         });
+        skillInfoCotrol.isBattleScene = false;
     }
-
 
     public void ButtonOnclick(bool NeedChange = true)
     {

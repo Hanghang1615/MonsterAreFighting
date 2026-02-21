@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.UI;
 
 /// <summary>
 /// 魔物
@@ -9,16 +10,19 @@ using UnityEngine;
 // 基础
 public partial class Monster : ITeamOrMonster
 {
+    private static readonly Color DamageColor = new Color(1f, 0.2f, 0.2f); // 红色（受伤）
+    private static readonly Color HealColor = new Color(0.2f, 1f, 0.2f); // 绿色（回血）
+    private static readonly Color ZeroColor = new Color(0.7f, 0.7f, 0.7f); // 灰色（0值）
     #region 基础属性
 
     public readonly EventAggregator eventAggregator = new();
 
     [Header("基础属性")]
-    public Data maxHealth = new(300);   //最大生命值
-    public Data maxMagic = new(95);    //最大魔力值
-    public Data attack = new(60);       //攻击力
+    public Data maxHealth = new(200);   //最大生命值
+    public Data maxMagic = new(90);    //最大魔力值
+    public Data attack = new(50);       //攻击力
     public Data defense = new(50);      //防御力
-    public Data reMagic = new(40);      //魔力恢复
+    public Data reMagic = new(45);      //魔力恢复
     public Data cure = new(50);         //治愈力
     /// <summary>
     /// 暴击率(f)
@@ -63,6 +67,9 @@ public partial class Monster : ITeamOrMonster
     /// </summary>
     public bool OldMode = false;
 
+    public Image monsterImage;//怪物图片
+    public GameObject monsterGO;//怪物对象
+
     [Header("当前状态")]
     public int health;
     public int magic;
@@ -72,6 +79,7 @@ public partial class Monster : ITeamOrMonster
     [Header("其他属性")]
     public readonly List<DamageType> weaknesses = new();
     public readonly List<DamageType> resistances = new();
+    public MonsterType monsterType = MonsterType.NONE;
 
     public BuffManager buffManager;
 
@@ -90,13 +98,17 @@ public partial class Monster : ITeamOrMonster
     #region 流程相关
     public Monster() {
         health = maxHealth.ValueI();
+        GetSkills();
         AddSkill(Skills.NormalAttack);
+        //monsterImage.sprite = Resources.Load<Sprite>("TR/Spiked_Ice_Slime");//修改怪物图片
     }
     public Monster(string name)
     {
         mName = name;
         health = maxHealth.ValueI();
+        GetSkills();
         AddSkill(Skills.NormalAttack);
+        //monsterImage.sprite = Resources.Load<Sprite>("TR/Spiked_Ice_Slime");//修改怪物图片
     }
     /// <summary>
     /// 魔物初始化
@@ -117,14 +129,39 @@ public partial class Monster : ITeamOrMonster
         hitRate.ClearAllAdditives();
 
         isAlive = true;
-        // health = maxHealth.ValueI();
         health = Math.Max(health, (int)(maxHealth.Value() * 0.5));
+        if(!isPlayer)
+            health = maxHealth.ValueI();
         magic = maxMagic.ValueI();
         shield = 0;
 
         buffManager = new BuffManager(this);
         buffManager.Init();
         
+    }
+    /// <summary>
+    /// 将技能添加到AllSkills列表中，供刷新时选择使用
+    /// </summary>
+    protected virtual void GetSkills()
+    {
+        foreach (var skill in SkillFactory.GetSkillsByFactions(Faction.Default))
+        {// 获取所有默认的技能
+            AllSkills.Add(skill);
+        }
+    }
+
+    /// <summary>
+    /// 设置基础属性
+    /// </summary>
+    protected void SetInfos(int maxHP,int maxMG,int atk,int def,float rlf,int reMG,int cur)
+    {
+        maxHealth.baseValue = maxHP;
+        maxMagic.baseValue = maxMG;
+        attack.baseValue = atk;
+        defense.baseValue = def;
+        relief.baseValue = rlf;
+        reMagic.baseValue = reMG;
+        cure.baseValue = cur;
     }
 
     /// <summary>
@@ -279,6 +316,15 @@ public partial class Monster
 
         Debug.Log($" {mName} 受到了 {cause.mName} 的 {damageValue} 点伤害");
 
+        // ===== 新增：显示受伤浮动数字 =====
+        if (monsterGO != null)
+        {
+            string damageText = ((int)damage.value).ToString();
+            Color showColor = damage.value == 0 ? ZeroColor : DamageColor;
+            FloatingTextManager.Instance.ShowFloatingText(damageText, monsterGO.transform.position, showColor);
+        }
+       
+
         if (!damage.ignoreSheil)//如果没有无视护盾值
         {
             //扣血、盾
@@ -293,7 +339,7 @@ public partial class Monster
         else
             health -= (int)damage.value;
 
-        if (health < 0)
+        if (health <= 0)
             Die();
     }
 
@@ -318,6 +364,7 @@ public partial class Monster
         if (Lucky(critRate * luck, "造成暴击"))
         {
             damage.value *= critDamage;
+            damage.isCrit = true;
         }
 
         if (needPublish)
@@ -354,6 +401,16 @@ public partial class Monster
         }
         
         Debug.Log($" {cause.mName} 为 {mName} 恢复了 {hp} 点生命值!");
+
+        // ===== 新增：显示回血浮动数字 =====
+        if(monsterGO != null)
+        {
+            string healText = ((int)hp).ToString();
+            Color showColor = hp == 0 ? ZeroColor : HealColor;
+            FloatingTextManager.Instance.ShowFloatingText(healText, monsterGO.transform.position, showColor);
+        }
+
+
         health += (int)hp;
         health = Math.Min(health, maxHealth.ValueI());
 
@@ -885,6 +942,14 @@ public partial class Monster
     /// <returns></returns>
     public List<Skills> GetRandomSkills(int n)
     {
+        /*
+        string log = $"[{mName}]AllSkills:";
+        foreach (var sk in AllSkills)
+        {
+            log += sk.ToString() + ",";
+        }
+        Debug.Log(log);
+        */
         if (AllSkills == null || AllSkills.Count == 0)
         {
             return new List<Skills>();

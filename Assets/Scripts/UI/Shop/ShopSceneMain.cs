@@ -4,6 +4,7 @@ using System.Linq;
 using TMPro;
 using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using static UnityEditor.Progress;
 
@@ -49,7 +50,6 @@ public class ShopSceneMain : MonoBehaviour
 
     private void Start()
     {
-        GameData.Init();//仅测试使用，正式版本可删除
 
         SkillLevelUpBook.SetActive(false);
         mainBook.SetActive(true);
@@ -216,7 +216,7 @@ public class ShopSceneMain : MonoBehaviour
 
     public void ContinueButtonOnClick()
     {
-        //跳转场景
+        SceneManager.LoadScene("LevelMapScene");
     }
 
     public void refreshButtonOnClick()

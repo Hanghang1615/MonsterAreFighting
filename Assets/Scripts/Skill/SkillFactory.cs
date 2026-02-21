@@ -50,10 +50,21 @@ public static class SkillFactory
             Skills.RegenHealSkill => new RegenHealSkill(owner, skillLevel),
             Skills.LifeReverseSkill => new LifeReverseSkill(owner, skillLevel),
             Skills.FireTornadoSkill => new FireTornadoSkill(owner, skillLevel),
+            Skills.FrostArrowSkill => new FrostArrowSkill(owner, skillLevel),
+            Skills.FrozenSlimeSkill => new FrozenSlimeSkill(owner, skillLevel),
+            Skills.IcyStrikeSkill => new IcyStrikeSkill(owner, skillLevel), 
+            Skills.ColdCurseImprintSkill => new ColdCurseImprintSkill(owner, skillLevel),
+            Skills.IceCrystalInvocationSkill => new IceCrystalInvocationSkill(owner, skillLevel),
+            Skills.IceArmorSkill => new IceArmorSkill(owner, skillLevel),
+            Skills.ColdAuraSkill => new ColdAuraSkill(owner, skillLevel),
+            Skills.ThrowSnowballSkill => new ThrowSnowballSkill(owner, skillLevel),
+            Skills.GrowingSnowballRollSkill => new GrowingSnowballRollSkill(owner, skillLevel),
+            Skills.ColdGrowthSkill => new ColdGrowthSkill(owner, skillLevel),
+            Skills.OvergrowthSkill => new OvergrowthSkill(owner, skillLevel),
 
             // 被动技能
-            Skills.MoreFreezing_Passive => new MoreFreezing_Passive(owner, skillLevel),
-            Skills.MoreFrostbite_Passive => new MoreFrostbite_Passive(owner, skillLevel),
+            Skills.IceCrystalMagic_Passive => new IceCrystalMagic_Passive(owner, skillLevel),
+            Skills.SlimeInfection_Passive => new SlimeInfection_Passive(owner, skillLevel),
             Skills.PowerfulFreeze_Passive => new PowerfulFreeze_Passive(owner, skillLevel),
             Skills.HealSurplus_Passive => new HealSurplus_Passive(owner, skillLevel),
             Skills.CritHeal_Passive => new CritHeal_Passive(owner, skillLevel),
@@ -63,7 +74,16 @@ public static class SkillFactory
             Skills.RegenSpread_Passive => new RegenSpread_Passive(owner, skillLevel),
             Skills.LRC_Passive => new LRC_Passive(owner,skillLevel),
             Skills.MoreFire_Passive => new MoreFire_Passive(owner,skillLevel),
-            
+            Skills.SnowUponFrost_Passive => new SnowUponFrost_Passive(owner, skillLevel),
+            Skills.KeepFrostbite_Passive => new KeepFrostbite_Passive(owner, skillLevel),
+            Skills.SteadfastGuard_Passive => new SteadfastGuard_Passive(owner, skillLevel),
+            Skills.AutoShield_Passive => new AutoShield_Passive(owner, skillLevel),
+            Skills.SnowmanSpirit_Passive => new SnowmanSpirit_Passive(owner, skillLevel),
+            Skills.ThickSkinned_Passive => new ThickSkinned_Passive(owner, skillLevel),
+            Skills.GrowingManaFlow_Passive => new GrowingManaFlow_Passive(owner, skillLevel),
+            Skills.IceCoreDetonate_Passive => new IceCoreDetonate_Passive(owner, skillLevel),
+            Skills.AgeBurst_Passive => new AgeBurst_Passive(owner, skillLevel),
+            Skills.ProtectGrowth_Passive => new ProtectGrowth_Passive(owner, skillLevel),
 
             _ => null
         };
@@ -117,5 +137,55 @@ public static class SkillFactory
             }
         }
         return passiveSkills;
+    }
+
+    /// <summary>
+    /// 根据多个派系，筛选出同时包含所有派系的技能枚举类型列表
+    /// </summary>
+    /// <param name="requiredFactions">需要同时满足的派系参数</param>
+    /// <returns>满足所有派系条件的Skills枚举类型列表</returns>
+    public static List<Skills> GetSkillsByFactions(params Faction[] requiredFactions)
+    {
+        //初始化返回列表（存储Skills枚举类型）
+        List<Skills> matchedSkillTypes = new();
+
+        //空参数校验：如果没有传入派系要求，返回空列表
+        if (requiredFactions == null || requiredFactions.Length == 0)
+        {
+            Debug.LogWarning("技能工厂：筛选派系技能时，派系参数不能为空！");
+            return matchedSkillTypes;
+        }
+
+        //获取所有可用技能枚举（排除none）
+        List<Skills> allSkillTypes = GetAllSkills();
+
+        //遍历所有技能类型，创建临时实例校验派系后，只保留枚举类型
+        foreach (Skills skillType in allSkillTypes)
+        {
+            //创建临时技能实例（用于校验派系）
+            Skill tempSkill = CreateSkill(skillType, null, 1);
+
+            // 跳过创建失败的技能
+            //if (tempSkill == null || tempSkill.factions == null) continue;
+
+            //检查该技能是否包含所有要求的派系
+            bool hasAllFactions = true;
+            foreach (Faction faction in requiredFactions)
+            {
+                if (!tempSkill.factions.Contains(faction))
+                {
+                    hasAllFactions = false;
+                    break;
+                }
+            }
+
+            //满足所有派系条件则加入枚举类型列表
+            if (hasAllFactions)
+            {
+                matchedSkillTypes.Add(skillType);
+            }
+        }
+
+        return matchedSkillTypes;
     }
 }

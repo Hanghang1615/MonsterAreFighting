@@ -5,8 +5,8 @@ using UnityEngine;
 public class Quick_Buff : Buff
 {
     public override string description =>
-        "增加20%闪避率\n" +
-        "从第二级开始，每级增加10%闪避率";
+        "增加20%点闪避率\n" +
+        "从第二级开始，每级增加10%点闪避率";
 
     public Quick_Buff(Monster onwer, int maxLevel = 1, int times = -1) : base(onwer, maxLevel, times)
     {
@@ -23,7 +23,7 @@ public class Quick_Buff : Buff
 
         float addValue = level > 0 ? (0.1f * (level + 1)) : 0f;
 
-        owner.dodge.AddAdditive(this, AdditiveType.Multi, addValue);
+        owner.dodge.AddAdditive(this, AdditiveType.PreAdd, addValue);
     }
 
     public override void RemoveEffect()

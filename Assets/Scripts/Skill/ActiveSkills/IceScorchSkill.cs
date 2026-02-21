@@ -22,6 +22,7 @@ public class IceScorchSkill : Skill, IActiveSkill<Monster>
         skillTypeName = Skills.IceScorchSkill;
         factions.Add(Faction.Atk);
         factions.Add(Faction.Water);
+        factions.Add(Faction.Frostbite);
     }
 
     /// <summary>

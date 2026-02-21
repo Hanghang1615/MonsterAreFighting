@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class IceBoltSkill : Skill, IActiveSkill<Monster>
 {
-    private float[] damageCoef = { 0.75f, 0.8f, 0.85f };
+    private float[] damageCoef = { 0.7f, 0.75f, 0.8f };
     private int atkCount = 2;
     private int[] probability = { 50, 65, 80 };
     private int[] addBuffLevel = { 2, 3, 4 };
@@ -22,6 +22,7 @@ public class IceBoltSkill : Skill, IActiveSkill<Monster>
         skillTypeName = Skills.IceBoltSkill;
         factions.Add(Faction.Atk);
         factions.Add(Faction.Water);
+        factions.Add(Faction.Frostbite);
     }
 
     /// <summary>
@@ -40,7 +41,7 @@ public class IceBoltSkill : Skill, IActiveSkill<Monster>
             owner.Attack(target, damage);
         }
 
-        //一定概率添加一层冻伤debuff
+        //一定概率添加冻伤debuff
         if (owner.Lucky(probability[skillLevel - 1] * (owner.luck - target.luck + 1), "为目标添加冻伤减益"))
         {
             target.AddBuff(owner, BuffType.Frostbite, addBuffLevel[skillLevel - 1]);

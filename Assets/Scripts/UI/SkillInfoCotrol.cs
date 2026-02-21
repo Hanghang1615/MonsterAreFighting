@@ -9,7 +9,7 @@ using static UnityEditor.Progress;
 public class SkillInfoCotrol : MonoBehaviour
 {
     Monster viewMonster;
-    public BattleSceneMain battleScene;
+    public BattleSceneMain1 battleScene;
     public bool isBattleScene = true;
     public GameObject ItemPrefab;
     public GameObject NullPrefab;

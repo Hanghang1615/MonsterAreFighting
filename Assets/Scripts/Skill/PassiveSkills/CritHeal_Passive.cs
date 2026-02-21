@@ -18,6 +18,7 @@ public class CritHeal_Passive : Skill, IPassiveSkill
         skillName = "暴击治疗";
         skillTypeName = Skills.CritHeal_Passive;
         factions.Add(Faction.Cure);
+        factions.Add(Faction.None);
     }
 
 

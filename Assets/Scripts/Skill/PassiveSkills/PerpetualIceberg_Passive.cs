@@ -43,7 +43,7 @@ public class PerpetualIceberg_Passive : Skill, IPassiveSkill
             {
                 if (owner.team.other == null)
                 {
-                    Debug.LogWarning($"{owner.mName} 的被动【{skillName}】触发失败：未找到敌方队伍！");
+                    //Debug.LogWarning($"{owner.mName} 的被动【{skillName}】触发失败：未找到敌方队伍！");
                     return;
                 }
 

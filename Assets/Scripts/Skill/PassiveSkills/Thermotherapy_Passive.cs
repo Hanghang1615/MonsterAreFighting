@@ -16,7 +16,7 @@ public class Thermotherapy_Passive : Skill, IPassiveSkill
         magicExpend = new int[] { 0, 0, 0 };
         skillName = "保温疗法";
         skillTypeName = Skills.CritHeal_Passive;
-        factions.Add(Faction.Cure);
+        factions.Add(Faction.Dispel);
     }
 
     private void OnBuffRemove(MonsterRemoveBuffEventArgs args)

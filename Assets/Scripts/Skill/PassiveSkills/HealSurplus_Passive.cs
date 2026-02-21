@@ -18,6 +18,7 @@ public class HealSurplus_Passive : Skill, IPassiveSkill
         skillName = "治疗过剩";
         skillTypeName = Skills.HealSurplus_Passive;
         factions.Add(Faction.Cure);
+        factions.Add(Faction.None);
     }
 
 

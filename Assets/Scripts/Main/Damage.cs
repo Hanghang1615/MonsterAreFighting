@@ -9,6 +9,7 @@ public struct Damage
     public bool ignoreSheil;//是否无视护盾值？
     public bool canDodge;//是否可以闪避?
     public List<DamageType> type;
+    public bool isCrit;//是否暴击了
 
     public Damage(float value, bool ignoreDefense = false, bool ignoreSheil = false, bool canDodge = true, params DamageType[] types)
     {
@@ -17,6 +18,7 @@ public struct Damage
         this.ignoreDefense = ignoreDefense;
         this.ignoreSheil = ignoreSheil;
         this.canDodge = canDodge;
+        isCrit = false;
     }
     public Damage(float value, params DamageType[] types)
     {
@@ -25,6 +27,7 @@ public struct Damage
         ignoreDefense = false;
         ignoreSheil = false;
         canDodge = true;
+        isCrit = false;
     }
     public Damage(float value, List<DamageType> type, bool ignoreDefense = false, bool ignoreSheil = false, bool canDodge = true)
     {
@@ -33,6 +36,7 @@ public struct Damage
         this.ignoreDefense = ignoreDefense;
         this.ignoreSheil = ignoreSheil;
         this.canDodge = canDodge;
+        isCrit = false;
     }
 }
 

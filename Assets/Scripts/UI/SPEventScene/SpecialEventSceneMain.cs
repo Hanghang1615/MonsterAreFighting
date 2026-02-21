@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class SpecialEventSceneMain : MonoBehaviour
@@ -16,7 +17,6 @@ public class SpecialEventSceneMain : MonoBehaviour
 
     void Start()
     {
-        GameData.Init();//仅测试使用，正式版本可删除
 
         specialEvent = GameData.EventPool[UnityEngine.Random.Range(0, GameData.EventPool.Count)];
         continueButton.gameObject.SetActive(false);
@@ -39,6 +39,6 @@ public class SpecialEventSceneMain : MonoBehaviour
     //拒绝和继续效果相同
     public void continueButtonOnClick()
     {
-        //切换场景
+        SceneManager.LoadScene("LevelMapScene");
     }
 }

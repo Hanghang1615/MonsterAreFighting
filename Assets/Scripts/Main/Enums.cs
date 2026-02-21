@@ -53,6 +53,10 @@ public enum BuffSkillTypeAI
 public enum Faction
 {
     /// <summary>
+    /// 默认流派，最基础的所有魔物都能获取的技能
+    /// </summary>
+    Default,
+    /// <summary>
     /// 普通流派
     /// </summary>
     None,
@@ -69,6 +73,14 @@ public enum Faction
     /// </summary>
     Water,
     /// <summary>
+    /// 冻结流派
+    /// </summary>
+    Freezing,
+    /// <summary>
+    /// 冻伤、霜冻流派
+    /// </summary>
+    Frostbite,
+    /// <summary>
     /// 火系流派（着火）
     /// </summary>
     Fire,
@@ -81,9 +93,17 @@ public enum Faction
     /// </summary>
     Dirt,
     /// <summary>
-    /// 治疗（回血、驱散debuff）
+    /// 治疗
     /// </summary>
     Cure,
+    /// <summary>
+    /// 再生流派
+    /// </summary>
+    Regeneration,
+    /// <summary>
+    /// 魔力维系
+    /// </summary>
+    AddMagic,
     /// <summary>
     /// 护盾（加盾）
     /// </summary>
@@ -92,6 +112,10 @@ public enum Faction
     /// 物理（流血）
     /// </summary>
     Physical,
+    /// <summary>
+    /// 驱散（移除buff/debuff）
+    /// </summary>
+    Dispel,
     /// <summary>
     /// 老化
     /// </summary>
@@ -135,6 +159,7 @@ public enum BuffType
     Unlucky,//不幸
     Frostbite,//冻伤
     Frostburn,//霜冻
+    Bleeding,//流血
 
     Strength = 101,//强力
     Protect,//保护
@@ -143,9 +168,10 @@ public enum BuffType
     SuperCrue,//治愈强化
     Lucky,//幸运
     Quick,//敏捷
-    //givemagic,//魔力输送
+    GiveMagic,//魔力输送
     //honour,//荣耀
     Old,//老化
+    Energy,//能量
 }
 
 public enum Relics
@@ -176,9 +202,20 @@ public enum Skills
     RegenHealSkill,//再生治疗
     LifeReverseSkill,//生命逆流
     FireTornadoSkill,//火龙卷
+    FrozenSlimeSkill,//冰冻粘液*
+    FrostArrowSkill,//寒冰箭
+    IcyStrikeSkill,//凛寒一击*
+    ColdCurseImprintSkill,//寒咒刻印
+    IceCrystalInvocationSkill,//冰晶祈愿
+    IceArmorSkill,//冰甲守护
+    ColdAuraSkill,//寒气
+    ThrowSnowballSkill,//投掷雪球*
+    GrowingSnowballRollSkill,//滚雪球
+    ColdGrowthSkill,//寒冷生长
+    OvergrowthSkill,//过度生长
 
-    MoreFreezing_Passive,//多重冻结
-    MoreFrostbite_Passive,//多重冻伤
+    IceCrystalMagic_Passive,//冰晶魔力*
+    SlimeInfection_Passive,//粘液感染*
     PowerfulFreeze_Passive,//强效冰冻
     HealSurplus_Passive,//治疗过剩
     CritHeal_Passive,//暴击治疗
@@ -188,4 +225,23 @@ public enum Skills
     RegenSpread_Passive,//再生蔓延
     LRC_Passive,//
     MoreFire_Passive,//多重着火
+    SnowUponFrost_Passive,//雪上加霜
+    KeepFrostbite_Passive,//持续冻伤
+    SteadfastGuard_Passive,//坚守
+    AutoShield_Passive,//自动护盾
+    SnowmanSpirit_Passive,//雪人精神*
+    ThickSkinned_Passive,//皮糙肉厚
+    GrowingManaFlow_Passive,//渐生魔力
+    IceCoreDetonate_Passive,//冰核爆破
+    AgeBurst_Passive,//年龄爆破
+    ProtectGrowth_Passive,//保护成长
+
+}
+
+public enum MonsterType
+{
+    NONE,//会返还父类，仅测试时使用
+    IceSlime,//冰冻史莱姆
+    IceElemental,//冰雪精
+    SnowMan,//雪人
 }

@@ -6,12 +6,15 @@ using UnityEngine;
 
 public static class GameData 
 {
-    public static List<Monster> AllMonsterList;
+    public static List<MonsterType> AllMonsterList;
+    public static List<MonsterType> AllEnemyList;
     public static List<Relics> AllRelics;
     public static List<Skill> BackpackSkills;
     public static List<Relic> BackpackRelics;
 
     public static Team playerTeam;
+
+    public static int CurrentFloor = 1;//当前层数
 
     public static int coin = 0;
     public static int RefreshSkillTimes = 0;//升级时刷新技能的次数
@@ -25,7 +28,8 @@ public static class GameData
     //初始化游戏数据，只会在游戏开始时调用一次
     public static void Init()
     {
-        AllMonsterList = new List<Monster>();
+        AllMonsterList = MonsterFactory.GetAllMonsters();
+        AllEnemyList = new();
         AllRelics = RelicFactory.GetAllRelics();
         BackpackSkills = new List<Skill>();
         BackpackRelics = new List<Relic>();
@@ -49,8 +53,8 @@ public static class GameData
         }
 
         // 创建副本避免原列表在操作时被修改
-        List<Monster> tempList;
-        tempList = new List<Monster>(AllMonsterList);
+        List<MonsterType> tempList;
+        tempList = new List<MonsterType>(AllMonsterList);
 
         //当n<AllMonsterList.Cout时，只返还AllMonsterList.Cout个
         int takeCount = Math.Min(n, tempList.Count);
@@ -63,9 +67,71 @@ public static class GameData
         // 随机排序
         // 先随机打乱列表，然后取前n个
         var randomMonsters = tempList.OrderBy(m => UnityEngine.Random.value).Take(takeCount).ToList();
+        // 将MonsterType转换为Monster实例
+        List<Monster> result = new List<Monster>();
+        foreach (var monsterType in randomMonsters)
+        {
+            Monster monster = MonsterFactory.CreateMonster(monsterType);
+            if (monster != null)
+            {
+                result.Add(monster);
+            }
+        }
 
-        return randomMonsters;
+        return result;
     }
+
+    /// <summary>
+    /// 从AllEnemyList中获取随机的n个Monster
+    /// </summary>
+    /// <param name="n">需要获取的数量</param>
+    /// <param name="key">从对应key里取</param>
+    /// <returns>随机Monster列表</returns>
+    public static List<Monster> GetRandomEnemys(int n,int key = 0)
+    {
+        switch(key)
+        {
+            case 0:
+                if (AllEnemyList == null || AllEnemyList.Count == 0)
+                {
+                    return new List<Monster>();
+                }
+
+                // 创建副本避免原列表在操作时被修改
+                List<MonsterType> tempList;
+                tempList = new List<MonsterType>(AllEnemyList);
+
+                //当n<AllMonsterList.Cout时，只返还AllMonsterList.Cout个
+                int takeCount = Math.Min(n, tempList.Count);
+
+                if (takeCount <= 0)
+                {
+                    return new List<Monster>();
+                }
+
+                // 随机排序
+                // 先随机打乱列表，然后取前n个
+                var randomMonsters = tempList.OrderBy(m => UnityEngine.Random.value).Take(takeCount).ToList();
+                // 将MonsterType转换为Monster实例
+                List<Monster> result = new();
+                foreach (var monsterType in randomMonsters)
+                {
+                    Monster monster = MonsterFactory.CreateMonster(monsterType);
+                    if (monster != null)
+                    {
+                        result.Add(monster);
+                    }
+                }
+
+                return result;
+            default:
+               
+                return null;
+        }
+       
+    }
+
+
     /*
     /// <summary>
     /// 从AllRelics中获取随机的n个遗物类型
@@ -128,7 +194,7 @@ public static class GameData
                 () =>
                 {
                     playerTeam.ExecuteForAllMonsters(m => {
-                        m.eventAggregator.SubscribeOnce<MonsterBattleEndEventArgs>(e => {
+                        m.eventAggregator.SubscribeOnce<MonsterBattleStartEventArgs>(e => {
                             int shieldValue = (int)(m.maxHealth.ValueI() * 0.3f);
                             m.AddShield(null, shieldValue);
                         });
@@ -143,38 +209,10 @@ public static class GameData
 
     static void OnlyTest()
     {
-        BatchExecutor.Execute(AllMonsterList.Add,
-            new Monster("怪物1"),
-            new Monster("怪物2"),
-            new Monster("怪物3"),
-            new Monster("怪物4"),
-            new Monster("怪物5"),
-            new Monster("怪物6"),
-            new Monster("怪物7"),
-            new Monster("怪物8"),
-            new Monster("怪物9"),
-            new Monster("怪物10"),
-            new Monster("怪物11"),
-            new Monster("怪物12"));
-        playerTeam.AddMonster(new Monster("队伍怪物1"));
-        playerTeam.AddMonster(new Monster("队伍怪物2"));
-        playerTeam.AddMonster(new Monster("队伍怪物3"));
-        playerTeam.ExecuteForAllMonsters(m => m.isPlayer = true);
-        playerTeam.monsterList[0].AddSkill(Skills.FireBallSkill);
-        playerTeam.monsterList[1].AddSkill(Skills.IceBoltSkill);
-        playerTeam.monsterList[2].AddSkill(Skills.IceScorchSkill);
-        playerTeam.monsterList[2].AddSkill(Skills.IceSpikeSkill);
-        playerTeam.monsterList[2].AddSkill(Skills.CritHeal_Passive);
-        for (int i=0;i< AllMonsterList.Count; i++)
-        {
-            AllMonsterList[i].isPlayer = true;
-            AllMonsterList[i].maxHealth.baseValue = (i + 1) * 100;//测试用血量
-            AllMonsterList[i].health = AllMonsterList[i].maxHealth.ValueI();
-        }
-        BackpackSkills.Add(SkillFactory.CreateSkill(Skills.FireBallSkill, null));
-        BackpackRelics.Add(RelicFactory.CreateRelic(Relics.FireGauntlet));
-        coin = 1615;
-        
+        coin = 0;
+
+        BatchExecutor.Execute(AllEnemyList.Add,
+            MonsterType.NONE, MonsterType.NONE, MonsterType.NONE, MonsterType.NONE, MonsterType.NONE, MonsterType.NONE);
     }
 }
 

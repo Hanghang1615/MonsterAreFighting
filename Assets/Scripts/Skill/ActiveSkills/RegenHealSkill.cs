@@ -18,7 +18,7 @@ public class RegenHealSkill : Skill,IActiveSkill<Monster>
         skillName = "再生治疗";
         skillTypeName = Skills.RegenHealSkill;
         factions.Add(Faction.Cure);
-
+        factions.Add(Faction.Regeneration);
         typeToAI = BuffSkillTypeAI.Cure;
     }
 

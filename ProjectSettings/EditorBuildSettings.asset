@@ -17,4 +17,13 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/ShopScene.unity
     guid: 53bc82a1029aa114c8bd213b1f755b9c
+  - enabled: 1
+    path: Assets/Scenes/LevelMapScene.unity
+    guid: ae720644360cb8249a66f821e617f8cc
+  - enabled: 1
+    path: Assets/Scenes/SpecialEventScene.unity
+    guid: 04ee34a583ea06f42b5193b0acbf65f6
+  - enabled: 1
+    path: Assets/Scenes/BattleScene1.unity
+    guid: 8fca71be46c18fd459102321b80d43a8
   m_configObjects: {}

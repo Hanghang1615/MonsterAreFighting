@@ -34,8 +34,8 @@ public class Test : MonoBehaviour
         //添加技能和遗物
         Debug.Log("<color=yellow>添加技能和遗物</color>");
 
-        atk1.AddSkill(Skills.MoreFrostbite_Passive, 2);
-        atk2.AddSkill(Skills.MoreFrostbite_Passive, 2);
+        atk1.AddSkill(Skills.SlimeInfection_Passive, 2);
+        atk2.AddSkill(Skills.SlimeInfection_Passive, 2);
 
         tar1.AddSkill(Skills.Thermotherapy_Passive, 1);
         tar2.AddSkill(Skills.Thermotherapy_Passive, 3);

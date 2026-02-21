@@ -309,7 +309,7 @@ public class ChooseMonsterSceneMain : MonoBehaviour
         }
         else
         {
-            GameData.AllMonsterList.Remove(currentMonster);
+            GameData.AllMonsterList.Remove(currentMonster.monsterType);
             GameData.playerTeam.AddMonster(currentMonster);
 
             ConfirmButton.gameObject.SetActive(false);
@@ -343,7 +343,7 @@ public class ChooseMonsterSceneMain : MonoBehaviour
                 currentMonster.exp = Mathf.Min(outView.outMonster.spentExp - outView.outMonster.level / 2, 0);
             }
 
-            GameData.AllMonsterList.Remove(currentMonster);
+            GameData.AllMonsterList.Remove(currentMonster.monsterType);
             GameData.playerTeam.AddMonster(currentMonster);
 
             ConfirmButton.gameObject.SetActive(false);
@@ -354,6 +354,7 @@ public class ChooseMonsterSceneMain : MonoBehaviour
             selfView.SetActive(false);
             LevelUpView levelUpView = LevelUpBook.GetComponent<LevelUpView>();
 
+            /*
             #region 以下仅为测试内容
             currentMonster.description = "测试\n冰冻\n辅助";
             currentMonster.exp = 5;
@@ -367,6 +368,7 @@ public class ChooseMonsterSceneMain : MonoBehaviour
             );
             GameData.RefreshSkillTimes = 5;
             #endregion
+            */
 
             levelUpView.Init(GameData.playerTeam.monsterList);
             LevelUpBook.SetActive(true);
@@ -382,8 +384,15 @@ public class ChooseMonsterSceneMain : MonoBehaviour
 
     public void ContinueButtonOnclick()
     {
-
-        SceneManager.LoadScene("BattleScene");
+        if(GameData.playerTeam.monsterList.Count < 2)
+        {
+            SceneManager.LoadScene("ChooseMonsterScene");
+        }
+        else
+        {
+            SceneManager.LoadScene("LevelMapScene");
+        }
+            
     }
 
     public void LevelUpClose()

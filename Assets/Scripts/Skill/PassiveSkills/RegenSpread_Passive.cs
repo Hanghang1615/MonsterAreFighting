@@ -15,7 +15,7 @@ public class RegenSpread_Passive : Skill, IPassiveSkill
         magicExpend = new int[] { 0, 0, 0 };
         skillName = "再生蔓延";
         skillTypeName = Skills.RegenSpread_Passive;
-        factions.Add(Faction.Cure);
+        factions.Add(Faction.Regeneration);
     }
 
     void OnBuffAdd(MonsterAddBuffEventArgs e)

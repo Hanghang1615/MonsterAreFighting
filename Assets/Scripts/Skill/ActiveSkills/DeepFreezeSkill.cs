@@ -22,6 +22,7 @@ public class DeepFreezeSkill : Skill, IActiveSkill<Monster>
         skillTypeName = Skills.DeepFreezeSkill;
         factions.Add(Faction.Atk);
         factions.Add(Faction.Water);
+        factions.Add(Faction.Freezing);
     }
 
     /// <summary>

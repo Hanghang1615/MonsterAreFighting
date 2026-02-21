@@ -23,6 +23,7 @@ public class LifeReverseSkill : Skill,IActiveSkill<Monster>
         skillTypeName = Skills.LifeReverseSkill;
         isExtraAction = true;
         factions.Add(Faction.Cure);
+        factions.Add(Faction.Regeneration);
         typeToAI = BuffSkillTypeAI.Buff;
     }
 

@@ -18,6 +18,7 @@ public class FrostEssenceHealSkill : Skill, IActiveSkill<Team>
         skillTypeName = Skills.FrostEssenceHealSkill;
         factions.Add(Faction.Cure);
         factions.Add(Faction.Water);
+        factions.Add(Faction.Frostbite);
         typeToAI = BuffSkillTypeAI.Cure;
     }
 

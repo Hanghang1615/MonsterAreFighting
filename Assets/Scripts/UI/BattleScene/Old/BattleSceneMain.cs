@@ -1,9 +1,11 @@
-﻿using System;
+﻿/*
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.Timeline;
 using UnityEngine.UI;
 using static UnityEditor.PlayerSettings;
@@ -34,6 +36,8 @@ public class BattleSceneMain : MonoBehaviour
     public List<Vector3> place;//简易信息预制体位置列表
     public GameObject ChooseTargetButtonPrefab;//选择目标按钮预制体
     public Button UseSkillButton;//使用技能按钮
+    public GameObject levelUpBook;//升级界面
+    public GameObject BattleBook;//战斗界面
 
     public GameObject ChooseEnemyTeam;//选择敌方队伍按钮
     public GameObject ChoosePlayerTeam;//选择我方队伍按钮
@@ -42,6 +46,7 @@ public class BattleSceneMain : MonoBehaviour
     public BuffInfoCotrol buffInfoCotrol;
     public SkillInfoCotrol skillInfoCotrol;
     public RelicInfoCotrol relicInfoCotrol;
+    public LevelUpView levelUpView;
 
     private List<GameObject> spawnedTargetButtons = new(); // 存储生成的目标按钮
 
@@ -49,6 +54,7 @@ public class BattleSceneMain : MonoBehaviour
     void Start()
     {
         skillInfoCotrol.battleScene = this;
+        levelUpBook.SetActive(false);
         Test_InitializeMonsters();
         GenerateSimpleInfoUI();
         SetupDefaultView();
@@ -152,18 +158,16 @@ public class BattleSceneMain : MonoBehaviour
 
             if (CheckBattleEndCondition()) yield break;
 
-            // 敌人AI行动（待补充）
-            // TODO: 敌人AI逻辑实现（如随机选择技能/目标、释放技能等）
+            // 敌人AI行动
             int enemyNumber = enemyTeam.AliveMonsterCount;
             for (int i = 0; i < enemyNumber * 2; i++) 
             {
 
                 yield return new WaitForSeconds(2.5f);
-                //PrintEnemyAttackLog(enemyTeam, playerTeam);
                 EnemyRandomAction();
             }
 
-            // 等待敌人全部行动完毕（或玩家跳过）
+            // 等待敌人全部行动完毕
             yield return new WaitUntil(() =>
                 enemyTeam.AllIsAlreadyAttacked() || CheckBattleEndCondition()
             );
@@ -201,7 +205,7 @@ public class BattleSceneMain : MonoBehaviour
     }
     private void AddTests()
     {
-        /*
+        
         GameData.playerTeam.monsterList[0].resistances.Add(DamageType.Fire);
         GameData.playerTeam.monsterList[0].resistances.Add(DamageType.Physical);
         BatchExecutor.Execute(skill => GameData.playerTeam.monsterList[0].AddSkill(skill),
@@ -210,7 +214,7 @@ public class BattleSceneMain : MonoBehaviour
             Skills.MoreFreezing_Passive,
             Skills.MoreFrostbite_Passive, Skills.MoreFrostbite_Passive
         );
-        BatchExecutor.Execute(skill => PlayersMonsterList[1].AddSkill(skill),
+        BatchExecutor.Execute(skill => GameData.playerTeam.monsterList[1].AddSkill(skill),
             Skills.FrostEssenceHealSkill, Skills.FrostEssenceHealSkill, Skills.FrostEssenceHealSkill,
             Skills.RegenHealSkill, Skills.RegenHealSkill,
             Skills.CritHeal_Passive, Skills.CritHeal_Passive, Skills.CritHeal_Passive,
@@ -220,7 +224,7 @@ public class BattleSceneMain : MonoBehaviour
             Skills.LifeReverseSkill, Skills.LifeReverseSkill,
             Skills.RegenSpread_Passive,Skills.RegenSpread_Passive,Skills.RegenSpread_Passive
         );
-        BatchExecutor.Execute(skill => PlayersMonsterList[2].AddSkill(skill),
+        BatchExecutor.Execute(skill => GameData.playerTeam.monsterList[2].AddSkill(skill),
             Skills.IceStormSkill, Skills.IceStormSkill,
             Skills.IceSpikeSkill, Skills.IceSpikeSkill,
             Skills.IceBoltSkill,
@@ -228,8 +232,8 @@ public class BattleSceneMain : MonoBehaviour
             Skills.LifeReverseSkill, Skills.LifeReverseSkill,
             Skills.PowerfulFreeze_Passive, Skills.PowerfulFreeze_Passive
         );
-        */
-
+        
+        
         BatchExecutor.Execute(skill => EnemyMonsterList[0].AddSkill(skill),
             Skills.IceBoltSkill, Skills.IceBoltSkill,
             Skills.IceScorchSkill, Skills.IceScorchSkill, Skills.IceScorchSkill,
@@ -250,8 +254,12 @@ public class BattleSceneMain : MonoBehaviour
             Skills.IceBoltSkill,
             Skills.RegenHealSkill, Skills.RegenHealSkill
         );
-
         
+        enemyTeam.ExecuteForAllMonsters(m =>
+        {
+            m.maxHealth.baseValue = 5;
+            m.health = 5;
+        });
     }
     private void GenerateSimpleInfoUI()
     {
@@ -377,7 +385,14 @@ public class BattleSceneMain : MonoBehaviour
         if (enemyAllDead)
         {
             // TODO: 玩家胜利逻辑（弹出胜利UI、结算经验/奖励、进入下一关等）
-            TipsManager.Instance.ShowTips("-敌人队伍全灭！战斗胜利-");
+            TipsManager.Instance.ShowTips($"-敌人队伍全灭！战斗胜利-\n全体经验+{GameData.CurrentFloor}!");
+            GameData.playerTeam.ExecuteForAllMonsters(m =>
+            {
+                m.exp += (GameData.CurrentFloor);
+            });
+            levelUpView.Init(GameData.playerTeam.monsterList);
+            BattleBook.SetActive(false);
+            levelUpBook.SetActive(true);
             StopBattleCoroutine();
             return true;
         }
@@ -933,25 +948,16 @@ public class BattleSceneMain : MonoBehaviour
             TipsManager.Instance.ShowTips(actionTip);
         }
     }
+
+    public void LevelUpViewCloseButtonOnClick()
+    {
+        SceneManager.LoadScene("LevelMapScene");
+    }
+
     public void OnDestroy()
     {
         ClearTargetSelectionButtons();
     }
 }
 
-public enum BattleState
-{
-    ChooseSkill,
-    ChooseTarget,
-    EnemyTurn,
-    Victory,
-    Failure,
-}
-
-public enum BattlePageInUI
-{
-    Info,
-    Skill,
-    Relic,
-    Buff,
-}
+*/

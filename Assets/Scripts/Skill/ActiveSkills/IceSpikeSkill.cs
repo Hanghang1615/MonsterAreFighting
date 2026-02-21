@@ -5,14 +5,14 @@ using UnityEngine;
 public class IceSpikeSkill : Skill, IActiveSkill<Monster>
 {
     private int[] atkCount = { 2, 2, 3 };
-    private float[] damageCoef = { 0.9f, 0.95f, 0.8f };
+    private float[] damageCoef = { 0.8f, 0.85f, 0.7f };
 
     public override string description =>
         $"【单体伤害】对目标造成{atkCount[skillLevel - 1]}次攻击力×[{damageCoef[skillLevel - 1]}]的[水系、物理]伤害\n" +
         $"当前等级：{skillLevel}|消耗魔力：{MagicExpend}";
 
     public IceSpikeSkill(Monster owner, int skillLevel = 1)
-        : base(owner, price: 4, Rarity.Green, SkillType.SingleAtk, skillLevel)
+        : base(owner, price: 5, Rarity.Green, SkillType.SingleAtk, skillLevel)
     {
         this.owner = owner;
         magicExpend = new int[] { 55, 55, 55 };

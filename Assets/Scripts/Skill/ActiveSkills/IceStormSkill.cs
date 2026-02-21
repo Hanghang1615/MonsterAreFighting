@@ -20,6 +20,7 @@ public class IceStormSkill : Skill, IActiveSkill<Team>
         skillTypeName = Skills.IceStormSkill;
         factions.Add(Faction.Atk);
         factions.Add(Faction.Water);
+        factions.Add(Faction.Freezing);
     }
 
     /// <summary>

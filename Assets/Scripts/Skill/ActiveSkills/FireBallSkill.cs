@@ -6,7 +6,7 @@ public class FireBallSkill : Skill, IActiveSkill<Monster>
 {
 
 
-    private float[] damageCoef = { 0.75f , 0.8f, 0.85f};
+    private float[] damageCoef = { 0.7f, 0.75f, 0.8f };
     private int atkCount = 2;
     private int[] probability = { 50, 65, 80 };
     private int[] addBuffLevel = { 2, 3, 4 };

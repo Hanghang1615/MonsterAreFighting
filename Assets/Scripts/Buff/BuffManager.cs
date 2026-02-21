@@ -46,6 +46,8 @@ public class BuffManager
         buffs.Add(new Lucky_Buff(owner));
         buffs.Add(new Quick_Buff(owner));
         buffs.Add(new SuperCrue_Buff(owner));
+        buffs.Add(new Energy_Buff(owner));
+        buffs.Add(new GiveMagic_Buff(owner));
 
         buffs.Add(new Old_Buff(owner));
     }
@@ -75,7 +77,7 @@ public class BuffManager
                     // 循环添加指定等级，每次都检查是否未到最大等级
                     for (int i = 0; i < addLevel; i++)
                     {
-                        if (b.level < b.maxLevel)//还没到最高等级
+                        if (b.level < b.maxLevel || b.type == BuffType.Old)//还没到最高等级或者是老化buff（老化buff没有等级上限）
                         {
                             //等级+1且触发增加时的效果
                             b.level++;

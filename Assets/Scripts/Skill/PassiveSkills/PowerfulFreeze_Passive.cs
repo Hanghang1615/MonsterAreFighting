@@ -14,13 +14,15 @@ public class PowerfulFreeze_Passive : Skill, IPassiveSkill
 
 
     public PowerfulFreeze_Passive(Monster owner, int skillLevel = 1)
-         : base(owner, price : 4, Rarity.Green, SkillType.Passive, skillLevel)
+         : base(owner, price : 4, Rarity.Blue, SkillType.Passive, skillLevel)
     {
         this.owner = owner;
         magicExpend = new int[] { 0, 0, 0 };
         skillName = "强效冰冻";
         skillTypeName = Skills.PowerfulFreeze_Passive;
         factions.Add(Faction.Water);
+        factions.Add(Faction.Atk);
+        factions.Add(Faction.Freezing);
     }
 
     private void OnFreezingAdd(MonsterAddBuffEventArgs args)

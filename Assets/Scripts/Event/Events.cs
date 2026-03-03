@@ -43,6 +43,7 @@ public class MonsterRoundEndEventArgs : EventArgs
 public class MonsterDeathEventArgs : EventArgs 
 {
     public Monster who;
+    public bool tmpIsAlive;//临时记录是否死亡，否则可能无法成功复活
 }
 
 /// <summary>

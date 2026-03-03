@@ -9,6 +9,9 @@ using UnityEngine.UI;
 
 public class LevelMapSceneMain : MonoBehaviour
 {
+    int levelNumber = 16;//关卡总层数
+
+
     public GameObject MapMain;
     public GameObject Lines;
     //缓存常驻的MapMain/Lines
@@ -116,16 +119,18 @@ public class LevelMapSceneMain : MonoBehaviour
     {
         //获取MapMain的矩形区域，用于计算节点位置
         RectTransform mapMainRect = MapMain.GetComponent<RectTransform>();
-        layerXSpacing = mapMainRect.rect.width * 2 / 10f;
+        layerXSpacing = mapMainRect.rect.width * 2 / (levelNumber + 5);
 
-        //初始化10层节点
-        for (int layer = 1; layer <= 10; layer++)
+        //初始化levelNumber层节点
+        for (int layer = 1; layer <= levelNumber; layer++)
         {
             List<MapNode> currentLayerNodes = new();
             int nodeCount = GetNodeCountByLayer(layer);
 
             //计算当前层的X坐标（所有同层节点X坐标相同）
-            float layerXPos = (layer - 1) * layerXSpacing - mapMainRect.rect.width + layerXSpacing / 2f;
+            //float layerXPos = (layer - 1) * layerXSpacing - mapMainRect.rect.width + layerXSpacing / 2f;
+            float layerXPos = (layer + 2) * layerXSpacing - mapMainRect.rect.width;
+
             //计算当前层节点的Y坐标起始值（居中排布）
             float startYPos = (nodeCount - 1) * nodeYSpacing / 2f;
             //生成当前层的节点
@@ -173,14 +178,13 @@ public class LevelMapSceneMain : MonoBehaviour
     {
         //第1层固定4个
         if (layer == 1) return 4;
-        //第10层固定1个
-        if (layer == 10) return 1;
+        if (layer == levelNumber) return 1;
         int lastlayerCount = allLayerNodes[layer - 2].Count;
         float randomVal = UnityEngine.Random.value;
         int count = lastlayerCount;
         if (randomVal < 0.45f)
         {
-            if (count == 1) count += UnityEngine.Random.Range(0, 2);
+            if (count == 2) count += UnityEngine.Random.Range(0, 2);
             else if (count == 5) count += UnityEngine.Random.Range(-1, 1);
             else
             {
@@ -195,7 +199,7 @@ public class LevelMapSceneMain : MonoBehaviour
         }
 
         // 限制范围
-        return Mathf.Clamp(count, 1, 5);
+        return Mathf.Clamp(count, 2, 5);
     }
 
     /// <summary>
@@ -203,10 +207,10 @@ public class LevelMapSceneMain : MonoBehaviour
     /// </summary>
     private NodeType GetNodeTypeByLayer(int layer)
     {
-        // 第10层固定Boss
-        if (layer == 10) return NodeType.Boss;
-        // 第5层固定Shop
-        if (layer == 5) return NodeType.Shop;
+        // 最后1层固定Boss
+        if (layer == levelNumber) return NodeType.Boss;
+        // 第5层、第10层固定Shop
+        if (layer == 5 || layer == 10) return NodeType.Shop;
         // 第1层固定Normal
         if (layer == 1) return NodeType.Normal;
 
@@ -375,8 +379,10 @@ public class LevelMapSceneMain : MonoBehaviour
 
                     // 5. 核心：坐标转换（解决偏移问题）
                     // 步骤1：空物体局部坐标 → 世界坐标
-                    Vector3 endWorldPos = currentEndRect.TransformPoint(currentEndRect.anchoredPosition);
-                    Vector3 startWorldPos = nextStartRect.TransformPoint(nextStartRect.anchoredPosition);
+                    //Vector3 endWorldPos = currentEndRect.TransformPoint(currentEndRect.anchoredPosition);
+                    //Vector3 startWorldPos = nextStartRect.TransformPoint(nextStartRect.anchoredPosition);
+                    Vector3 endWorldPos = currentNode.endPoint.transform.position;
+                    Vector3 startWorldPos = nextNode.startPoint.transform.position;
 
                     // 步骤2：世界坐标 → Lines父物体的局部坐标（关键！）
                     Vector2 endPosInLines = linesRect.InverseTransformPoint(endWorldPos);

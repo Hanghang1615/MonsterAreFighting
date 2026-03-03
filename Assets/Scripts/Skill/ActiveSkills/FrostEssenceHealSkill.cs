@@ -7,7 +7,7 @@ public class FrostEssenceHealSkill : Skill, IActiveSkill<Team>
     private float[] coef = { 1f, 1.2f, 1.5f };
     public override string description =>
        $"【群体增益】治疗全队治愈力×{coef[skillLevel - 1]}点生命值\n" +
-       $"治疗后每有一个人满血就给敌方队伍全队施加几层冻伤debuff\n" +
+       $"治疗后每有一个人满血就给敌方队伍全队施加几×2层冻伤debuff\n" +
        $"当前等级：{skillLevel}|消耗魔力：{MagicExpend}";
 
     public FrostEssenceHealSkill(Monster owner, int skillLevel = 1)
@@ -43,7 +43,7 @@ public class FrostEssenceHealSkill : Skill, IActiveSkill<Team>
         {
             target.other.ExecuteForAllMonsters((monster) =>
             {
-                monster.AddBuff(owner, BuffType.Frostbite, addLevel:addlevel);
+                monster.AddBuff(owner, BuffType.Frostbite, addLevel: addlevel * 2);
             });
         }
         

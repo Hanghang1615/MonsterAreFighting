@@ -9,6 +9,7 @@ public class SpecialEvent
     public string description;//效果描述
     public Action applyEffect;  //事件效果执行逻辑
 
+
     public SpecialEvent(string text, string description, Action applyEffect)
     {
         this.text = text;

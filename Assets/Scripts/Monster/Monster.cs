@@ -10,9 +10,13 @@ using UnityEngine.UI;
 // 基础
 public partial class Monster : ITeamOrMonster
 {
+    //事件发生顺序：Init() -> BattleStart() -> |***RoundStart() -> UseSkill() -> RoundEnd()***| -> BattleEnd()
+    
     private static readonly Color DamageColor = new Color(1f, 0.2f, 0.2f); // 红色（受伤）
     private static readonly Color HealColor = new Color(0.2f, 1f, 0.2f); // 绿色（回血）
     private static readonly Color ZeroColor = new Color(0.7f, 0.7f, 0.7f); // 灰色（0值）
+    private static readonly Color CritColor = new Color(1f, 0.5f, 0.0f); // 橙色（暴击）
+    
     #region 基础属性
 
     public readonly EventAggregator eventAggregator = new();
@@ -62,6 +66,9 @@ public partial class Monster : ITeamOrMonster
     /// 回合内是否已进行过额外行动
     /// </summary>
     public bool alreadyExtraAction;
+
+    public bool isBoss = false;//是否为Boss
+    public int BossActionTimes;//Boss行动了几次，每回合可行动两次
     /// <summary>
     /// 老化模式，开启后每回合会自动添加Old_Buff
     /// </summary>
@@ -129,7 +136,21 @@ public partial class Monster : ITeamOrMonster
         hitRate.ClearAllAdditives();
 
         isAlive = true;
-        health = Math.Max(health, (int)(maxHealth.Value() * 0.5));
+
+        if(isPlayer && level > 0)
+        {
+            maxHealth.AddAdditive(this, AdditiveType.PostAdd, 5 * level);
+            attack.AddAdditive(this, AdditiveType.PostAdd, level);
+            cure.AddAdditive(this, AdditiveType.PostAdd, level);
+        }
+
+        health = GameData.gameMode switch
+        {
+            GameMode.Normal => Math.Max(health, (int)(maxHealth.Value() * 0.5)),
+            GameMode.Hard => Math.Max(health, (int)(maxHealth.Value() * 0.25)),
+            GameMode.NIGHTMARE => Math.Max(health, (int)(maxHealth.Value() * 0.05)),
+            _ => Math.Max(health, (int)(maxHealth.Value() * 0.5)),
+        };
         if(!isPlayer)
             health = maxHealth.ValueI();
         magic = maxMagic.ValueI();
@@ -172,6 +193,7 @@ public partial class Monster : ITeamOrMonster
         if (!isAlive) return;
         alreadyAction = false;
         alreadyExtraAction = false;
+        BossActionTimes = 0;
         MonsterRoundStartEventArgs e = new MonsterRoundStartEventArgs() { who = this };
         eventAggregator.Publish(ref e);
 
@@ -278,7 +300,11 @@ public partial class Monster
         float damageValue = damage.value;
 
         //闪避
-        if (damage.canDodge && Lucky(dodge * luck, "闪避攻击")) return;
+        if (damage.canDodge && Lucky(dodge * luck, "闪避攻击"))
+        {
+            FloatingTextManager.Instance.ShowFloatingText("0", monsterGO.transform.position, ZeroColor);
+            return; 
+        }
 
         if (!damage.ignoreDefense)//没有无视防御力的话
             damageValue = Mathf.Floor(damageValue - defense * relief);//自身防御力减伤
@@ -316,11 +342,12 @@ public partial class Monster
 
         Debug.Log($" {mName} 受到了 {cause.mName} 的 {damageValue} 点伤害");
 
-        // ===== 新增：显示受伤浮动数字 =====
+        // 显示受伤浮动数字
         if (monsterGO != null)
         {
             string damageText = ((int)damage.value).ToString();
             Color showColor = damage.value == 0 ? ZeroColor : DamageColor;
+            if (damage.value != 0 && damage.isCrit) showColor = CritColor;
             FloatingTextManager.Instance.ShowFloatingText(damageText, monsterGO.transform.position, showColor);
         }
        
@@ -356,7 +383,11 @@ public partial class Monster
             Debug.LogError("<color=red>攻击目标为空！</color>");
             return;
         }
-        if (!Lucky(hitRate * luck, "攻击命中")) return;
+        if (!Lucky(hitRate * luck, "攻击命中")) 
+        {
+            FloatingTextManager.Instance.ShowFloatingText("0", target.monsterGO.transform.position, ZeroColor);
+            return; 
+        }
 
         //根据combo增伤
         damage.value *= (1 + team.combo * 0.05f);
@@ -413,8 +444,8 @@ public partial class Monster
 
         health += (int)hp;
         health = Math.Min(health, maxHealth.ValueI());
-
-        team.combo++;
+        if (cause != Attacker.Instance)
+            cause.team.combo++;
     }
 
     /// <summary>
@@ -438,8 +469,8 @@ public partial class Monster
         Debug.Log($" {cause.mName} 为 {mName} 添加了 {s} 点护盾值!");
         shield += (int)s;
         shield = Math.Min(shield, maxHealth.ValueI());
-
-        team.combo++;
+        if(cause!= Attacker.Instance)
+            cause.team.combo++;
     }
 
     /// <summary>
@@ -488,13 +519,19 @@ public partial class Monster
     /// </summary>
     public virtual void Die()
     {
-        isAlive = false;
+        bool temIsAlive = false;
+        
         Debug.Log($" {mName} 已永远离开了我们");
 
-        MonsterDeathEventArgs e = new();
+        MonsterDeathEventArgs e = new MonsterDeathEventArgs { who = this, tmpIsAlive = temIsAlive };
         eventAggregator.Publish(ref e);
-
-        eventAggregator.ClearAllSubscribers();
+        temIsAlive = e.tmpIsAlive;
+        isAlive = temIsAlive;
+        if (!isAlive) 
+        {
+            //只有真的死了才清除事件，防止被某些技能救活后事件被误删
+            eventAggregator.ClearAllSubscribers();
+        }
     }
     #endregion
     #region Buff相关方法
@@ -628,22 +665,6 @@ public partial class Monster
         return true;
     }
 
-    /// <summary>
-    /// 删除技能重载：通过技能索引删除技能
-    /// </summary>
-    /// <param name="skillIndex">技能列表中的索引</param>
-    /// <returns>删除成功返回true</returns>
-    public bool RemoveSkill(int skillIndex)
-    {
-        if (skillIndex < 0 || skillIndex >= SkillList.Count)
-        {
-            Debug.Log($"{mName} 技能索引无效！索引：{skillIndex}，技能总数：{SkillList.Count}");
-            return false;
-        }
-
-        Skill removedSkill = SkillList[skillIndex];
-        return RemoveSkill(removedSkill);
-    }
 
     /// <summary>
     /// 使用指定技能
@@ -698,7 +719,18 @@ public partial class Monster
             if (targetSkill.isExtraAction)
                 alreadyExtraAction = true;
             else
-                alreadyAction = true;
+            {
+                if (!isBoss)
+                {
+                    alreadyAction = true;
+                }
+                else
+                {
+                    BossActionTimes++;
+                    if (BossActionTimes >= 2)
+                        alreadyAction = true;
+                }
+            }
             Debug.Log($"{mName} 技能[{targetSkill.skillName}]使用成功！");
             return true;
         }
@@ -707,24 +739,6 @@ public partial class Monster
             Debug.Log($"{mName} 技能[{targetSkill.skillName}]使用失败！");
             return false;
         }
-    }
-
-    /// <summary>
-    /// 使用指定技能重载：通过技能索引使用技能
-    /// </summary>
-    /// <param name="skillIndex">技能列表中的索引</param>
-    /// <param name="target">技能目标</param>
-    /// <returns>使用成功返回true</returns>
-    public bool UseSkill<T>(int skillIndex, T target) where T : class, ITeamOrMonster
-    {
-        if (skillIndex < 0 || skillIndex >= SkillList.Count)
-        {
-            Debug.Log($"{mName} 技能索引无效！索引：{skillIndex}，技能总数：{SkillList.Count}");
-            return false;
-        }
-
-        Skill targetSkill = SkillList[skillIndex];
-        return UseSkill(targetSkill.skillTypeName, target);
     }
 
     /// <summary>
@@ -997,7 +1011,7 @@ public partial class Monster
             tempList = new List<Skills>(AllSkills); //兜底：用所有技能
             takeCount = Math.Min(n, tempList.Count);
         }
-        //随机取技能（和原逻辑一致）
+        //随机取技能
         var randomSkills = tempList.OrderBy(skill => UnityEngine.Random.value).Take(takeCount).ToList();
         return randomSkills;
     }

@@ -11,6 +11,7 @@ public class SimpleMonsterInfo : MonoBehaviour
     public TMP_Text AliveTips;
     public Slider shield;
     public Slider health;
+    public Slider magic;
 
     public Monster monster;
 
@@ -19,7 +20,7 @@ public class SimpleMonsterInfo : MonoBehaviour
     {
         if (monster == null) return;
         if (!monster.isAlive)
-            AliveTips.text = "X";
+            AliveTips.text = "×";
         else
         {
             AliveTips.text = "";
@@ -31,24 +32,25 @@ public class SimpleMonsterInfo : MonoBehaviour
 
         shield.value = monster.shield / monster.maxHealth;
         health.value = monster.health / monster.maxHealth;
+        magic.value = monster.magic / monster.maxMagic;
     }
 
     public void SetMonster(Monster m)
     {
         if (m == null || m == Attacker.Instance) return;
         monster = m;
-        switch(monster.monsterType)
+        monsterImage.sprite = monster.monsterType switch
         {
-            case MonsterType.IceSlime:
-                monsterImage.sprite = Resources.Load<Sprite>("TR/Spiked_Ice_Slime");
-                break;
-            case MonsterType.IceElemental:
-                monsterImage.sprite = Resources.Load<Sprite>("TR/Ice_Elemental"); 
-                break;
-            case MonsterType.SnowMan:
-                monsterImage.sprite = Resources.Load<Sprite>("TR/SnowMan");
-                break;
-        }
+            MonsterType.IceSlime => Resources.Load<Sprite>("TR/Spiked_Ice_Slime"),
+            MonsterType.IceElemental => Resources.Load<Sprite>("TR/Ice_Elemental"),
+            MonsterType.SnowMan => Resources.Load<Sprite>("TR/SnowMan"),
+            MonsterType.GoblinAxeman => Resources.Load<Sprite>("TR/Goblin_Axeman"),
+            MonsterType.Hellhound => Resources.Load<Sprite>("TR/Hellhound"),
+            MonsterType.LavaSlime => Resources.Load<Sprite>("TR/LavaSlime"),
+
+            MonsterType.MourningWood => Resources.Load<Sprite>("TR/Mourning_Wood"),
+            _ => Resources.Load<Sprite>("TR/none")
+        };
         if (monsterImage != null)
         {
             monsterImage.SetNativeSize();

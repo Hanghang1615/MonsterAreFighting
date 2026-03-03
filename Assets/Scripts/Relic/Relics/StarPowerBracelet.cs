@@ -9,11 +9,10 @@ public class StarPowerBracelet : Relic
 
     public override string description => $"增加持有者的{addMaxMagic}最大魔力值和{addReMagic}魔力恢复";
 
-    public StarPowerBracelet() : base(price: 5, Rarity.Green)
+    public StarPowerBracelet() : base(price: 10, Rarity.Blue)
     {
         relicName = "星力手环";
         relicTypeNmae = Relics.StarPowerBracelet;
-        factions.Add(Faction.None);
     }
 
     protected override void SubscribeToOwnerEvents()

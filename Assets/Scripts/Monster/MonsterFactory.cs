@@ -30,6 +30,11 @@ public static class MonsterFactory
             MonsterType.IceSlime => new IceSlime(),
             MonsterType.IceElemental => new IceElemental(),
             MonsterType.SnowMan => new SnowMan(),
+            MonsterType.GoblinAxeman => new GoblinAxeman(),
+            MonsterType.Hellhound => new Hellhound(),
+            MonsterType.LavaSlime => new LavaSlime(),
+
+            MonsterType.MourningWood => new MourningWood(),
             _ => null
         };
 
@@ -47,7 +52,8 @@ public static class MonsterFactory
         var allMonsters = new List<MonsterType>();
         foreach (MonsterType monster in Enum.GetValues(typeof(MonsterType)))
         {
-            if(monster == MonsterType.NONE) continue; // 跳过NONE类型
+            if(monster == MonsterType.NONE || monster == MonsterType.MourningWood) 
+                continue; // 跳过NONE和BOSS类型
             allMonsters.Add(monster);
         }
         return allMonsters;

@@ -8,11 +8,10 @@ public class MagmaStone : Relic
     public override string description =>
         "使敌方所有魔物的着火Debuff衰减规则调整为[等级减少1/3]\n";
 
-    public MagmaStone() : base(price: 20, Rarity.Gold)
+    public MagmaStone() : base(price: 10, Rarity.Blue)
     {
         relicName = "岩浆石";
         relicTypeNmae = Relics.MagmaStone;
-        factions.Add(Faction.Fire);
     }
 
     protected override void SubscribeToOwnerEvents()

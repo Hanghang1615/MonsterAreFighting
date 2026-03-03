@@ -8,14 +8,13 @@ public class IceSlime : Monster
     {
         mName = "冰冻史莱姆";
         description = "水系、冻伤、治疗";
-        monsterType = MonsterType.SnowMan;
+        monsterType = MonsterType.IceSlime;
         weaknesses.Add(DamageType.Dirt);
         resistances.Add(DamageType.Wind);
 
         SetInfos(maxHP: 200, maxMG: 90, reMG: 45, atk: 50, def: 50, rlf: 0.2f, cur: 50);
 
         health = maxHealth.ValueI();
-        AddSkill(Skills.NormalAttack);
         AddSkill(Skills.FrozenSlimeSkill);
         AddSkill(Skills.SlimeInfection_Passive);
 

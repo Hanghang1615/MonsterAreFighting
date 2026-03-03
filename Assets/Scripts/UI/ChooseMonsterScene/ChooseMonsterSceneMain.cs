@@ -311,6 +311,7 @@ public class ChooseMonsterSceneMain : MonoBehaviour
         {
             GameData.AllMonsterList.Remove(currentMonster.monsterType);
             GameData.playerTeam.AddMonster(currentMonster);
+            currentMonster.Init();
 
             ConfirmButton.gameObject.SetActive(false);
             NoChooseButton.gameObject.SetActive(false);
@@ -386,13 +387,42 @@ public class ChooseMonsterSceneMain : MonoBehaviour
     {
         if(GameData.playerTeam.monsterList.Count < 2)
         {
-            SceneManager.LoadScene("ChooseMonsterScene");
+            //SceneManager.LoadScene("ChooseMonsterScene");
+            StartCoroutine(UpgradeThenSwitchScene());
         }
         else
         {
             SceneManager.LoadScene("LevelMapScene");
         }
             
+    }
+
+    // 新增协程：先升级再切换场景
+    private IEnumerator UpgradeThenSwitchScene()
+    {
+        // 给玩家队伍所有魔物经验+1
+        foreach (var monster in GameData.playerTeam.monsterList)
+        {
+            if (monster != null)
+            {
+                monster.exp += 1; // 经验+1
+            }
+        }
+
+        // 打开升级页面
+        selfView.SetActive(false);
+        LevelUpView levelUpView = LevelUpBook.GetComponent<LevelUpView>();
+        levelUpView.Init(GameData.playerTeam.monsterList);
+        LevelUpBook.SetActive(true);
+
+        // 等待升级页面关闭
+        while (LevelUpBook.activeSelf)
+        {
+            yield return null;
+        }
+
+        // 升级页面关闭后，切换到选怪场景
+        SceneManager.LoadScene("ChooseMonsterScene");
     }
 
     public void LevelUpClose()

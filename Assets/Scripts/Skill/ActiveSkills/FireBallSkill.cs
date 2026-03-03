@@ -23,6 +23,7 @@ public class FireBallSkill : Skill, IActiveSkill<Monster>
         skillTypeName = Skills.FireBallSkill;
         factions.Add(Faction.Atk);
         factions.Add(Faction.Fire);
+        factions.Add(Faction.Burn);
     }
 
     /// <summary>

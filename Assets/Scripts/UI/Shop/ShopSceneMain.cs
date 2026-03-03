@@ -39,7 +39,7 @@ public class ShopSceneMain : MonoBehaviour
     public skillItem currentSkillItem;
     public PackageViewCotrol packageViewCotrol;
     public int refreshPrice = 2;//刷新价格
-    public int skillRefreshPrice = 5;//技能刷新价格
+    public int skillRefreshPrice = 4;//技能刷新价格
     bool isSkillLevelUp = false;//是否为技能升级商店
     bool first = true;//是否为第一次进入技能升级商店
 
@@ -272,6 +272,7 @@ public class ShopSceneMain : MonoBehaviour
         packageViewCotrol.CreatMonsterNames(GameData.playerTeam.monsterList);
         packageViewCotrol.currentMonster = null;
         packageViewCotrol.ButtonOnclick(NeedChange: false);
+        packageViewCotrol.CoinText.text = $"金币:{GameData.coin}";
     }
 
     public void InfoButtonOnClick()
@@ -402,12 +403,7 @@ public class ShopSceneMain : MonoBehaviour
         currentSkillItem.alreadyBuy = true;
         currentSkillItem.alreadyText.gameObject.SetActive(true);
         skillDescriptionText.text = currentSkill.description;
-        currentSkillItem.levelUpPrice = currentSkill.skillLevel switch
-        {
-            1 => (int)(currentSkill.price * 1.5),
-            2 => currentSkill.price * 2,
-            _ => currentSkillItem.levelUpPrice
-        };
+        currentSkillItem.levelUpPrice = currentSkill.price;
         priceText.text = $"价格:{currentSkillItem.levelUpPrice}";
         currentSkillItem = null;
     }
@@ -431,12 +427,7 @@ public class ShopSceneMain : MonoBehaviour
             if ( skillItems[i].alreadyBuy) continue;
             Skill tempSkill = randSkills[i];
             skillItem tempSkillItem = skillItems[i];
-            tempSkillItem.levelUpPrice = tempSkill.skillLevel switch
-            {
-                1 => (int)(tempSkill.price * 1.5),
-                2 => tempSkill.price * 2,
-                _ => tempSkillItem.levelUpPrice
-            };
+            tempSkillItem.levelUpPrice = tempSkill.price;
             skillItems[i].skill = tempSkill;
             skillItems[i].nameText.text = tempSkill.skillName;
             skillItems[i].button.onClick.RemoveAllListeners();

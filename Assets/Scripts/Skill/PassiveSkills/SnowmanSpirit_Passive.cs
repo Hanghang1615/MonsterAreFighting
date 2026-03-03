@@ -4,12 +4,13 @@ using UnityEngine;
 public class SnowmanSpirit_Passive : Skill, IPassiveSkill
 {
     readonly int[] freezeMaxAdd = { 1, 2, 2 };
-    readonly int[] energyAdd = { 2, 2, 3 };
+    readonly int[] energyAdd = { 3, 4, 5 };
 
     public override string description =>
         "【被动】获得老化能力（每回合增加一层老化）\n" +
         "战斗开始时，使敌方魔物的冻结Debuff最大等级+" + $"{freezeMaxAdd[skillLevel - 1]}\n" +
         "每叠加2层老化时，获得" + $"{energyAdd[skillLevel - 1]}层能量buff\n" +
+        $"该魔物自带2点经验值\n" +
         $"当前等级：{skillLevel}|无法主动释放";
 
     public SnowmanSpirit_Passive(Monster owner, int skillLevel = 1)

@@ -6,6 +6,7 @@ using Unity.VisualScripting;
 using UnityEditor.Experimental.GraphView;
 using UnityEditor.UIElements;
 using UnityEngine;
+using UnityEngine.PlayerLoop;
 using UnityEngine.SceneManagement;
 using UnityEngine.Timeline;
 using UnityEngine.UI;
@@ -15,6 +16,9 @@ using static UnityEngine.GraphicsBuffer;
 public class BattleSceneMain1 : MonoBehaviour
 {
     private bool onClick = false;
+    private bool Win_OnlyTest = false;//胜利测试开关,开启后直接获胜
+
+    private bool ChooseEnemyTeamLock = false;//选择敌方队伍锁，开启后无法选择敌方队伍
 
     public BattleState state;//战斗状态
     public BattlePageInUI currentPage;//当前页面
@@ -60,154 +64,235 @@ public class BattleSceneMain1 : MonoBehaviour
     public GameObject ChoosePlayerTeam;//选择我方队伍按钮
 
     public TMP_Text comboValue;//连击数文本
+    public TMP_Text roundNumberValue;//回合数文本
+    int roundNumber = 1;//当前回合数
 
     public LevelUpView levelUpView;//升级界面控制
     public GameObject levelUpBook;//升级界面
 
+    public GameObject GameOverView;//失败界面
+    public GameObject VictoryView;//胜利界面
+
+    public GameObject OnlyTestButtonGO;//作弊按钮
+    bool isGameOver = false;//是否游戏结束
+
     void Start()
     {
+        OnlyTestButtonGO.SetActive(GameData.OnlyTestMode);
         foreach (var monster in GameData.playerTeam.monsterList)
         {
             monster.isPlayer = true;
         }
-        Test_InitializeMonsters();
+        isGameOver = false;
+        InitializeMonsters();
         GenerateSimpleInfoUI();
         MonsterInfoPage.SetActive(false);
         HideAll();
-        AddTests();
+        //AddTests();
 
         battleCoroutine = StartCoroutine(BattleFlowCoroutine());
     }
 
     void Update()
     {
-        //仅玩家怪物且存活时可使用技能
-        if (Input.GetKeyDown(KeyCode.F) && state == BattleState.ChooseSkill && currentPage == BattlePageInUI.Skill && viewMonster != null && viewMonster.isPlayer && viewMonster.isAlive)
+        if(!isGameOver)
         {
-            UsingSkillButtonOnClick();
-        }
-        if (Input.GetKeyDown(KeyCode.Escape) && state == BattleState.ChooseTarget)
-        {
-            CancelSkillSelection();
-        }
-
-        if (viewMonster != null)
-        {
-            if (Input.GetKeyDown(KeyCode.R))
+            //仅玩家怪物且存活时可使用技能
+            if (Input.GetKeyDown(KeyCode.F) && state == BattleState.ChooseSkill && currentPage == BattlePageInUI.Skill && viewMonster != null && viewMonster.isPlayer && viewMonster.isAlive)
             {
-                switch (currentPage)
+                UsingSkillButtonOnClick();
+            }
+            if (Input.GetKeyDown(KeyCode.Escape) && state == BattleState.ChooseTarget)
+            {
+                CancelSkillSelection();
+            }
+
+            if (viewMonster != null)
+            {
+                if (Input.GetKeyDown(KeyCode.R))
                 {
-                    case BattlePageInUI.Skill:
-                        Skill_Q();
-                        break;
-                    case BattlePageInUI.Relic:
-                        Relic_W();
-                        break;
-                    case BattlePageInUI.Buff:
-                        Buff_E();
-                        break;
+                    switch (currentPage)
+                    {
+                        case BattlePageInUI.Skill:
+                            Skill_Q();
+                            break;
+                        case BattlePageInUI.Relic:
+                            Relic_W();
+                            break;
+                        case BattlePageInUI.Buff:
+                            Buff_E();
+                            break;
+                    }
+                }
+
+                if (Input.GetKeyDown(KeyCode.Q))
+                {
+                    Skill_Q();
+                }
+                else if (Input.GetKeyDown(KeyCode.W))
+                {
+                    Relic_W();
+                }
+                else if (Input.GetKeyDown(KeyCode.E))
+                {
+                    Buff_E();
                 }
             }
+            // 实时检查战斗结束（处理技能/DEBUFF导致的即时死亡）
+            if (state != BattleState.Victory && state != BattleState.Failure)
+            {
+                CheckBattleEndCondition();
+            }
+        }
 
-            if (Input.GetKeyDown(KeyCode.Q))
-            {
-                Skill_Q();
-            }
-            else if (Input.GetKeyDown(KeyCode.W))
-            {
-                Relic_W();
-            }
-            else if (Input.GetKeyDown(KeyCode.E))
-            {
-                Buff_E();
-            }
-        }
-        // 实时检查战斗结束（处理技能/DEBUFF导致的即时死亡）
-        if (state != BattleState.Victory && state != BattleState.Failure)
-        {
-            CheckBattleEndCondition();
-        }
 
     }
     private void AddTests()
     {
-        /*
-        GameData.playerTeam.monsterList[0].resistances.Add(DamageType.Fire);
-        GameData.playerTeam.monsterList[0].resistances.Add(DamageType.Physical);
-        GameData.playerTeam.monsterList[0].AddBuff(null, BuffType.Fire, 4);
-        GameData.playerTeam.monsterList[0].AddRelic(RelicFactory.CreateRelic(Relics.FrostySnowflake));
-        BatchExecutor.Execute(skill => GameData.playerTeam.monsterList[0].AddSkill(skill),
-            Skills.IceBoltSkill, Skills.IceBoltSkill,
-            Skills.IceScorchSkill, Skills.IceScorchSkill, Skills.IceScorchSkill,
-            Skills.MoreFreezing_Passive,
-            Skills.MoreFrostbite_Passive, Skills.MoreFrostbite_Passive
-        );
-        BatchExecutor.Execute(skill => GameData.playerTeam.monsterList[1].AddSkill(skill),
-            Skills.FrostEssenceHealSkill, Skills.FrostEssenceHealSkill, Skills.FrostEssenceHealSkill,
-            Skills.RegenHealSkill, Skills.RegenHealSkill,
-            Skills.CritHeal_Passive, Skills.CritHeal_Passive, Skills.CritHeal_Passive,
-            Skills.HealSurplus_Passive,
-            Skills.IceShieldSkill,
-            Skills.IceBoltSkill,
-            Skills.LifeReverseSkill, Skills.LifeReverseSkill,
-            Skills.RegenSpread_Passive, Skills.RegenSpread_Passive, Skills.RegenSpread_Passive
-        );
-        BatchExecutor.Execute(skill => GameData.playerTeam.monsterList[2].AddSkill(skill),
-            Skills.IceStormSkill, Skills.IceStormSkill,
-            Skills.IceSpikeSkill, Skills.IceSpikeSkill,
-            Skills.IceBoltSkill,
-            Skills.RegenHealSkill, Skills.RegenHealSkill,
-            Skills.LifeReverseSkill, Skills.LifeReverseSkill,
-            Skills.PowerfulFreeze_Passive, Skills.PowerfulFreeze_Passive
-        );
-
-
-        BatchExecutor.Execute(skill => EnemyMonsterList[0].AddSkill(skill),
-            Skills.IceBoltSkill, Skills.IceBoltSkill
-        );
-        BatchExecutor.Execute(skill => EnemyMonsterList[1].AddSkill(skill),
-            Skills.IceBoltSkill, Skills.IceBoltSkill
-        );
-        BatchExecutor.Execute(skill => EnemyMonsterList[2].AddSkill(skill),
-            Skills.IceBoltSkill, Skills.IceBoltSkill
-        );
-
-        enemyTeam.ExecuteForAllMonsters(m =>
-        {
-            m.maxHealth.baseValue = 100;
-            m.health = 100;
-        });
-        */
+        
     }
-    private void Test_InitializeMonsters()
+    private void InitializeMonsters()
     {
-        /*
-        Monster m4 = new Monster("怪物E4");
-        Monster m5 = new Monster("怪物E5");
-        Monster m6 = new Monster("怪物E6");
-        enemyTeam = new Team(m4, m5, m6);
-        GameData.playerTeam.Init();
-        enemyTeam.Init();
-        enemyTeam.ExecuteForAllMonsters((m) =>
+        if (!GameData.nextLevelisBoos)
         {
-            m.maxHealth.baseValue = 400;
-            m.health = 400;
-        });
-        GameData.playerTeam.other = enemyTeam;
-        enemyTeam.other = GameData.playerTeam;
-        GameData.playerTeam.ExecuteForAllMonsters((m) =>
+            EnemyMonsterList = GameData.GetRandomEnemys(GameData.playerTeam.monsterList.Count, 0);
+            enemyTeam = new Team(EnemyMonsterList.ToArray());
+        }
+        else
         {
-            m.isPlayer = true;
-        });
-        BatchExecutor.Execute(EnemyMonsterList.Add, m4, m5, m6);
-        */
-        EnemyMonsterList = GameData.GetRandomEnemys(GameData.playerTeam.monsterList.Count, 0);
-        enemyTeam = new Team(EnemyMonsterList.ToArray());
+            //Boss关卡：
+            EnemyMonsterList = new();
+            EnemyMonsterList.Add(MonsterFactory.CreateMonster(MonsterType.MourningWood));
+            enemyTeam = new Team(EnemyMonsterList.ToArray());
+        }
+
+
         GameData.playerTeam.other = enemyTeam;
         enemyTeam.other = GameData.playerTeam;
 
         GameData.playerTeam.Init();
         enemyTeam.Init();
+
+        if(!GameData.nextLevelisBoos)
+        {
+            switch (GameData.CurrentFloor)
+            {
+                case 1://第一层
+                       //什么都不做
+                    break;
+                case 2://第二层
+                    switch (GameData.gameMode)
+                    {
+                        case GameMode.Normal:
+                            //每个敌人多获取1个随机可用技能
+                            enemyTeam.ExecuteForAllMonsters(enemy =>
+                            {
+                                List<Skills> skills = enemy.GetRandomSkills(1);
+                                enemy.AddSkill(skills[0]);
+                            });
+                            break;
+                        case GameMode.Hard:
+                            //每个敌人多获取2个随机可用技能
+                            enemyTeam.ExecuteForAllMonsters(enemy =>
+                            {
+                                List<Skills> skills = enemy.GetRandomSkills(2);
+                                enemy.AddSkill(skills[0]);
+                                enemy.AddSkill(skills[1]);
+                            });
+                            break;
+                        case GameMode.NIGHTMARE:
+                            //每个敌人多获取2个随机可用技能，且其中一个技能是2级
+                            enemyTeam.ExecuteForAllMonsters(enemy =>
+                            {
+                                List<Skills> skills = enemy.GetRandomSkills(2);
+                                enemy.AddSkill(skills[0], 2);
+                                enemy.AddSkill(skills[1]);
+                            });
+                            break;
+                    }
+                    break;
+                default://第三层
+                    switch (GameData.gameMode)
+                    {
+                        case GameMode.Normal:
+                            //每个敌人多获取2个随机可用技能
+                            enemyTeam.ExecuteForAllMonsters(enemy =>
+                            {
+                                List<Skills> skills = enemy.GetRandomSkills(2);
+                                enemy.AddSkill(skills[0]);
+                                enemy.AddSkill(skills[1]);
+                            });
+                            break;
+                        case GameMode.Hard:
+                            //每个敌人多获取2个随机可用技能，且其中一个技能是2级
+                            enemyTeam.ExecuteForAllMonsters(enemy =>
+                            {
+                                List<Skills> skills = enemy.GetRandomSkills(2);
+                                enemy.AddSkill(skills[0], 2);
+                                enemy.AddSkill(skills[1]);
+                            });
+                            break;
+                        case GameMode.NIGHTMARE:
+                            //每个敌人多获取3个随机可用技能，且其中2个技能是2级
+                            enemyTeam.ExecuteForAllMonsters(enemy =>
+                            {
+                                List<Skills> skills = enemy.GetRandomSkills(3);
+                                enemy.AddSkill(skills[0], 2);
+                                enemy.AddSkill(skills[1], 2);
+                                enemy.AddSkill(skills[2]);
+                            });
+                            break;
+                    }
+                    break;
+            }
+            float HPRate = -0.2f;
+            string temKey = "key";
+            enemyTeam.ExecuteForAllMonsters(enemy =>
+            {
+                switch (GameData.gameMode)
+                {
+                    case GameMode.Normal:
+                        enemy.maxHealth.AddAdditive(temKey, AdditiveType.Multi, HPRate + 0.04f * LevelMapSceneMain.LevelIndex);
+                        enemy.health = enemy.maxHealth.ValueI();
+                        break;
+                    case GameMode.Hard:
+                        enemy.maxHealth.AddAdditive(temKey, AdditiveType.Multi, HPRate + 0.1f + 0.05f * LevelMapSceneMain.LevelIndex);
+                        enemy.health = enemy.maxHealth.ValueI();
+                        break;
+                    case GameMode.NIGHTMARE:
+                        enemy.maxHealth.AddAdditive(temKey, AdditiveType.Multi, HPRate + 0.2f + 0.05f * LevelMapSceneMain.LevelIndex);
+                        enemy.health = enemy.maxHealth.ValueI();
+                        enemy.attack.AddAdditive(temKey, AdditiveType.PreAdd, LevelMapSceneMain.LevelIndex - 1);
+                        break;
+                }
+            });
+        }
+        else
+        {
+            //Boss关卡：
+            string temKey = "key";
+            enemyTeam.ExecuteForAllMonsters(enemy =>
+            {
+                switch (GameData.gameMode)
+                {
+                    case GameMode.Normal:
+                        //什么都不做
+                        break;
+                    case GameMode.Hard:
+                        //Boss血量增加100
+                        enemy.maxHealth.AddAdditive(temKey, AdditiveType.PostAdd, 100);
+                        enemy.health = enemy.maxHealth.ValueI();
+                        enemy.attack.AddAdditive(temKey, AdditiveType.PreAdd, 5);
+                        break;
+                    case GameMode.NIGHTMARE:
+                        //Boss血量增加200，攻击增加10
+                        enemy.maxHealth.AddAdditive(temKey, AdditiveType.PostAdd, 200);
+                        enemy.health = enemy.maxHealth.ValueI();
+                        enemy.attack.AddAdditive(temKey, AdditiveType.PreAdd, 10);
+                        break;
+                }
+            });
+        }
     }
 
     private void HideAll()
@@ -223,6 +308,8 @@ public class BattleSceneMain1 : MonoBehaviour
         relicButton.anchoredPosition = new Vector2(123f, relicButton.anchoredPosition.y);
         buffButton.localScale = Vector3.one;
         buffButton.anchoredPosition = new Vector2(123f, buffButton.anchoredPosition.y);
+        GameOverView.SetActive(false);
+        VictoryView.SetActive(false);
     }
 
     private void GenerateSimpleInfoUI()
@@ -340,60 +427,175 @@ public class BattleSceneMain1 : MonoBehaviour
         GameData.playerTeam.BattleStart();
         enemyTeam.BattleStart();
         TipsManager.Instance.ShowTips("-战斗开始-");
+        roundNumber = 1;
+        roundNumberValue.text = $"{roundNumber}";
         yield return new WaitForSeconds(2f);
 
-        // 回合循环
-        while (true)
+        bool playerFirst = GameData.gameMode switch
         {
-            // ========== 玩家回合 ==========
-            state = BattleState.ChooseSkill;
-            TipsManager.Instance.ShowTips("-玩家回合开始-");
-            UseSkillButton.interactable = true;
-            GameData.playerTeam.RoundStart();
-            comboValue.text = $"{GameData.playerTeam.combo}";
-            if (CheckBattleEndCondition()) yield break; // 检查是否全灭
+            GameMode.Normal => true,                                // 普通模式玩家先手
+            GameMode.Hard => UnityEngine.Random.value > 0.2,        // 困难模式80%玩家先手，20%敌人先手
+            GameMode.NIGHTMARE => UnityEngine.Random.value > 0.5,   // 噩梦模式50%玩家先手，50%敌人先手
+            _ => true
+        };
 
-            // 等待玩家所有魔物行动完毕（已攻击/死亡）
-            yield return new WaitUntil(() =>
-                GameData.playerTeam.AllIsAlreadyAttacked() || CheckBattleEndCondition()
-            );
-
-            if (CheckBattleEndCondition()) yield break;
-
-            // 玩家回合结束
-            TipsManager.Instance.ShowTips("-玩家回合结束-");
-            GameData.playerTeam.RoundEnd();
-            yield return new WaitForSeconds(2f);
-
-            // ========== 敌人回合 ==========
-            state = BattleState.EnemyTurn;
-            TipsManager.Instance.ShowTips("-敌人回合开始-");
-            UseSkillButton.interactable = false; // 敌方回合禁用使用技能按钮
-            enemyTeam.RoundStart();
-
-            if (CheckBattleEndCondition()) yield break;
-
-            // 敌人AI行动
-            int enemyNumber = enemyTeam.AliveMonsterCount;
-            for (int i = 0; i < enemyNumber * 2; i++)
+        if(GameData.nextLevelisBoos) playerFirst = true;            // Boss关卡强制玩家先手
+        playerFirst = true;
+        if (playerFirst)
+        {
+            // 回合循环
+            while (true)
             {
+                // ========== 玩家回合 ==========
+                state = BattleState.ChooseSkill;
+                TipsManager.Instance.ShowTips("-玩家回合开始-");
+                UseSkillButton.interactable = true;
+                GameData.playerTeam.RoundStart();
+                comboValue.text = $"{GameData.playerTeam.combo}";
+                if (CheckBattleEndCondition()) yield break; // 检查是否全灭
 
-                yield return new WaitForSeconds(2.5f);
-                yield return EnemyRandomAction();
+                if (roundNumber >= 15)
+                {
+                    GameData.playerTeam.ExecuteForAllMonsters(m => m.attack.AddAdditive("RoundLimit", AdditiveType.Multi, 0.1f));
+                }
+
+                // 等待玩家所有魔物行动完毕（已攻击/死亡）
+                yield return new WaitUntil(() =>
+                    GameData.playerTeam.AllIsAlreadyAttacked() || CheckBattleEndCondition()
+                );
+
+                if (CheckBattleEndCondition()) yield break;
+
+                // 玩家回合结束
+                TipsManager.Instance.ShowTips("-玩家回合结束-");
+                GameData.playerTeam.RoundEnd();
+                yield return new WaitForSeconds(2f);
+
+                // ========== 敌人回合 ==========
+                state = BattleState.EnemyTurn;
+                TipsManager.Instance.ShowTips("-敌人回合开始-");
+                UseSkillButton.interactable = false; // 敌方回合禁用使用技能按钮
+                enemyTeam.RoundStart();
+
+                if (CheckBattleEndCondition()) yield break;
+
+                if (roundNumber >= 15)
+                {
+                    enemyTeam.ExecuteForAllMonsters(m => m.attack.AddAdditive("RoundLimit", AdditiveType.Multi, 0.1f));
+                }
+
+                // 敌人AI行动
+                if (!GameData.nextLevelisBoos)
+                {
+                    int enemyNumber = enemyTeam.AliveMonsterCount;
+                    for (int i = 0; i < enemyNumber * 2; i++)
+                    {
+
+                        yield return new WaitForSeconds(2f);
+                        yield return EnemyRandomAction();
+                    }
+                }
+                else
+                {
+                    //Boss关卡：
+                    yield return BossRandomAction();
+                }
+
+                // 等待敌人全部行动完毕
+                yield return new WaitUntil(() =>
+                    enemyTeam.AllIsAlreadyAttacked() || CheckBattleEndCondition()
+                );
+
+                if (CheckBattleEndCondition()) yield break;
+
+                // 敌人回合结束
+                TipsManager.Instance.ShowTips("-敌人回合结束-");
+                enemyTeam.RoundEnd();
+
+                roundNumber++;
+                roundNumberValue.text = $"{roundNumber}";
+
+                yield return new WaitForSeconds(0.8f);
             }
-
-            // 等待敌人全部行动完毕
-            yield return new WaitUntil(() =>
-                enemyTeam.AllIsAlreadyAttacked() || CheckBattleEndCondition()
-            );
-
-            if (CheckBattleEndCondition()) yield break;
-
-            // 敌人回合结束
-            TipsManager.Instance.ShowTips("-敌人回合结束-");
-            enemyTeam.RoundEnd();
-            yield return new WaitForSeconds(1f);
         }
+        else
+        {
+            // 回合循环
+            while (true)
+            {
+                // ========== 敌人回合 ==========
+                state = BattleState.EnemyTurn;
+                TipsManager.Instance.ShowTips("-敌人回合开始-");
+                UseSkillButton.interactable = false; // 敌方回合禁用使用技能按钮
+                enemyTeam.RoundStart();
+
+                if (CheckBattleEndCondition()) yield break;
+
+                if (roundNumber >= 15)
+                {
+                    enemyTeam.ExecuteForAllMonsters(m => m.attack.AddAdditive("RoundLimit", AdditiveType.Multi, 0.1f));
+                }
+
+                // 敌人AI行动
+                if (!GameData.nextLevelisBoos)
+                {
+                    int enemyNumber = enemyTeam.AliveMonsterCount;
+                    for (int i = 0; i < enemyNumber * 2; i++)
+                    {
+
+                        yield return new WaitForSeconds(2f);
+                        yield return EnemyRandomAction();
+                    }
+                }
+                else
+                {
+                    //Boss关卡：
+                    yield return BossRandomAction();
+                }
+
+                // 等待敌人全部行动完毕
+                yield return new WaitUntil(() =>
+                    enemyTeam.AllIsAlreadyAttacked() || CheckBattleEndCondition()
+                );
+
+                if (CheckBattleEndCondition()) yield break;
+
+                // 敌人回合结束
+                TipsManager.Instance.ShowTips("-敌人回合结束-");
+                enemyTeam.RoundEnd();
+
+                yield return new WaitForSeconds(0.8f);
+
+                // ========== 玩家回合 ==========
+                state = BattleState.ChooseSkill;
+                TipsManager.Instance.ShowTips("-玩家回合开始-");
+                UseSkillButton.interactable = true;
+                GameData.playerTeam.RoundStart();
+                comboValue.text = $"{GameData.playerTeam.combo}";
+                if (CheckBattleEndCondition()) yield break; // 检查是否全灭
+
+                if (roundNumber >= 15)
+                {
+                    GameData.playerTeam.ExecuteForAllMonsters(m => m.attack.AddAdditive("RoundLimit", AdditiveType.Multi, 0.1f));
+                }
+
+                // 等待玩家所有魔物行动完毕（已攻击/死亡）
+                yield return new WaitUntil(() =>
+                    GameData.playerTeam.AllIsAlreadyAttacked() || CheckBattleEndCondition()
+                );
+
+                if (CheckBattleEndCondition()) yield break;
+
+                // 玩家回合结束
+                TipsManager.Instance.ShowTips("-玩家回合结束-");
+                GameData.playerTeam.RoundEnd();
+
+                roundNumber++;
+                roundNumberValue.text = $"{roundNumber}";
+                yield return new WaitForSeconds(2f);
+            }
+        }
+            
     }
 
     public void Skill_Q()
@@ -453,6 +655,7 @@ public class BattleSceneMain1 : MonoBehaviour
     /// </summary>
     private IEnumerator EnemyRandomAction(Skill usableSkill = null)
     {
+
         // 1. 获取敌方随机未行动的存活攻击者
         Monster attacker = enemyTeam.GetRandomAliveUnattackedMonster();
         if (attacker == null)
@@ -480,20 +683,32 @@ public class BattleSceneMain1 : MonoBehaviour
 
                     Monster target;
                     float attackRate = UnityEngine.Random.value;
-                    if (attackRate < 0.5f)
+                    if (GameData.gameMode == GameMode.NIGHTMARE)
                     {
-                        // 50%概率：攻击玩家方血量最低者（按血量百分比排序）
-                        target = playerAliveMonsters
-                            .OrderBy(m => (float)m.health / m.maxHealth.ValueI())
-                            .First();
-                        actionTip = $"{attacker.mName} 对 {target.mName} 使用了【{usableSkill.skillName}】！";
+                        if (attackRate < 0.5f)
+                        {
+                            // 50%概率：攻击玩家方血量最低者（按血量百分比排序）
+                            target = playerAliveMonsters
+                                .OrderBy(m => (float)m.health / m.maxHealth.ValueI())
+                                .First();
+                            actionTip = $"{attacker.mName} 对 {target.mName} 使用了【{usableSkill.skillName}】！";
+                        }
+                        else
+                        {
+                            // 50%概率：随机攻击玩家方存活目标
+                            target = GameData.playerTeam.GetRandomMonster();
+                            actionTip = $"{attacker.mName} 对 {target.mName} 使用了【{usableSkill.skillName}】！";
+                        }
                     }
                     else
                     {
-                        // 50%概率：随机攻击玩家方存活目标
+                        // 普通/困难模式：直接随机攻击玩家方存活目标
                         target = GameData.playerTeam.GetRandomMonster();
                         actionTip = $"{attacker.mName} 对 {target.mName} 使用了【{usableSkill.skillName}】！";
                     }
+
+
+
                     yield return MoveTo(monsterGameObject[attacker], monsterPosition[target]);
                     actionSuccess = attacker.UseSkill(usableSkill.skillTypeName, target);
                     yield return MoveTo(monsterGameObject[attacker], monsterPosition[attacker]);
@@ -621,7 +836,7 @@ public class BattleSceneMain1 : MonoBehaviour
                     // 需切换技能时，重新执行一次基础攻击行动
                     if (needSwitchSkill)
                     {
-                        EnemyRandomAction(attacker.SkillList.Find(s => s.skillTypeName == Skills.NormalAttack));
+                        yield return EnemyRandomAction(attacker.SkillList.Find(s => s.skillTypeName == Skills.NormalAttack));
                         yield break;
                     }
 
@@ -662,7 +877,168 @@ public class BattleSceneMain1 : MonoBehaviour
         {
             TipsManager.Instance.ShowTips(actionTip);
         }
+
     }
+
+    /// <summary>
+    /// Boss行动：（目前只有哀悼之木一个Boss）
+    /// </summary>
+    /// <param name="usableSkill">需要重新选择时重新选择普通攻击</param>
+    /// <returns></returns>
+    private IEnumerator BossRandomAction(Skill usableSkill = null)
+    {
+        /*
+        哀悼之木有4个技能：
+        ThornWitheredRootSkill,//荆棘枯根
+        ScorchedWoodBlazeSkill,//焦木焚焰
+        WitheringBreathSkill,//枯萎吐息
+        WitheredTreeRebirthSkill,//枯树再生（两回合冷却）
+        在生命值大于50%时，在奇数回合先用枯萎吐息，随后在荆棘枯根和焦木焚焰中随机选择一个使用；
+        在生命值小于等于50%时，先用枯树再生，随后在荆棘枯根和焦木焚焰中随机选择一个使用。
+        其中，如果使用了枯树再生且没有过2回合，则不会使用枯树再生技能
+        此时再看是否满足奇数回合去使用枯萎吐息（随后也是在荆棘枯根和焦木焚焰中随机选择一个使用）
+        如果都不满足就是随机先后使用荆棘枯根和焦木焚焰
+        生命值大于50%时，偶数回合也是随机先后使用荆棘枯根和焦木焚焰
+        */
+        // 1. 获取存活的哀悼之木Boss
+        Monster boss = enemyTeam.GetRandomMonster(needAlive: true);
+        if (boss == null || boss.monsterType != MonsterType.MourningWood || !boss.isAlive)
+        {
+            Debug.Log("未找到存活的哀悼之木Boss！");
+            yield break;
+        }
+
+        // 2. 定义哀悼之木专属技能枚举，获取技能实例（避免配置错误）
+        var skillThorn = boss.SkillList.Find(s => s.skillTypeName == Skills.ThornWitheredRootSkill);
+        var skillFire = boss.SkillList.Find(s => s.skillTypeName == Skills.ScorchedWoodBlazeSkill);
+        var skillBreath = boss.SkillList.Find(s => s.skillTypeName == Skills.WitheringBreathSkill);
+        var skillRebirth = boss.SkillList.Find(s => s.skillTypeName == Skills.WitheredTreeRebirthSkill);
+        var normalAttack = boss.SkillList.Find(s => s.skillTypeName == Skills.NormalAttack);
+
+        // 核心单体技能校验，无则执行基础攻击兜底
+        if (skillThorn == null || skillFire == null || normalAttack == null)
+        {
+            Debug.LogError("哀悼之木未学会核心单体技能，执行基础攻击！");
+            yield return EnemyRandomAction(normalAttack);
+            yield break;
+        }
+
+        // 3. 枯树再生冷却跟踪
+        int rebirthCD = (boss as MourningWood).rebirthCD;
+        bool isRebirthCD = rebirthCD > 0;
+        if (isRebirthCD) rebirthCD--; // 冷却回合递减
+
+        // 4. 核心变量：生命值百分比、本回合要执行的技能列表（最多2个，适配BossActionTimes）
+        float hpPercent = (float)boss.health / boss.maxHealth.ValueI();
+        List<Skill> skillToExecute = new List<Skill>();
+        // 随机获取单体伤害技能（荆棘枯根/焦木焚焰二选一）
+        Skill GetRandomSingleAtk() => UnityEngine.Random.value > 0.5f ? skillThorn : skillFire;
+
+        // 5. 严格按规则筛选本回合技能（核心逻辑）
+        if (hpPercent <= 0.5f && !isRebirthCD && skillRebirth != null && boss.magic >= skillRebirth.MagicExpend)
+        {
+            // 生命值≤50%+再生无冷却+魔力足够：先再生，再随机单体
+            skillToExecute.Add(skillRebirth);
+            skillToExecute.Add(GetRandomSingleAtk());
+            rebirthCD = 2; // 标记再生进入2回合冷却
+        }
+        else
+        {
+            // 再生冷却/魔力不足/生命值>50%：按回合数规则执行
+            if (roundNumber % 2 == 1 && skillBreath != null && boss.magic >= skillBreath.MagicExpend)
+            {
+                // 奇数回合+魔力足够：先枯萎吐息（群体），再随机单体
+                skillToExecute.Add(skillBreath);
+                skillToExecute.Add(GetRandomSingleAtk());
+            }
+            else
+            {
+                // 偶数回合/枯萎吐息魔力不足：随机先后执行两个单体伤害（荆棘+焚焰，顺序互斥）
+                var firstSingle = GetRandomSingleAtk();
+                var secondSingle = firstSingle == skillThorn ? skillFire : skillThorn;
+                skillToExecute.Add(firstSingle);
+                skillToExecute.Add(secondSingle);
+            }
+        }
+
+        // 6. 保存枯树再生冷却
+        (boss as MourningWood).rebirthCD = rebirthCD;
+
+        // 7. 执行筛选后的技能（最多2次，适配BossActionTimes，复用EnemyRandomAction移动逻辑）
+        for (int i = 0; i < skillToExecute.Count; i++)
+        {
+            Skill currentSkill = skillToExecute[i];
+            // 校验：技能非空、Boss存活、魔力足够、未执行满2次行动（防止多执行）
+            if (currentSkill == null || !boss.isAlive || boss.magic < currentSkill.MagicExpend || boss.BossActionTimes >= 2)
+            {
+                continue;
+            }
+
+            string actionTip = $"{boss.mName} 对{(currentSkill.skillType == SkillType.TeamAtk ? "玩家全队" : "玩家残血目标")}使用了【{currentSkill.skillName}】！";
+            TipsManager.Instance.ShowTips(actionTip);
+            Debug.Log($"{boss.mName} 执行技能：{currentSkill.skillName} | 剩余魔力：{boss.magic - currentSkill.MagicExpend} | 已行动次数：{boss.BossActionTimes}");
+
+            // 8. 按技能类型执行，复用原有MoveTo移动逻辑（与EnemyRandomAction完全一致）
+            switch (currentSkill.skillType)
+            {
+                case SkillType.SingleAtk: // 单体伤害：荆棘枯根/焦木焚焰，优先攻击玩家残血
+                    {
+                        List<Monster> playerAlive = GameData.playerTeam.GetMonsters(m => m.isAlive);
+                        if (playerAlive.Count == 0) break;
+                        // 选玩家方血量百分比最低的目标（与小怪AI区分，提升Boss压迫感）
+                        Monster target = playerAlive.OrderBy(m => (float)m.health / m.maxHealth.ValueI()).First();
+                        // 移动→释放技能→返回原位（复用原有移动方法）
+                        yield return MoveTo(monsterGameObject[boss], monsterPosition[target]);
+                        boss.UseSkill(currentSkill.skillTypeName, target);
+                        yield return MoveTo(monsterGameObject[boss], monsterPosition[boss]);
+                        break;
+                    }
+                case SkillType.TeamAtk: // 群体伤害：枯萎吐息，目标玩家全队
+                    {
+                        if (GameData.playerTeam.AllIsDead()) break;
+                        // 移动到指定位置→释放技能→返回原位
+                        yield return MoveTo(monsterGameObject[boss], new Vector2(0, -150f));
+                        boss.UseSkill(currentSkill.skillTypeName, GameData.playerTeam);
+                        yield return MoveTo(monsterGameObject[boss], monsterPosition[boss]);
+                        break;
+                    }
+                case SkillType.SingleBuff: // 单体增益：枯树再生，强制目标自身
+                    {
+                        // 原地释放
+                        yield return MoveTo(monsterGameObject[boss], monsterPosition[boss]);
+                        boss.UseSkill(currentSkill.skillTypeName, boss);
+                        break;
+                    }
+                default:
+                    // 异常技能类型，执行基础攻击
+                    yield return EnemyRandomAction(normalAttack);
+                    break;
+            }
+
+            // 技能执行后检查战斗结束，防止玩家被秒杀后Boss继续行动
+            if (CheckBattleEndCondition()) yield break;
+            // 技能间添加短间隔，提升战斗体验（与小怪AI保持一致）
+            if (i < skillToExecute.Count - 1)
+            {
+                yield return new WaitForSeconds(1f);
+            }
+        }
+
+        // 9. 兜底：若技能执行失败/魔力不足，Boss未行动满2次则执行基础攻击
+        if (boss.isAlive && boss.BossActionTimes < 2)
+        {
+            List<Monster> playerAlive = GameData.playerTeam.GetMonsters(m => m.isAlive);
+            if (playerAlive.Count > 0)
+            {
+                Monster target = playerAlive[UnityEngine.Random.Range(0, playerAlive.Count)];
+                yield return MoveTo(monsterGameObject[boss], monsterPosition[target]);
+                boss.UseSkill(Skills.NormalAttack, target);
+                yield return MoveTo(monsterGameObject[boss], monsterPosition[boss]);
+            }
+        }
+
+    }
+
 
     /// <summary>
     /// 检查战斗结束条件
@@ -674,29 +1050,46 @@ public class BattleSceneMain1 : MonoBehaviour
 
         if (playerAllDead)
         {
-            // TODO: 玩家失败逻辑（弹出失败UI、战斗结算、返回主界面等）
             TipsManager.Instance.ShowTips("-玩家队伍全灭！战斗失败-");
+            isGameOver = true;
+            GameOverView.SetActive(true);
             StopBattleCoroutine();
             return true;
         }
 
-        if (enemyAllDead && !isVictoryRewardGiven)
+        if ((enemyAllDead || Win_OnlyTest) && !isVictoryRewardGiven)
         {
             isVictoryRewardGiven = true;
-            // TODO: 玩家胜利逻辑（弹出胜利UI、结算经验/奖励、进入下一关等）
-            TipsManager.Instance.ShowTips($"-敌人队伍全灭！战斗胜利-\n全体经验+{GameData.CurrentFloor}!");
+            int baseCoin = GameData.gameMode switch
+            {
+                GameMode.Normal => 5,
+                GameMode.Hard => 6,
+                GameMode.NIGHTMARE => 7,
+                _ => 4
+            };
+            TipsManager.Instance.ShowTips($"-敌人队伍全灭！战斗胜利-\n全体经验+{GameData.CurrentFloor}!\n获得{baseCoin + GameData.CurrentFloor * 2}金币");
             GameData.playerTeam.BattleEnd();
             enemyTeam.BattleEnd();
             GameData.playerTeam.ExecuteForAllMonsters(m =>
             {
                 m.exp += (GameData.CurrentFloor);
-                //Debug.Log($"<color=red>{m.mName}增加了{GameData.CurrentFloor}点经验！</color>");
-            });
-            GameData.coin += 3 + GameData.CurrentFloor * 2;
-            levelUpView.Init(GameData.playerTeam.monsterList);
-            levelUpBook.SetActive(true);
-            TipsManger.localPosition = new Vector2(-420, 0);
-            HideAll();
+            }, false);
+
+
+            GameData.coin += baseCoin + GameData.CurrentFloor * 2;
+            if(GameData.nextLevelisBoos)
+            {
+                isGameOver = true;
+                VictoryView.SetActive(true);
+            }
+            else
+            {
+                levelUpView.Init(GameData.playerTeam.monsterList);
+                levelUpBook.SetActive(true);
+                TipsManger.localPosition = new Vector2(-420, 0);
+                HideAll();
+            }
+
             StopBattleCoroutine();
             return true;
         }
@@ -925,30 +1318,36 @@ public class BattleSceneMain1 : MonoBehaviour
 
     public IEnumerator ChooseEnemyTeamButtonOnClickIEnumerator()
     {
-
-        yield return MoveTo(monsterGameObject[viewMonster], new Vector2(0, -150f));
-        viewMonster.UseSkill(skillInfoPageControl.currentSkill.skillTypeName, enemyTeam);
-        yield return MoveTo(monsterGameObject[viewMonster], monsterPosition[viewMonster]);
-        if (CheckBattleEndCondition()) yield break;
-        // 重置战斗UI
-        state = BattleState.ChooseSkill;
-        skillInfoPageControl.currentSkill = null;
-        skillInfoPageControl.description.text = "";
-        skillInfoPageControl.somethingText.text = "";
-        skillInfoPageControl.describePage.SetActive(false);
-
-        comboValue.text = $"{GameData.playerTeam.combo}";
-        ChooseEnemyTeam.SetActive(false);
-        // 恢复简易信息按钮交互
-        foreach (GameObject obj in SimpleInfoButtonList)
+        if(!ChooseEnemyTeamLock)
         {
-            obj.GetComponent<Button>().interactable = true;
+            ChooseEnemyTeamLock = true;
+            if (skillInfoPageControl.currentSkill == null) yield break;
+            yield return MoveTo(monsterGameObject[viewMonster], new Vector2(0, -150f));
+            viewMonster.UseSkill(skillInfoPageControl.currentSkill.skillTypeName, enemyTeam);
+            yield return MoveTo(monsterGameObject[viewMonster], monsterPosition[viewMonster]);
+            if (CheckBattleEndCondition()) yield break;
+            // 重置战斗UI
+            state = BattleState.ChooseSkill;
+            skillInfoPageControl.currentSkill = null;
+            skillInfoPageControl.description.text = "";
+            skillInfoPageControl.somethingText.text = "";
+            skillInfoPageControl.describePage.SetActive(false);
+
+            comboValue.text = $"{GameData.playerTeam.combo}";
+            ChooseEnemyTeam.SetActive(false);
+            // 恢复简易信息按钮交互
+            foreach (GameObject obj in SimpleInfoButtonList)
+            {
+                obj.GetComponent<Button>().interactable = true;
+            }
+            ChooseEnemyTeamLock = false;
         }
+
     }
 
     public IEnumerator ChoosePlayerTeamButtonOnClickIEnumerator()
     {
-
+        if (skillInfoPageControl.currentSkill == null) yield break;
         yield return MoveTo(monsterGameObject[viewMonster], new Vector2(0, -150f));
         viewMonster.UseSkill(skillInfoPageControl.currentSkill.skillTypeName, GameData.playerTeam);
         yield return MoveTo(monsterGameObject[viewMonster], monsterPosition[viewMonster]);
@@ -1000,7 +1399,7 @@ public class BattleSceneMain1 : MonoBehaviour
         infoList[3].text = $"生命值/最大生命值: {viewMonster.health}/{viewMonster.maxHealth.ValueI()}";
         infoList[4].text = $"魔法值/最大魔法值: {viewMonster.magic}/{viewMonster.maxMagic.ValueI()}";
         infoList[5].text = $"魔力恢复: {viewMonster.reMagic.ValueI()}";
-        infoList[6].text = $"攻击力: {viewMonster.attack.ValueI()}";
+        infoList[6].text = $"攻击力/治愈力: {viewMonster.attack.ValueI()}/{viewMonster.cure.ValueI()}";
         infoList[7].text = $"防御力/伤害减免率: {viewMonster.defense.ValueI()} / {viewMonster.relief.Value() * 100}%";
         infoList[8].text = $"暴击率/暴击伤害: {viewMonster.critRate.Value() * 100}% / {viewMonster.critDamage.Value() * 100}%";
         infoList[9].text = $"幸运值: {viewMonster.luck.Value()}";
@@ -1028,6 +1427,25 @@ public class BattleSceneMain1 : MonoBehaviour
             };
         }));
 
+    }
+
+    public void WinButtonOnClick_OnlyTest()
+    {
+       Win_OnlyTest = true;
+    }
+
+    public void ReStartButtonOnClick()
+    {
+        SceneManager.LoadScene("StartScene");
+    }
+
+    public void ExitButtonOnClick()
+    {
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
     }
 
     public void OnDestroy()
@@ -1090,7 +1508,6 @@ public enum BattleState
 
 public enum BattlePageInUI
 {
-    //Info,//完整版可删除
     Skill,
     Relic,
     Buff,

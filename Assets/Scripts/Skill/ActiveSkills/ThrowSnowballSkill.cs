@@ -20,8 +20,6 @@ public class ThrowSnowballSkill : Skill, IActiveSkill<Monster>
         skillName = "投掷雪球";
         skillTypeName = Skills.ThrowSnowballSkill;
         factions.Add(Faction.Speacial);
-        factions.Add(Faction.Water);
-        factions.Add(Faction.Physical);
         typeToAI = BuffSkillTypeAI.Other;
     }
 

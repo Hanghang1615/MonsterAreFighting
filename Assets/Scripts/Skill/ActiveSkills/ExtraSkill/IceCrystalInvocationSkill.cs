@@ -5,7 +5,7 @@ using UnityEngine;
 public class IceCrystalInvocationSkill : Skill, IActiveSkill<Monster>
 {
     private int[] healCoef = { 3, 4, 5 };
-    private int baseHeal = 10;
+    private int baseHeal = 30;
 
     public override string description =>
         $"【单体增益/额外行动】为目标治疗敌方冻伤总层数×{healCoef[skillLevel - 1]}+{baseHeal}点生命值\n" +

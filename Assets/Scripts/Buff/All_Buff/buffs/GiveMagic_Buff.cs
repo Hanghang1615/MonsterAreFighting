@@ -5,8 +5,8 @@ using UnityEngine;
 public class GiveMagic_Buff : Buff
 {
     public override string description =>
-        "增加20%魔力恢复\n" +
-        "从第二级开始，每级增加10%魔力恢复";
+        "增加10点魔力恢复\n" +
+        "从第二级开始，每级增加5点魔力恢复";
 
     public GiveMagic_Buff(Monster onwer, int maxLevel = 1, int times = -1) : base(onwer, maxLevel, times)
     {
@@ -21,9 +21,9 @@ public class GiveMagic_Buff : Buff
 
         owner.reMagic.RemoveAdditive(this);
 
-        float addValue = level > 0 ? (0.1f * (level + 1)) : 0f;
+        float addValue = level > 0 ? (5 * (level + 1)) : 0f;
 
-        owner.reMagic.AddAdditive(this, AdditiveType.Multi, addValue);
+        owner.reMagic.AddAdditive(this, AdditiveType.PostAdd, addValue);
     }
 
     public override void RemoveEffect()

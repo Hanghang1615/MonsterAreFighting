@@ -84,7 +84,15 @@ public class Data
         {
             additives[key] = new Dictionary<AdditiveType, float>();
         }
-        additives[key][type] = value;
+        // 如果已有该类型加成，累加；否则直接赋值
+        if (additives[key].ContainsKey(type))
+        {
+            additives[key][type] += value; // 累加而非覆盖
+        }
+        else
+        {
+            additives[key][type] = value;
+        }
     }
 
     /// <summary>

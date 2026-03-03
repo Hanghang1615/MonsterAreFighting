@@ -9,11 +9,10 @@ public class FrostySnowflake : Relic
         "当敌方魔物的冻结debuff层数达到5层或以上时\n" +
         "取消其本回合行动并移除所有冻结debuff";
 
-    public FrostySnowflake() : base(price: 20, Rarity.Gold)
+    public FrostySnowflake() : base(price: 10, Rarity.Blue)
     {
         relicName = "冰霜雪花";
         relicTypeNmae = Relics.FrostySnowflake;
-        factions.Add(Faction.Water);
     }
 
     public void Execute(MonsterBattleStartEventArgs args)

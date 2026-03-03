@@ -21,6 +21,7 @@ public class LevelUpView : MonoBehaviour
 
     public Button LevelUpButton;
     public Button RefreshButton;
+    public TMP_Text RefreshTimeText;
 
     public Skill currentSkill = null;//当前选择的技能
     public bool watingChoose = false;//是否在等待选择技能
@@ -43,6 +44,7 @@ public class LevelUpView : MonoBehaviour
         {
             tipImages[i].SetActive(monsterList[i].currentExp > monsterList[i].level);
         }
+        RefreshTimeText.text = $"{GameData.RefreshSkillTimes}";
     }
 
     public void LevelUpButtonOnClick()
@@ -90,6 +92,7 @@ public class LevelUpView : MonoBehaviour
         }
 
         RefreshButton.interactable = GameData.RefreshSkillTimes > 0;//有刷新次数
+        RefreshTimeText.text = $"{GameData.RefreshSkillTimes}";
         watingChoose = true;
 
         LevelUpButton.interactable = currentMonster.currentExp > currentMonster.level;//经验足够升级
@@ -127,6 +130,7 @@ public class LevelUpView : MonoBehaviour
         }
 
         RefreshButton.interactable = GameData.RefreshSkillTimes > 0;
+        RefreshTimeText.text = $"{GameData.RefreshSkillTimes}";
         TipsManager.Instance.ShowTips("技能刷新成功");
     }
 

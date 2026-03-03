@@ -61,7 +61,7 @@ public enum Faction
     /// </summary>
     None,
     /// <summary>
-    /// 独特
+    /// 专属技能
     /// </summary>
     Speacial,
     /// <summary>
@@ -81,15 +81,15 @@ public enum Faction
     /// </summary>
     Frostbite,
     /// <summary>
-    /// 火系流派（着火）
+    /// 火系流派
     /// </summary>
     Fire,
     /// <summary>
-    /// 风系流派（带电）
+    /// 风系流派
     /// </summary>
     Wind,
     /// <summary>
-    /// 土系流派（中毒、荆棘缠绕）
+    /// 土系流派
     /// </summary>
     Dirt,
     /// <summary>
@@ -109,9 +109,17 @@ public enum Faction
     /// </summary>
     Shield,
     /// <summary>
-    /// 物理（流血）
+    /// 物理
     /// </summary>
     Physical,
+    /// <summary>
+    /// 流血
+    /// </summary>
+    Bleeding,
+    /// <summary>
+    /// 暴击
+    /// </summary>
+    Crit,
     /// <summary>
     /// 驱散（移除buff/debuff）
     /// </summary>
@@ -124,6 +132,31 @@ public enum Faction
     /// 回蓝
     /// </summary>
     ReMagic,
+    /// <summary>
+    /// 能量
+    /// </summary>
+    Energy,
+    /// <summary>
+    /// 燃烧
+    /// </summary>
+    Burn,
+    /// <summary>
+    /// 中毒
+    /// </summary>
+    Poison,
+    /// <summary>
+    /// 辅助(增加增益、移除减益等非伤害性的技能)
+    /// </summary>
+    Assist,
+    /// <summary>
+    /// 带电
+    /// </summary>
+    Electrified,
+    /// <summary>
+    /// 减益（一些非元素系的减益）
+    /// </summary>
+    Debuff,
+
     /*预计还有：
     物理流血流派、盾爆流派
     攻击强化流派（每个buff+10伤害，攻击完默认移除所有）
@@ -169,6 +202,7 @@ public enum BuffType
     Lucky,//幸运
     Quick,//敏捷
     GiveMagic,//魔力输送
+    LavaShield,//熔岩护盾
     //honour,//荣耀
     Old,//老化
     Energy,//能量
@@ -184,6 +218,21 @@ public enum Relics
     WaterFlowBadge,//流水徽章
     MagmaStone,//岩浆石
     FireGauntlet,//烈火手套
+    PowerRing,//力量戒指
+    LifeAmulet,//生命护符
+    RegenGarland,//再生花环
+    GhostIncenseBurner,//幽灵香炉
+    HealingOintment,//治疗药膏
+    HolyShield,//神圣盾牌
+    TimedBomb,//定时炸弹
+    GoldenStatue,//黄金雕像
+    UndeadTotem,//不死图腾
+    SafetyHelmet,//安全头盔
+    FakeWarrant,//伪通缉令
+    WarmTent,//温暖帐篷
+    LavaBadge,//熔岩徽章
+    HeroArmor,//英雄铠甲
+    CriticalRing,//暴击指环
 }
 
 public enum Skills
@@ -213,6 +262,25 @@ public enum Skills
     GrowingSnowballRollSkill,//滚雪球
     ColdGrowthSkill,//寒冷生长
     OvergrowthSkill,//过度生长
+    AxeSwingSkill,//野蛮挥砍*
+    ElementalAxeSkill,//元素飞斧
+    FatalCleaveSkill,//致命劈砍
+    SweepingAxeSkill,//横扫劈砍
+    BloodyWhirlSkill,//血旋斧
+    EndlessBleedSkill,//血流不止
+    BlazeBiteSkill,//烈焰撕咬*
+    BurningBloodClawSkill,//焚血爪击
+    BlazeHowlSkill,//火海狂吠
+    CombustStrikeSkill,//燃爆打击
+    ScorchAuraSkill,//炙热火环
+    FlameSurgeSkill,//火焰涌动
+    ThornWitheredRootSkill,//荆棘枯根-*-哀悼之木
+    ScorchedWoodBlazeSkill,//焦木焚焰-*-哀悼之木
+    WitheringBreathSkill,//枯萎吐息-*-哀悼之木
+    WitheredTreeRebirthSkill,//枯树再生-*-哀悼之木
+    MoltenCompressHealSkill,//压缩治疗*
+    LavaSurgeSkill,//熔岩涌动
+    LavaHealSkill,//熔火治愈
 
     IceCrystalMagic_Passive,//冰晶魔力*
     SlimeInfection_Passive,//粘液感染*
@@ -235,6 +303,15 @@ public enum Skills
     IceCoreDetonate_Passive,//冰核爆破
     AgeBurst_Passive,//年龄爆破
     ProtectGrowth_Passive,//保护成长
+    ThickSkull_Passive,//顽劣头骨*
+    HeroicSpirit_Passive,//英雄气概
+    Energized_Passive,//能量焕发
+    BlazeBloodInstinct_Passive,//炎血本能*
+    BurnSpread_Passive,//燃焰蔓延
+    BloodErodeStrengthen_Passive,//血蚀强化
+    InfernoRage_Passive,//炼狱狂怒
+    MagicThorn_Passive,//魔法荆棘-*-哀悼之木
+    BlazeIgniteExplode_Passive,//燃爆殉身*
 
 }
 
@@ -244,4 +321,16 @@ public enum MonsterType
     IceSlime,//冰冻史莱姆
     IceElemental,//冰雪精
     SnowMan,//雪人
+    GoblinAxeman,//哥布林斧兵
+    Hellhound,//地狱猎犬
+    LavaSlime,
+
+    MourningWood,//哀悼之木（Boss）
+}
+
+public enum GameMode
+{
+    Normal,//普通模式
+    Hard,//困难模式
+    NIGHTMARE,//噩梦模式
 }

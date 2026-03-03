@@ -23,7 +23,21 @@ public static class RelicFactory
             Relics.WaterFlowBadge => new WaterFlowBadge(),
             Relics.MagmaStone => new MagmaStone(),
             Relics.FireGauntlet => new FireGauntlet(),
-
+            Relics.PowerRing => new PowerRing(),
+            Relics.LifeAmulet => new LifeAmulet(),
+            Relics.RegenGarland => new RegenGarland(),
+            Relics.GhostIncenseBurner => new GhostIncenseBurner(),
+            Relics.HealingOintment => new HealingOintment(),
+            Relics.HolyShield => new HolyShield(),
+            Relics.TimedBomb => new TimedBomb(),
+            Relics.GoldenStatue => new GoldenStatue(),
+            Relics.UndeadTotem => new UndeadTotem(),
+            Relics.SafetyHelmet => new SafetyHelmet(),
+            Relics.FakeWarrant => new FakeWarrant(),
+            Relics.WarmTent => new WarmTent(),
+            Relics.LavaBadge => new LavaBadge(),
+            Relics.HeroArmor => new HeroArmor(),
+            Relics.CriticalRing => new CriticalRing(),
 
             _ => null
         };

@@ -21,6 +21,7 @@ public abstract class Relic: IItem
         this.price = price;
         this.rarity = rarity;
         isEquipped = false;
+        factions.Add(Faction.None);
     }
 
 

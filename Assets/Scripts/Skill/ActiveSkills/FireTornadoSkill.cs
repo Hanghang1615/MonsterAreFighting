@@ -11,6 +11,7 @@ public class FireTornadoSkill : Skill, IActiveSkill<Team>
 
     public override string description =>
         $"【群体伤害】将{total[skillLevel - 1]}点权重随机分配到敌方存活魔物身上\n" +
+        $"敌方剩余魔物为2时权重-3,为1时-5\n" +
         $"对每只魔物造成[权重×攻击力×{coef}]点[火系、魔法]伤害\n" +
         $"每层权重有{probability[skillLevel - 1]}%概率添加一层着火debuff\n" +
         $"当前等级：{skillLevel}|消耗魔力：{MagicExpend}";
@@ -20,11 +21,12 @@ public class FireTornadoSkill : Skill, IActiveSkill<Team>
          : base(owner, price: 11, Rarity.Blue, SkillType.TeamAtk, skillLevel)
     {
         this.owner = owner;
-        magicExpend = new int[] { 70, 70, 70 }; // 设置技能消耗魔力
+        magicExpend = new int[] { 65, 65, 65 }; // 设置技能消耗魔力
         skillName = "火龙卷";
         skillTypeName = Skills.FireTornadoSkill;
         factions.Add(Faction.Atk);
         factions.Add(Faction.Fire);
+        factions.Add(Faction.Burn);
     }
    
     /// <summary>
@@ -41,7 +43,10 @@ public class FireTornadoSkill : Skill, IActiveSkill<Team>
         if (cout == 0) return false;
         int[] AtkWeights = new int[cout];
         int[] BuffWeights = new int[cout];
-        for (int i = 0; i < total[skillLevel - 1]; i++) 
+        int times = total[skillLevel - 1];
+        if (cout == 2) times -= 3;
+        else if (cout == 1) times -= 5;
+        for (int i = 0; i < times; i++) 
         {
             int j = UnityEngine.Random.Range(0, cout);
             AtkWeights[j]++;
@@ -53,6 +58,7 @@ public class FireTornadoSkill : Skill, IActiveSkill<Team>
         
         for (int i = 0; i < cout; i++) 
         {
+            if (AtkWeights[i] == 0) continue;
             Damage damage = new(owner.attack.Value() * coef * AtkWeights[i], DamageType.Fire, DamageType.Magic);
             owner.Attack(monsterList[i], damage);
             monsterList[i].AddBuff(owner, BuffType.Fire, addLevel: BuffWeights[i]);

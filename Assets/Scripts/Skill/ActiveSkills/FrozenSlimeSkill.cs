@@ -6,8 +6,8 @@ using static UnityEngine.UI.GridLayoutGroup;
 public class FrozenSlimeSkill : Skill, IActiveSkill<Monster>
 {
     private float[] damageCoef = { 1f, 1.2f, 1.5f };
-    private int[] addBuffLevel = { 1, 2, 3 };
-    private float[] cureCoef = { 0.2f, 0.5f, 1f };
+    private int[] addBuffLevel = { 2, 3, 5 };
+    private float[] cureCoef = { 0.5f, 1f, 1.5f };
 
     public override string description =>
         $"【单体伤害】对目标造成1次攻击力×{damageCoef[skillLevel - 1]}的[水系]伤害\n" +

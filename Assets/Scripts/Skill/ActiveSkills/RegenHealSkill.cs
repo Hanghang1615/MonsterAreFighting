@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class RegenHealSkill : Skill,IActiveSkill<Monster>
 {
-    private float[] coef = { 0.8f, 1f, 1.2f };
+    private float[] coef = { 0.7f, 0.8f, 0.9f };
     private int CureCount = 2;
     public override string description =>
        $"【单体增益】对目标治疗{CureCount}次治愈力×{coef[skillLevel - 1]}点生命值\n" +
@@ -19,6 +19,7 @@ public class RegenHealSkill : Skill,IActiveSkill<Monster>
         skillTypeName = Skills.RegenHealSkill;
         factions.Add(Faction.Cure);
         factions.Add(Faction.Regeneration);
+        factions.Add(Faction.None);
         typeToAI = BuffSkillTypeAI.Cure;
     }
 

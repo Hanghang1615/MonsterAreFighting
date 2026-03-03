@@ -13,7 +13,6 @@ public class WaterFlowBadge : Relic
     {
         relicName = "流水徽章";
         relicTypeNmae = Relics.WaterFlowBadge;
-        factions.Add(Faction.Water);
     }
 
     protected override void SubscribeToOwnerEvents()

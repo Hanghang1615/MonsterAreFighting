@@ -17,7 +17,7 @@ public class DeepFreezeSkill : Skill, IActiveSkill<Monster>
     public DeepFreezeSkill(Monster owner, int skillLevel = 1)
         : base(owner, price: 8, Rarity.Blue, SkillType.SingleAtk, skillLevel)
     {
-        magicExpend = new int[] { 70, 70, 70 }; // 设置技能消耗魔力
+        magicExpend = new int[] { 65, 65, 65 }; // 设置技能消耗魔力
         skillName = "深度冻结";
         skillTypeName = Skills.DeepFreezeSkill;
         factions.Add(Faction.Atk);

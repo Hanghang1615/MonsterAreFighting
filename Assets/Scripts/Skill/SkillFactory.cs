@@ -61,6 +61,27 @@ public static class SkillFactory
             Skills.GrowingSnowballRollSkill => new GrowingSnowballRollSkill(owner, skillLevel),
             Skills.ColdGrowthSkill => new ColdGrowthSkill(owner, skillLevel),
             Skills.OvergrowthSkill => new OvergrowthSkill(owner, skillLevel),
+            Skills.AxeSwingSkill => new AxeSwingSkill(owner, skillLevel),
+            Skills.ElementalAxeSkill => new ElementalAxeSkill(owner, skillLevel),
+            Skills.FatalCleaveSkill => new FatalCleaveSkill(owner, skillLevel),
+            Skills.SweepingAxeSkill => new SweepingAxeSkill(owner, skillLevel),
+            Skills.BloodyWhirlSkill => new BloodyWhirlSkill(owner, skillLevel),
+            Skills.EndlessBleedSkill => new EndlessBleedSkill(owner, skillLevel),
+            Skills.BlazeBiteSkill => new BlazeBiteSkill(owner, skillLevel),
+            Skills.BurningBloodClawSkill => new BurningBloodClawSkill(owner, skillLevel),
+            Skills.BlazeHowlSkill => new BlazeHowlSkill(owner, skillLevel),
+            Skills.CombustStrikeSkill => new CombustStrikeSkill(owner, skillLevel),
+            Skills.ScorchAuraSkill => new ScorchAuraSkill(owner, skillLevel),
+            Skills.FlameSurgeSkill => new FlameSurgeSkill(owner, skillLevel),
+            Skills.ThornWitheredRootSkill => new ThornWitheredRootSkill(owner, skillLevel),
+            Skills.ScorchedWoodBlazeSkill => new ScorchedWoodBlazeSkill(owner, skillLevel),
+            Skills.WitheringBreathSkill => new WitheringBreathSkill(owner, skillLevel),
+            Skills.WitheredTreeRebirthSkill => new WitheredTreeRebirthSkill(owner, skillLevel),
+            Skills.MoltenCompressHealSkill => new MoltenCompressHealSkill(owner, skillLevel),
+            Skills.LavaSurgeSkill => new LavaSurgeSkill(owner, skillLevel),
+            Skills.LavaHealSkill => new LavaHealSkill(owner, skillLevel),
+
+
 
             // 被动技能
             Skills.IceCrystalMagic_Passive => new IceCrystalMagic_Passive(owner, skillLevel),
@@ -84,6 +105,15 @@ public static class SkillFactory
             Skills.IceCoreDetonate_Passive => new IceCoreDetonate_Passive(owner, skillLevel),
             Skills.AgeBurst_Passive => new AgeBurst_Passive(owner, skillLevel),
             Skills.ProtectGrowth_Passive => new ProtectGrowth_Passive(owner, skillLevel),
+            Skills.ThickSkull_Passive => new ThickSkull_Passive(owner, skillLevel),
+            Skills.HeroicSpirit_Passive => new HeroicSpirit_Passive(owner, skillLevel),
+            Skills.Energized_Passive => new Energized_Passive(owner, skillLevel),
+            Skills.BlazeBloodInstinct_Passive => new BlazeBloodInstinct_Passive(owner, skillLevel),
+            Skills.BurnSpread_Passive => new BurnSpread_Passive(owner, skillLevel),
+            Skills.BloodErodeStrengthen_Passive => new BloodErodeStrengthen_Passive(owner, skillLevel),
+            Skills.InfernoRage_Passive => new InfernoRage_Passive(owner, skillLevel),
+            Skills.MagicThorn_Passive => new MagicThorn_Passive(owner, skillLevel),
+            Skills.BlazeIgniteExplode_Passive => new BlazeIgniteExplode_Passive(owner, skillLevel),
 
             _ => null
         };
@@ -189,3 +219,4 @@ public static class SkillFactory
         return matchedSkillTypes;
     }
 }
+

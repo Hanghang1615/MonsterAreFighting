@@ -38,6 +38,7 @@ public class BuffManager
         deBuffs.Add(new Freezing_Debuff(owner));
         deBuffs.Add(new Frostbite_Debuff(owner));
         deBuffs.Add(new FrostBurn_Debuff(owner));
+        deBuffs.Add(new Bleeding_Debuff(owner));
 
         buffs.Add(new Strength_Buff(owner));
         buffs.Add(new Protect_Buff(owner));
@@ -48,6 +49,7 @@ public class BuffManager
         buffs.Add(new SuperCrue_Buff(owner));
         buffs.Add(new Energy_Buff(owner));
         buffs.Add(new GiveMagic_Buff(owner));
+        buffs.Add(new LavaShield_Buff(owner));
 
         buffs.Add(new Old_Buff(owner));
     }

@@ -15,11 +15,12 @@ public class SnowMan : Monster
         SetInfos(maxHP: 220, maxMG: 95, reMG: 45, atk: 50, def: 40, rlf: 0.2f, cur: 40);
 
         health = maxHealth.ValueI();
-        AddSkill(Skills.NormalAttack);
         AddSkill(Skills.ThrowSnowballSkill);
         AddSkill(Skills.SnowmanSpirit_Passive);
 
         GetSkills();
+
+        exp += 2;// 该魔物自带2点经验值
     }
 
     protected override void GetSkills()

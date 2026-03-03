@@ -42,6 +42,14 @@ public class MapNode : MonoBehaviour
         button.onClick.AddListener(() =>
         {
             LevelMapSceneMain.LevelIndex++;
+            if (LevelMapSceneMain.LevelIndex > 5)
+            {
+                GameData.CurrentFloor = 2;
+            }
+            else if (LevelMapSceneMain.LevelIndex > 10)
+            {
+                GameData.CurrentFloor = 3;
+            }
             LevelMapSceneMain.NextNodesYIndex.Clear();
             foreach (MapNode node in NextNodes)
             {
@@ -59,21 +67,28 @@ public class MapNode : MonoBehaviour
                     SceneManager.LoadScene("ChooseMonsterScene");
                     break;
                 case NodeType.Random:
+                    //根据GameData.randEventTimes的值调整随机事件的概率
+                    //概率计算：当randEventTimes为0时，触发随机事件的概率为100%；
+                    //每增加一次，概率降低20%，最多降低到0%（即randEventTimes达到5或以上时）
+                    //触发非随机事件后，randEventTimes重置为0
                     float randomVal = UnityEngine.Random.value;
-                    if (randomVal < 0.85f)
+                    if (randomVal < 1f - GameData.randEventTimes * 0.2f) 
                     {
+                        GameData.randEventTimes++;
                         SceneManager.LoadScene("SpecialEventScene");
                     }
                     else
                     {
+                        GameData.randEventTimes = 0;
                         int temp = UnityEngine.Random.Range(0, 3);
-                        if (temp == 0) SceneManager.LoadScene("BattleScene");
+                        if (temp == 0) SceneManager.LoadScene("BattleScene1");
                         else if (temp == 1) SceneManager.LoadScene("ShopScene");
                         else SceneManager.LoadScene("ChooseMonsterScene");
                     }
                     break;
                 case NodeType.Boss:
-                    Debug.Log("别急，还没做好呢");
+                    GameData.nextLevelisBoos = true;
+                    SceneManager.LoadScene("BattleScene1");
                     break;
                 default:
                     Debug.LogWarning("未知节点类型");

@@ -11,7 +11,6 @@ public class WandofFrosting : Relic
     {
         relicName = "结霜魔杖";
         relicTypeNmae = Relics.WandofFrosting;
-        factions.Add(Faction.Water);
     }
 
     protected override void SubscribeToOwnerEvents()

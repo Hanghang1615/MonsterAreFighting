@@ -26,7 +26,7 @@ public class IceCrystalMagic_Passive : Skill, IPassiveSkill
     private void OnOwnerRoundStart(MonsterRoundStartEventArgs args)
     {
         if (args.who != owner) return;
-        owner.AddShield(owner, shieldAdd[skillLevel - 1], false);
+        owner.AddShield(null, shieldAdd[skillLevel - 1], false);
     }
 
     public void OnBattleStart()

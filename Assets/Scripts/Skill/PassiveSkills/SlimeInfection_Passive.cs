@@ -4,7 +4,7 @@ using UnityEngine;
 public class SlimeInfection_Passive : Skill, IPassiveSkill
 {
     readonly int[] frostbiteMaxAdd = { 5, 10, 10 };
-    readonly int[] addFrostbiteLevel = { 1, 2, 3 };
+    readonly int[] addFrostbiteLevel = { 2, 3, 5 };
 
     public override string description =>
         "【被动】战斗开始时，使敌方魔物的冻伤Debuff最大等级+" + $"{frostbiteMaxAdd[skillLevel - 1]}\n" +

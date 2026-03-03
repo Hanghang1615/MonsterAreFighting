@@ -15,7 +15,6 @@ public class IceElemental : Monster
         SetInfos(maxHP: 180, maxMG: 90, reMG: 40, atk: 40, def: 70, rlf: 0.3f, cur: 30);
 
         health = maxHealth.ValueI();
-        AddSkill(Skills.NormalAttack);
         AddSkill(Skills.IcyStrikeSkill);
         AddSkill(Skills.IceCrystalMagic_Passive);
 

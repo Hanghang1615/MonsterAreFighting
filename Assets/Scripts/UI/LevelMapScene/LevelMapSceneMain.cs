@@ -1,8 +1,4 @@
-﻿using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
-using Unity.VisualScripting;
-using UnityEditor.Experimental.GraphView;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -34,7 +30,7 @@ public class LevelMapSceneMain : MonoBehaviour
     private float layerXSpacing;
 
 
-    private bool isMapInitialized = false;
+    public static bool isMapInitialized = false;
 
     private void Awake()
     {
@@ -79,6 +75,7 @@ public class LevelMapSceneMain : MonoBehaviour
             Lines = MapMain.transform.Find("Lines").gameObject;
             if (!isMapInitialized)
             {
+                ClearAllNodesAndLines();//
                 MapInit();
                 isMapInitialized = true;
             }
@@ -433,10 +430,13 @@ public class LevelMapSceneMain : MonoBehaviour
         {
             foreach (Transform child in MapMain.transform)
             {
-                Destroy(child.gameObject);
+                if(child.name == "Lines" != Lines)
+                {
+                    Destroy(child.gameObject);
+                }
             }
         }
-
+        
         // 新增：清空连线
         if (Lines != null)
         {
@@ -444,6 +444,15 @@ public class LevelMapSceneMain : MonoBehaviour
             {
                 Destroy(child.gameObject);
             }
+        }
+
+        foreach (Transform child in _persistentMapMain.transform)
+        {
+            Destroy(child.gameObject);
+        }
+        foreach (Transform child in _persistentLines.transform)
+        {
+            Destroy(child.gameObject);
         }
     }
 

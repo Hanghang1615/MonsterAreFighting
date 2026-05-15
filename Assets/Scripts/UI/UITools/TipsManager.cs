@@ -68,11 +68,11 @@ public class TipsManager : MonoBehaviour
     }
 
     /// <summary>
-    /// 淡入→停留→淡出的协程
+    /// 淡入、停留、淡出的协程
     /// </summary>
     private IEnumerator FadeInAndOutCoroutine(float stayDuration)
     {
-        // 1. 淡入效果：透明度从 0 → 1
+        //透明度从0到1
         float elapsedTime = 0f;
         while (elapsedTime < fadeInDuration)
         {
@@ -81,12 +81,12 @@ public class TipsManager : MonoBehaviour
             elapsedTime += Time.deltaTime;
             yield return null;
         }
-        SetTextAlpha(1f); // 确保淡入完全
+        SetTextAlpha(1f); //确保淡入完全
 
-        // 2. 停留指定时长
+        //停留指定时长
         yield return new WaitForSeconds(stayDuration);
 
-        // 3. 淡出效果：透明度从 1 → 0
+        //透明度从从1到0
         elapsedTime = 0f;
         while (elapsedTime < fadeOutDuration)
         {
@@ -95,8 +95,8 @@ public class TipsManager : MonoBehaviour
             elapsedTime += Time.deltaTime;
             yield return null;
         }
-        SetTextAlpha(0f); // 确保淡出完全
-        tipsText.gameObject.SetActive(false); // 隐藏提示框
+        SetTextAlpha(0f); //确保淡出完全
+        tipsText.gameObject.SetActive(false); //隐藏提示框
     }
 
     /// <summary>
@@ -111,12 +111,12 @@ public class TipsManager : MonoBehaviour
     }
 
     /// <summary>
-    /// 辅助方法：设置文字透明度（保留 RGB 颜色，只改 Alpha）
+    /// 辅助方法：设置文字透明度（保留RGB颜色，只改Alpha）
     /// </summary>
     private void SetTextAlpha(float alpha)
     {
         Color currentColor = tipsText.color;
-        currentColor.a = Mathf.Clamp01(alpha); // 确保 Alpha 在 0~1 范围内
+        currentColor.a = Mathf.Clamp01(alpha); //确保Alpha在0-1范围内
         tipsText.color = currentColor;
     }
 }

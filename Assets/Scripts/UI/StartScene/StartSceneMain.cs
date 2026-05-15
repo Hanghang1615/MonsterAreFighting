@@ -78,7 +78,7 @@ public class StartSceneMain : MonoBehaviour
         "敌人生命值+10%，生命值增幅加快\n" +
         "敌人技能增加\n" +
         "Boss增加100生命值，5点攻击力\n" +
-        "有30%几率敌方先行动";
+        "有10%几率敌方先行动";
     }
 
     public void NIGHTMAREButtonOnClick()
@@ -94,7 +94,7 @@ public class StartSceneMain : MonoBehaviour
         "敌人生命值+20%，生命值增幅加快\n" +
         "敌人技能增加更多\n" +
         "Boss增加200生命值，10点攻击力\n" +
-        "有50%几率敌方先行动";
+        "有30%几率敌方先行动";
     }
 
     public void OnlyTestModeOnClick()

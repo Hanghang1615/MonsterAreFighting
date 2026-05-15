@@ -29,9 +29,9 @@ public class PerpetualIceberg_Passive : Skill, IPassiveSkill
     {
         if (args.who != owner)
             return;
-
+        int level = args.who.buffManager.GetBuff(BuffType.Old).level;
         // 仅当老化等级叠加到3的倍数时触发效果
-        if (args.Oldlevel > 0 && args.Oldlevel % 3 == 0)
+        if (level > 0 && level % 3 == 0)
         {
             IceShield_Buff buff = owner.buffManager.GetBuff(BuffType.IceShield) as IceShield_Buff;
             if (buff.level < buff.maxLevel)

@@ -27,8 +27,8 @@ public class SnowmanSpirit_Passive : Skill, IPassiveSkill
     {
         if (args.who != owner)
             return;
-
-        if (args.Oldlevel > 0 && args.Oldlevel % 2 == 0)
+        int level = args.who.buffManager.GetBuff(BuffType.Old).level;
+        if (level > 0 && level % 2 == 0)
         {
             owner.AddBuff(null, BuffType.Energy, addLevel: energyAdd[skillLevel - 1], needPublish: false);
         }

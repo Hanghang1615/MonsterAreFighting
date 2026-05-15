@@ -30,7 +30,7 @@ public class MourningWood : Monster
     protected override void GetSkills()
     {
         base.GetSkills();// 获取基础技能
-        BatchExecutor.Execute(AllSkills.Add,
+        BatchExecutor.Execute(skill => AllSkills.Add(skill),
             Skills.ThornWitheredRootSkill,
             Skills.ScorchedWoodBlazeSkill,
             Skills.WitheringBreathSkill,

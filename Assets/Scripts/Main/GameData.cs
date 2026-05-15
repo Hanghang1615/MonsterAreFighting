@@ -37,6 +37,7 @@ public static class GameData
     public static void Init()
     {
         LevelMapSceneMain.LevelIndex = 0;
+        LevelMapSceneMain.isMapInitialized = false;
         nextLevelisBoos = false;
         randEventTimes = 0;
         CurrentFloor = 1;

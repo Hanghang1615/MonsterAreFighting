@@ -355,22 +355,6 @@ public class ChooseMonsterSceneMain : MonoBehaviour
             selfView.SetActive(false);
             LevelUpView levelUpView = LevelUpBook.GetComponent<LevelUpView>();
 
-            /*
-            #region 以下仅为测试内容
-            currentMonster.description = "测试\n冰冻\n辅助";
-            currentMonster.exp = 5;
-            BatchExecutor.Execute(currentMonster.AllSkills.Add,
-            Skills.CritHeal_Passive,
-            Skills.IceShieldSkill,
-            Skills.IceStormSkill,
-            Skills.LifeReverseSkill,
-            Skills.HealSurplus_Passive,
-            Skills.RegenHealSkill
-            );
-            GameData.RefreshSkillTimes = 5;
-            #endregion
-            */
-
             levelUpView.Init(GameData.playerTeam.monsterList);
             LevelUpBook.SetActive(true);
         }

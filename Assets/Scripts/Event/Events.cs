@@ -87,7 +87,7 @@ public class MonsterAddSheilEventArgs : EventArgs
 }
 
 /// <summary>
-/// 添加魔法事件
+/// 添加魔力事件
 /// </summary>
 public class MonsterAddMagicEventArgs : EventArgs
 {
@@ -97,7 +97,7 @@ public class MonsterAddMagicEventArgs : EventArgs
 }
 
 /// <summary>
-/// 魔法消耗事件
+/// 魔力消耗事件
 /// </summary>
 public class MonsterMagicExpendEventArgs : EventArgs
 {
@@ -154,5 +154,4 @@ public class MonsterUseSkillEventArgs : EventArgs
 public class MonsterOldEventArgs : EventArgs
 {
     public Monster who;
-    public int Oldlevel;//老化层数
 }

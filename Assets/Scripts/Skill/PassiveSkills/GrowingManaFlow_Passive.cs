@@ -27,9 +27,9 @@ public class GrowingManaFlow_Passive : Skill, IPassiveSkill
     {
         if (args.who != owner)
             return;
-
+        int level = args.who.buffManager.GetBuff(BuffType.Old).level;
         //每叠加3层老化时触发效果
-        if (args.Oldlevel > 0 && args.Oldlevel % 3 == 0)
+        if (level > 0 && level % 3 == 0)
         {
             owner.AddBuff(null, BuffType.GiveMagic, addLevel: 1, needPublish: false);
             owner.AddMagic(null, magicAdd[skillLevel - 1], needPublish: false);

@@ -102,6 +102,7 @@ public class LevelUpView : MonoBehaviour
     {
         GameData.RefreshSkillTimes--;
         currentSkill = null;
+        
         //获取当前已经显示的技能类型用于排除
         HashSet<Skills> currentShowedSkillTypes = new HashSet<Skills>();
         foreach (var item in skillItems)

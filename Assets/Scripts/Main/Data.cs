@@ -1,14 +1,13 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using static UnityEditor.LightingExplorerTableColumn;
 
 public class Data
 {
     public float baseValue;//基础数据
 
-    // 加成容器：Key=唯一标识（如遗物ID、Buff实例、技能ID），Value=该标识对应的所有加成（按类型分）
-    // 用Dictionary保证"一个标识对应一组加成"，移除时直接删Key即可
+    //加成容器：Key=唯一标识（如遗物ID、Buff实例、技能ID），Value=该标识对应的所有加成（按类型分）
+    //用Dictionary保证"一个标识对应一组加成"，移除时直接删Key即可
     //readonly 只读修饰符
     //给变量加了这个标识后，变量只能在 声明时 或 构造函数里 赋值，之后再也不能修改。
     public readonly Dictionary<object, Dictionary<AdditiveType, float>> additives = new();
@@ -103,7 +102,14 @@ public class Data
     public void AddExtMultiZones(object key, float value)
     {
         if (key == null) return;
-        extMultiZones[key] = value;
+        if(extMultiZones.ContainsKey(key))
+        {
+            extMultiZones[key] += value;
+        }
+        else
+        {
+            extMultiZones[key] = value;
+        }
     }
 
     /// <summary>

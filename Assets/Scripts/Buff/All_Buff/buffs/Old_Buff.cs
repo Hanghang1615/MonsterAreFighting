@@ -18,7 +18,7 @@ public class Old_Buff : Buff
 
     public override void AddEffect()
     {
-        MonsterOldEventArgs args = new MonsterOldEventArgs { who = owner, Oldlevel = level };
+        MonsterOldEventArgs args = new MonsterOldEventArgs { who = owner};
         //发布老化事件，触发所有老化相关的效果
         owner.eventAggregator.Publish<MonsterOldEventArgs>(ref args);
     }

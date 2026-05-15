@@ -89,26 +89,5 @@ public abstract class Relic: IItem
     /// </summary>
     protected abstract void UnsubscribeFromOwnerEvents();
 
-    /// <summary>
-    /// <para>遗物gameobject销毁时强制卸下（避免内存泄漏）</para>
-    /// <para>记得到时候把这个方法写进RelicComponent的OnDestroy里</para>
-    /// </summary>
-    protected virtual void OnDestroy()
-    {
-        if (isEquipped)
-        {
-            OnBattleEnd();
-        }
-    }
-
-    /// <summary>
-    /// 遗物装备成功事件
-    /// </summary>
-    //public event Action<Relic, Monster> OnRelicEquipped;
-
-    /// <summary>
-    /// 遗物卸下成功事件
-    /// </summary>
-    //public event Action<Relic, Monster> OnRelicUnequipped;
 }
 

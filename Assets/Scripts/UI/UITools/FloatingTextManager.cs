@@ -12,21 +12,19 @@ public class FloatingTextManager : MonoBehaviour
 
     void Awake()
     {
-        // 1. 单例逻辑保留，但增加Canvas容错
+        //单例
         if (Instance == null)
         {
             Instance = this;
-
-
         }
         else
         {
             Destroy(gameObject);
-            return; // 避免后续代码执行
+            return;
         }
     }
 
-    // 2. 修复GetFloatingText：增加已销毁对象校验
+    //增加已销毁对象校验
     private FloatingText GetFloatingText()
     {
         // 先检查预制体是否赋值（基础容错）
@@ -36,29 +34,28 @@ public class FloatingTextManager : MonoBehaviour
             return null;
         }
 
-        // 遍历对象池，过滤掉已销毁的对象
+        //遍历对象池，过滤掉已销毁的对象
         while (pool.Count > 0)
         {
             FloatingText ft = pool.Dequeue();
-            // 关键校验：对象是否存活（activeSelf不重要，关键是gameObject是否存在）
+            //对象是否存活（activeSelf不重要，关键是gameObject是否存在）
             if (ft != null && ft.gameObject != null)
             {
                 ft.gameObject.SetActive(true);
                 return ft;
             }
-            // 若对象已销毁，直接跳过（清理僵尸引用）
+            //若对象已销毁，直接跳过
         }
 
-        // 池里无可用对象，新建（强制设置父物体为Canvas）
+        //池里无可用对象，新建（强制设置父物体为Canvas）
         FloatingText newFt = Instantiate(floatingTextPrefab, canvasTransform);
         newFt.transform.SetParent(canvasTransform, false); // 重置缩放/旋转，避免位置异常
         return newFt;
     }
 
-    // 3. 修复RecycleFloatingText：增加空值校验，避免回收已销毁对象
     public void RecycleFloatingText(FloatingText ft)
     {
-        // 校验：对象/游戏物体是否存活，避免操作已销毁对象
+        //对象/游戏物体是否存活，避免操作已销毁对象
         if (ft == null || ft.gameObject == null)
         {
             return;
@@ -67,7 +64,7 @@ public class FloatingTextManager : MonoBehaviour
         pool.Enqueue(ft);
     }
 
-    // 4. 显示浮动数字：增加空值校验，避免空对象调用Init
+    //显示浮动数字
     public void ShowFloatingText(string content, Vector3 position, Color color)
     {
         FloatingText ft = GetFloatingText();
@@ -77,7 +74,7 @@ public class FloatingTextManager : MonoBehaviour
         }
     }
 
-    // 5. 新增：手动清空对象池（场景切换时调用）
+    //手动清空对象池
     public void ClearPool()
     {
         // 销毁池里所有对象，清空队列
@@ -91,7 +88,6 @@ public class FloatingTextManager : MonoBehaviour
         pool.Clear();
     }
 
-    // 6. 可选：监听场景卸载，自动清空池（无需手动调用）
     private void OnApplicationQuit()
     {
         ClearPool();

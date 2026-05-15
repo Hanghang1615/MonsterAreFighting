@@ -94,7 +94,7 @@ public partial class Monster : ITeamOrMonster
     /// <summary>
     /// 该魔物可以刷新的所有技能列表，存储类型为Skills枚举
     /// </summary>
-    public List<Skills> AllSkills = new();
+    public HashSet<Skills> AllSkills = new();
 
     public int maxRelicCount = 3; // 最大携带遗物数量
     public readonly List<Relic> RelicList = new(); // 遗物列表
@@ -433,7 +433,7 @@ public partial class Monster
         
         Debug.Log($" {cause.mName} 为 {mName} 恢复了 {hp} 点生命值!");
 
-        // ===== 新增：显示回血浮动数字 =====
+        //显示回血浮动数字
         if(monsterGO != null)
         {
             string healText = ((int)hp).ToString();
@@ -908,7 +908,7 @@ public partial class Monster
                 !skill.isPassive
                 && magic >= skill.MagicExpend // 改用对外可访问的MagicExpend字段
                 && !alreadyAction
-                && (skill.isExtraAction ? !alreadyExtraAction : true)// 新增：额外行动需未执行
+                && (skill.isExtraAction ? !alreadyExtraAction : true)//额外行动需未执行
                 && skill.skillTypeName != Skills.NormalAttack) 
             .ToList();
 
@@ -993,6 +993,13 @@ public partial class Monster
     /// <returns></returns>
     public List<Skills> GetRandomSkills(int n, HashSet<Skills> excludeSkills = null)
     {
+        /*string s = "";
+        foreach(var sk in AllSkills)
+        {
+            s += sk.ToString() + ",";
+        }
+        Debug.Log($"[{mName}]AllSkills: {s}");*/
+
         if (AllSkills == null || AllSkills.Count == 0)
         {
             return new List<Skills>();
@@ -1016,3 +1023,5 @@ public partial class Monster
         return randomSkills;
     }
 }
+
+

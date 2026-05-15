@@ -2,16 +2,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using TMPro;
-using Unity.VisualScripting;
-using UnityEditor.Experimental.GraphView;
-using UnityEditor.UIElements;
 using UnityEngine;
-using UnityEngine.PlayerLoop;
 using UnityEngine.SceneManagement;
-using UnityEngine.Timeline;
 using UnityEngine.UI;
-using static Unity.IO.LowLevel.Unsafe.AsyncReadManagerMetrics;
-using static UnityEngine.GraphicsBuffer;
 
 public class BattleSceneMain1 : MonoBehaviour
 {
@@ -32,7 +25,7 @@ public class BattleSceneMain1 : MonoBehaviour
     public RelicInfoPageControl relicInfoPageControl;
 
     private Coroutine battleCoroutine; // 战斗流程协程引用
-    private bool isVictoryRewardGiven = false;// 在BattleSceneMain1类中添加一个布尔变量，标记是否已发放胜利奖励
+    private bool isVictoryRewardGiven = false;//标记是否已发放胜利奖励
 
     public GameObject MonsterInfoPage;//属性页面
     public GameObject SkillInfoPage;//技能页面
@@ -72,13 +65,24 @@ public class BattleSceneMain1 : MonoBehaviour
 
     public GameObject GameOverView;//失败界面
     public GameObject VictoryView;//胜利界面
+    public GameObject RegenerationView;//回血界面
+    public TMP_Text reviveCountdownText;   // 倒计时文本
+    public TMP_Text revivePressCountText;  // 按空格次数文本
 
     public GameObject OnlyTestButtonGO;//作弊按钮
+    public GameObject OnlyTestButtonGO1;//跳过回合按钮
     bool isGameOver = false;//是否游戏结束
 
+
+    private bool _hasUsedReviveChance = false;//是否用过一次复活机会
+    private bool _isInReviveWindow = false;//是否处于5秒复活窗口
+    private Coroutine _reviveWindowCoroutine;//复活窗口协程
+    private float _reviveRemainingTime; //复活倒计时剩余时间
+    private int _revivePressCount = 0;  //空格按了多少次
     void Start()
     {
         OnlyTestButtonGO.SetActive(GameData.OnlyTestMode);
+        OnlyTestButtonGO1.SetActive(GameData.OnlyTestMode);
         foreach (var monster in GameData.playerTeam.monsterList)
         {
             monster.isPlayer = true;
@@ -88,14 +92,19 @@ public class BattleSceneMain1 : MonoBehaviour
         GenerateSimpleInfoUI();
         MonsterInfoPage.SetActive(false);
         HideAll();
-        //AddTests();
+        AddTests();
 
         battleCoroutine = StartCoroutine(BattleFlowCoroutine());
     }
 
     void Update()
     {
-        if(!isGameOver)
+        if (_isInReviveWindow && Input.GetKeyDown(KeyCode.Space))
+        {
+            ReviveTeam();
+        }
+
+        if (!isGameOver)
         {
             //仅玩家怪物且存活时可使用技能
             if (Input.GetKeyDown(KeyCode.F) && state == BattleState.ChooseSkill && currentPage == BattlePageInUI.Skill && viewMonster != null && viewMonster.isPlayer && viewMonster.isAlive)
@@ -149,7 +158,7 @@ public class BattleSceneMain1 : MonoBehaviour
     }
     private void AddTests()
     {
-        
+        //GameData.playerTeam.ExecuteForAllMonsters(m => m.Hurt(null, new(150, DamageType.None), false));
     }
     private void InitializeMonsters()
     {
@@ -161,8 +170,10 @@ public class BattleSceneMain1 : MonoBehaviour
         else
         {
             //Boss关卡：
-            EnemyMonsterList = new();
-            EnemyMonsterList.Add(MonsterFactory.CreateMonster(MonsterType.MourningWood));
+            EnemyMonsterList = new()
+            {
+                MonsterFactory.CreateMonster(MonsterType.MourningWood)
+            };
             enemyTeam = new Team(EnemyMonsterList.ToArray());
         }
 
@@ -421,7 +432,6 @@ public class BattleSceneMain1 : MonoBehaviour
     /// </summary>
     private IEnumerator BattleFlowCoroutine()
     {
-        //Time.timeScale = 1f;
         // 战斗开始初始化
         state = BattleState.ChooseSkill;
         GameData.playerTeam.BattleStart();
@@ -433,58 +443,58 @@ public class BattleSceneMain1 : MonoBehaviour
 
         bool playerFirst = GameData.gameMode switch
         {
-            GameMode.Normal => true,                                // 普通模式玩家先手
-            GameMode.Hard => UnityEngine.Random.value > 0.2,        // 困难模式80%玩家先手，20%敌人先手
-            GameMode.NIGHTMARE => UnityEngine.Random.value > 0.5,   // 噩梦模式50%玩家先手，50%敌人先手
+            GameMode.Normal => true,                                //普通模式玩家先手
+            GameMode.Hard => UnityEngine.Random.value > 0.1,        //困难模式90%玩家先手，10%敌人先手
+            GameMode.NIGHTMARE => UnityEngine.Random.value > 0.3,   //噩梦模式70%玩家先手，30%敌人先手
             _ => true
         };
 
-        if(GameData.nextLevelisBoos) playerFirst = true;            // Boss关卡强制玩家先手
-        playerFirst = true;
+        if(GameData.nextLevelisBoos) playerFirst = true;            //Boss关卡强制玩家先手
+        //playerFirst = true;
         if (playerFirst)
         {
-            // 回合循环
+            //回合循环
             while (true)
             {
-                // ========== 玩家回合 ==========
+                //玩家回合
                 state = BattleState.ChooseSkill;
                 TipsManager.Instance.ShowTips("-玩家回合开始-");
                 UseSkillButton.interactable = true;
                 GameData.playerTeam.RoundStart();
                 comboValue.text = $"{GameData.playerTeam.combo}";
-                if (CheckBattleEndCondition()) yield break; // 检查是否全灭
+                if (CheckBattleEndCondition()) yield break; //检查是否全灭
 
-                if (roundNumber >= 15)
+                if (roundNumber >= 10)
                 {
                     GameData.playerTeam.ExecuteForAllMonsters(m => m.attack.AddAdditive("RoundLimit", AdditiveType.Multi, 0.1f));
                 }
 
-                // 等待玩家所有魔物行动完毕（已攻击/死亡）
+                //等待玩家所有魔物行动完毕（已攻击/死亡）
                 yield return new WaitUntil(() =>
                     GameData.playerTeam.AllIsAlreadyAttacked() || CheckBattleEndCondition()
                 );
 
                 if (CheckBattleEndCondition()) yield break;
 
-                // 玩家回合结束
+                //玩家回合结束
                 TipsManager.Instance.ShowTips("-玩家回合结束-");
                 GameData.playerTeam.RoundEnd();
                 yield return new WaitForSeconds(2f);
 
-                // ========== 敌人回合 ==========
+                //敌人回合
                 state = BattleState.EnemyTurn;
                 TipsManager.Instance.ShowTips("-敌人回合开始-");
-                UseSkillButton.interactable = false; // 敌方回合禁用使用技能按钮
+                UseSkillButton.interactable = false; //敌方回合禁用使用技能按钮
                 enemyTeam.RoundStart();
 
                 if (CheckBattleEndCondition()) yield break;
 
-                if (roundNumber >= 15)
+                if (roundNumber >= 10)
                 {
                     enemyTeam.ExecuteForAllMonsters(m => m.attack.AddAdditive("RoundLimit", AdditiveType.Multi, 0.1f));
                 }
 
-                // 敌人AI行动
+                //敌人AI行动
                 if (!GameData.nextLevelisBoos)
                 {
                     int enemyNumber = enemyTeam.AliveMonsterCount;
@@ -501,14 +511,14 @@ public class BattleSceneMain1 : MonoBehaviour
                     yield return BossRandomAction();
                 }
 
-                // 等待敌人全部行动完毕
+                //等待敌人全部行动完毕
                 yield return new WaitUntil(() =>
                     enemyTeam.AllIsAlreadyAttacked() || CheckBattleEndCondition()
                 );
 
                 if (CheckBattleEndCondition()) yield break;
 
-                // 敌人回合结束
+                //敌人回合结束
                 TipsManager.Instance.ShowTips("-敌人回合结束-");
                 enemyTeam.RoundEnd();
 
@@ -520,23 +530,23 @@ public class BattleSceneMain1 : MonoBehaviour
         }
         else
         {
-            // 回合循环
+            //回合循环
             while (true)
             {
-                // ========== 敌人回合 ==========
+                //敌人回合
                 state = BattleState.EnemyTurn;
                 TipsManager.Instance.ShowTips("-敌人回合开始-");
-                UseSkillButton.interactable = false; // 敌方回合禁用使用技能按钮
+                UseSkillButton.interactable = false; //敌方回合禁用使用技能按钮
                 enemyTeam.RoundStart();
 
                 if (CheckBattleEndCondition()) yield break;
 
-                if (roundNumber >= 15)
+                if (roundNumber >= 10)
                 {
                     enemyTeam.ExecuteForAllMonsters(m => m.attack.AddAdditive("RoundLimit", AdditiveType.Multi, 0.1f));
                 }
 
-                // 敌人AI行动
+                //敌人AI行动
                 if (!GameData.nextLevelisBoos)
                 {
                     int enemyNumber = enemyTeam.AliveMonsterCount;
@@ -553,40 +563,40 @@ public class BattleSceneMain1 : MonoBehaviour
                     yield return BossRandomAction();
                 }
 
-                // 等待敌人全部行动完毕
+                //等待敌人全部行动完毕
                 yield return new WaitUntil(() =>
                     enemyTeam.AllIsAlreadyAttacked() || CheckBattleEndCondition()
                 );
 
                 if (CheckBattleEndCondition()) yield break;
 
-                // 敌人回合结束
+                //敌人回合结束
                 TipsManager.Instance.ShowTips("-敌人回合结束-");
                 enemyTeam.RoundEnd();
 
                 yield return new WaitForSeconds(0.8f);
 
-                // ========== 玩家回合 ==========
+                //玩家回合
                 state = BattleState.ChooseSkill;
                 TipsManager.Instance.ShowTips("-玩家回合开始-");
                 UseSkillButton.interactable = true;
                 GameData.playerTeam.RoundStart();
                 comboValue.text = $"{GameData.playerTeam.combo}";
-                if (CheckBattleEndCondition()) yield break; // 检查是否全灭
+                if (CheckBattleEndCondition()) yield break; //检查是否全灭
 
                 if (roundNumber >= 15)
                 {
                     GameData.playerTeam.ExecuteForAllMonsters(m => m.attack.AddAdditive("RoundLimit", AdditiveType.Multi, 0.1f));
                 }
 
-                // 等待玩家所有魔物行动完毕（已攻击/死亡）
+                //等待玩家所有魔物行动完毕（已攻击/死亡）
                 yield return new WaitUntil(() =>
                     GameData.playerTeam.AllIsAlreadyAttacked() || CheckBattleEndCondition()
                 );
 
                 if (CheckBattleEndCondition()) yield break;
 
-                // 玩家回合结束
+                //玩家回合结束
                 TipsManager.Instance.ShowTips("-玩家回合结束-");
                 GameData.playerTeam.RoundEnd();
 
@@ -656,7 +666,7 @@ public class BattleSceneMain1 : MonoBehaviour
     private IEnumerator EnemyRandomAction(Skill usableSkill = null)
     {
 
-        // 1. 获取敌方随机未行动的存活攻击者
+        //获取敌方随机未行动的存活攻击者
         Monster attacker = enemyTeam.GetRandomAliveUnattackedMonster();
         if (attacker == null)
         {
@@ -664,15 +674,15 @@ public class BattleSceneMain1 : MonoBehaviour
             yield break;
         }
 
-        // 2. 获取可用技能实例
+        //获取可用技能实例
         usableSkill ??= attacker.GetRandomUsableSkillInstance();
         bool actionSuccess = false;
         string actionTip = string.Empty;
 
-        // 3. 按技能类型适配AI释放逻辑
+        //按技能类型适配AI释放逻辑
         switch (usableSkill.skillType)
         {
-            case SkillType.SingleAtk: // 单体伤害：50%优先玩家残血，50%随机
+            case SkillType.SingleAtk: //单体伤害：
                 {
                     List<Monster> playerAliveMonsters = GameData.playerTeam.GetMonsters(m => m.isAlive);
                     if (playerAliveMonsters.Count == 0)
@@ -717,7 +727,7 @@ public class BattleSceneMain1 : MonoBehaviour
                     break;
                 }
 
-            case SkillType.TeamAtk: // 群体伤害：直接对玩家全队释放
+            case SkillType.TeamAtk: //群体伤害：直接对玩家全队释放
                 {
                     if (GameData.playerTeam.AllIsDead())
                     {
@@ -735,7 +745,7 @@ public class BattleSceneMain1 : MonoBehaviour
                     break;
                 }
 
-            case SkillType.SingleBuff: // 单体增益：按AI类型智能选择目标
+            case SkillType.SingleBuff: //单体增益：按AI类型智能选择目标
                 {
                     List<Monster> allyCandidates = enemyTeam.GetMonsters(m => m.isAlive && !m.alreadyAction);
                     if (allyCandidates.Count == 0)
@@ -744,14 +754,14 @@ public class BattleSceneMain1 : MonoBehaviour
                         yield break;
                     }
 
-                    // 按BuffSkillTypeAI执行不同逻辑
+                    //按BuffSkillTypeAI执行不同逻辑
                     bool needSwitchSkill = false;
                     Monster target = null;
                     switch (usableSkill.typeToAI)
                     {
-                        case BuffSkillTypeAI.Cure: // 治疗：非满血则选残血，全满血则切换技能
+                        case BuffSkillTypeAI.Cure: //治疗：非满血则选残血，全满血则切换技能
                             {
-                                // 检查是否有非满血队友
+                                //检查是否有非满血队友
                                 bool hasNotFullHealth = allyCandidates.Any(m => m.health < m.maxHealth.ValueI());
                                 if (!hasNotFullHealth)
                                 {
@@ -760,7 +770,7 @@ public class BattleSceneMain1 : MonoBehaviour
                                     break;
                                 }
 
-                                // 选择血量最低者
+                                //选择血量最低者
                                 target = allyCandidates
                                     .OrderBy(m => (float)m.health / m.maxHealth.ValueI())
                                     .First();
@@ -768,9 +778,9 @@ public class BattleSceneMain1 : MonoBehaviour
                                 break;
                             }
 
-                        case BuffSkillTypeAI.Shiled: // 加盾：选血量最低→护盾最低
+                        case BuffSkillTypeAI.Shiled: //加盾：选血量最低或护盾最低
                             {
-                                // 先按血量百分比排序，再按护盾值排序
+                                //先按血量百分比排序，再按护盾值排序
                                 target = allyCandidates
                                     .OrderBy(m => (float)m.health / m.maxHealth.ValueI())
                                     .ThenBy(m => m.shield)
@@ -779,19 +789,19 @@ public class BattleSceneMain1 : MonoBehaviour
                                 break;
                             }
 
-                        case BuffSkillTypeAI.Buff: // 普通增益：随机选择
+                        case BuffSkillTypeAI.Buff: //普通增益：随机选择
                             {
                                 target = allyCandidates[UnityEngine.Random.Range(0, allyCandidates.Count)];
                                 actionTip = $"{attacker.mName} 对 {target.mName} 使用了【{usableSkill.skillName}】！";
                                 break;
                             }
 
-                        case BuffSkillTypeAI.reMoveBuff: // 移除减益：选减益最多者，无则切换
+                        case BuffSkillTypeAI.reMoveBuff: //移除减益：选减益最多者，无则切换
                             {
-                                // 计算每个队友的减益数量
+                                //计算每个队友的减益数量
                                 var debuffCountDict = allyCandidates.ToDictionary(
                                     m => m,
-                                    m => m.buffManager.CountBuff(isPositive: false) // 减益数量（isPositive=false）
+                                    m => m.buffManager.CountBuff(isPositive: false) //减益数量（isPositive=false）
                                 );
                                 int maxDebuffCount = debuffCountDict.Values.Max();
 
@@ -802,7 +812,7 @@ public class BattleSceneMain1 : MonoBehaviour
                                     break;
                                 }
 
-                                // 选择减益最多的队友（多个则随机）
+                                //选择减益最多的队友（多个则随机）
                                 List<Monster> maxDebuffMonsters = debuffCountDict
                                     .Where(kv => kv.Value == maxDebuffCount)
                                     .Select(kv => kv.Key)
@@ -812,12 +822,12 @@ public class BattleSceneMain1 : MonoBehaviour
                                 break;
                             }
 
-                        case BuffSkillTypeAI.Magic: // 魔力维护：选魔力最低者
+                        case BuffSkillTypeAI.Magic: //魔力维护：选魔力最低者
                             {
-                                // 检查是否有魔力未满的队友
+                                //检查是否有魔力未满的队友
                                 bool hasNotFullMagic = allyCandidates.Any(m => m.magic < m.maxMagic.ValueI());
 
-                                // 选择魔力最低者（按魔力百分比排序）
+                                //选择魔力最低者（按魔力百分比排序）
                                 target = allyCandidates
                                     .OrderBy(m => (float)m.magic / m.maxMagic.ValueI())
                                     .First();
@@ -825,7 +835,7 @@ public class BattleSceneMain1 : MonoBehaviour
                                 break;
                             }
 
-                        default: // 其他类型：随机选择
+                        default: //其他类型：随机选择
                             {
                                 target = allyCandidates[UnityEngine.Random.Range(0, allyCandidates.Count)];
                                 actionTip = $"{attacker.mName} 对 {target.mName} 使用了【{usableSkill.skillName}】！";
@@ -833,14 +843,14 @@ public class BattleSceneMain1 : MonoBehaviour
                             }
                     }
 
-                    // 需切换技能时，重新执行一次基础攻击行动
+                    //需切换技能时，重新执行一次基础攻击行动
                     if (needSwitchSkill)
                     {
                         yield return EnemyRandomAction(attacker.SkillList.Find(s => s.skillTypeName == Skills.NormalAttack));
                         yield break;
                     }
 
-                    // 执行技能
+                    //执行技能
                     if (target != null)
                     {
 
@@ -853,7 +863,7 @@ public class BattleSceneMain1 : MonoBehaviour
                     break;
                 }
 
-            case SkillType.TeamBuff: // 群体增益：直接对敌方全队释放
+            case SkillType.TeamBuff: //群体增益：直接对敌方全队释放
                 {
                     if (enemyTeam.AllIsDead())
                     {
@@ -872,7 +882,7 @@ public class BattleSceneMain1 : MonoBehaviour
                 }
         }
 
-        // 仅显示玩家可见的使用提示（失败信息已通过Debug输出）
+        //敌人操作提示
         if (!string.IsNullOrEmpty(actionTip))
         {
             TipsManager.Instance.ShowTips(actionTip);
@@ -900,7 +910,7 @@ public class BattleSceneMain1 : MonoBehaviour
         如果都不满足就是随机先后使用荆棘枯根和焦木焚焰
         生命值大于50%时，偶数回合也是随机先后使用荆棘枯根和焦木焚焰
         */
-        // 1. 获取存活的哀悼之木Boss
+        //获取存活的哀悼之木Boss
         Monster boss = enemyTeam.GetRandomMonster(needAlive: true);
         if (boss == null || boss.monsterType != MonsterType.MourningWood || !boss.isAlive)
         {
@@ -908,14 +918,14 @@ public class BattleSceneMain1 : MonoBehaviour
             yield break;
         }
 
-        // 2. 定义哀悼之木专属技能枚举，获取技能实例（避免配置错误）
+        //定义哀悼之木专属技能枚举，获取技能实例（避免配置错误）
         var skillThorn = boss.SkillList.Find(s => s.skillTypeName == Skills.ThornWitheredRootSkill);
         var skillFire = boss.SkillList.Find(s => s.skillTypeName == Skills.ScorchedWoodBlazeSkill);
         var skillBreath = boss.SkillList.Find(s => s.skillTypeName == Skills.WitheringBreathSkill);
         var skillRebirth = boss.SkillList.Find(s => s.skillTypeName == Skills.WitheredTreeRebirthSkill);
         var normalAttack = boss.SkillList.Find(s => s.skillTypeName == Skills.NormalAttack);
 
-        // 核心单体技能校验，无则执行基础攻击兜底
+        //核心单体技能校验，无则执行基础攻击兜底
         if (skillThorn == null || skillFire == null || normalAttack == null)
         {
             Debug.LogError("哀悼之木未学会核心单体技能，执行基础攻击！");
@@ -923,37 +933,37 @@ public class BattleSceneMain1 : MonoBehaviour
             yield break;
         }
 
-        // 3. 枯树再生冷却跟踪
+        //枯树再生冷却跟踪
         int rebirthCD = (boss as MourningWood).rebirthCD;
         bool isRebirthCD = rebirthCD > 0;
-        if (isRebirthCD) rebirthCD--; // 冷却回合递减
+        if (isRebirthCD) rebirthCD--; //冷却回合递减
 
-        // 4. 核心变量：生命值百分比、本回合要执行的技能列表（最多2个，适配BossActionTimes）
+        //核心变量：生命值百分比、本回合要执行的技能列表（最多2个，适配BossActionTimes）
         float hpPercent = (float)boss.health / boss.maxHealth.ValueI();
         List<Skill> skillToExecute = new List<Skill>();
-        // 随机获取单体伤害技能（荆棘枯根/焦木焚焰二选一）
+        //随机获取单体伤害技能（荆棘枯根/焦木焚焰二选一）
         Skill GetRandomSingleAtk() => UnityEngine.Random.value > 0.5f ? skillThorn : skillFire;
 
-        // 5. 严格按规则筛选本回合技能（核心逻辑）
+        //严格按规则筛选本回合技能
         if (hpPercent <= 0.5f && !isRebirthCD && skillRebirth != null && boss.magic >= skillRebirth.MagicExpend)
         {
-            // 生命值≤50%+再生无冷却+魔力足够：先再生，再随机单体
+            //生命值≤50%+再生无冷却+魔力足够：先再生，再随机单体
             skillToExecute.Add(skillRebirth);
             skillToExecute.Add(GetRandomSingleAtk());
-            rebirthCD = 2; // 标记再生进入2回合冷却
+            rebirthCD = 2; //标记再生进入2回合冷却
         }
         else
         {
-            // 再生冷却/魔力不足/生命值>50%：按回合数规则执行
+            //再生冷却/魔力不足/生命值>50%：按回合数规则执行
             if (roundNumber % 2 == 1 && skillBreath != null && boss.magic >= skillBreath.MagicExpend)
             {
-                // 奇数回合+魔力足够：先枯萎吐息（群体），再随机单体
+                //奇数回合+魔力足够：先枯萎吐息（群体），再随机单体
                 skillToExecute.Add(skillBreath);
                 skillToExecute.Add(GetRandomSingleAtk());
             }
             else
             {
-                // 偶数回合/枯萎吐息魔力不足：随机先后执行两个单体伤害（荆棘+焚焰，顺序互斥）
+                //偶数回合/枯萎吐息魔力不足：随机先后执行两个单体伤害（荆棘+焚焰，顺序互斥）
                 var firstSingle = GetRandomSingleAtk();
                 var secondSingle = firstSingle == skillThorn ? skillFire : skillThorn;
                 skillToExecute.Add(firstSingle);
@@ -961,14 +971,14 @@ public class BattleSceneMain1 : MonoBehaviour
             }
         }
 
-        // 6. 保存枯树再生冷却
+        //保存枯树再生冷却
         (boss as MourningWood).rebirthCD = rebirthCD;
 
-        // 7. 执行筛选后的技能（最多2次，适配BossActionTimes，复用EnemyRandomAction移动逻辑）
+        //执行筛选后的技能（最多2次，适配BossActionTimes）
         for (int i = 0; i < skillToExecute.Count; i++)
         {
             Skill currentSkill = skillToExecute[i];
-            // 校验：技能非空、Boss存活、魔力足够、未执行满2次行动（防止多执行）
+            //校验技能非空、Boss存活、魔力足够、未执行满2次行动（防止多执行）
             if (currentSkill == null || !boss.isAlive || boss.magic < currentSkill.MagicExpend || boss.BossActionTimes >= 2)
             {
                 continue;
@@ -978,10 +988,10 @@ public class BattleSceneMain1 : MonoBehaviour
             TipsManager.Instance.ShowTips(actionTip);
             Debug.Log($"{boss.mName} 执行技能：{currentSkill.skillName} | 剩余魔力：{boss.magic - currentSkill.MagicExpend} | 已行动次数：{boss.BossActionTimes}");
 
-            // 8. 按技能类型执行，复用原有MoveTo移动逻辑（与EnemyRandomAction完全一致）
+            //按技能类型执行，复用原有MoveTo移动逻辑
             switch (currentSkill.skillType)
             {
-                case SkillType.SingleAtk: // 单体伤害：荆棘枯根/焦木焚焰，优先攻击玩家残血
+                case SkillType.SingleAtk: //单体伤害：荆棘枯根/焦木焚焰，优先攻击玩家残血
                     {
                         List<Monster> playerAlive = GameData.playerTeam.GetMonsters(m => m.isAlive);
                         if (playerAlive.Count == 0) break;
@@ -993,38 +1003,38 @@ public class BattleSceneMain1 : MonoBehaviour
                         yield return MoveTo(monsterGameObject[boss], monsterPosition[boss]);
                         break;
                     }
-                case SkillType.TeamAtk: // 群体伤害：枯萎吐息，目标玩家全队
+                case SkillType.TeamAtk: //群体伤害：枯萎吐息，目标玩家全队
                     {
                         if (GameData.playerTeam.AllIsDead()) break;
-                        // 移动到指定位置→释放技能→返回原位
+                        //移动到指定位置→释放技能→返回原位
                         yield return MoveTo(monsterGameObject[boss], new Vector2(0, -150f));
                         boss.UseSkill(currentSkill.skillTypeName, GameData.playerTeam);
                         yield return MoveTo(monsterGameObject[boss], monsterPosition[boss]);
                         break;
                     }
-                case SkillType.SingleBuff: // 单体增益：枯树再生，强制目标自身
+                case SkillType.SingleBuff: //单体增益：枯树再生，强制目标自身
                     {
-                        // 原地释放
+                        //原地释放
                         yield return MoveTo(monsterGameObject[boss], monsterPosition[boss]);
                         boss.UseSkill(currentSkill.skillTypeName, boss);
                         break;
                     }
                 default:
-                    // 异常技能类型，执行基础攻击
+                    //异常就执行基础攻击
                     yield return EnemyRandomAction(normalAttack);
                     break;
             }
 
-            // 技能执行后检查战斗结束，防止玩家被秒杀后Boss继续行动
+            //技能执行后检查战斗结束，防止玩家被秒杀后Boss继续行动
             if (CheckBattleEndCondition()) yield break;
-            // 技能间添加短间隔，提升战斗体验（与小怪AI保持一致）
+            //技能间添加短间隔，提升战斗体验
             if (i < skillToExecute.Count - 1)
             {
                 yield return new WaitForSeconds(1f);
             }
         }
 
-        // 9. 兜底：若技能执行失败/魔力不足，Boss未行动满2次则执行基础攻击
+        //兜底：若技能执行失败/魔力不足，Boss未行动满2次则执行基础攻击
         if (boss.isAlive && boss.BossActionTimes < 2)
         {
             List<Monster> playerAlive = GameData.playerTeam.GetMonsters(m => m.isAlive);
@@ -1050,6 +1060,16 @@ public class BattleSceneMain1 : MonoBehaviour
 
         if (playerAllDead)
         {
+            //第一次死亡触发5秒复活窗口
+            if (!_hasUsedReviveChance)
+            {
+                
+                StartReviveWindow(5f);
+                TipsManager.Instance.ShowTips("-全队濒死！5秒内按空格每次全队回复2点生命值！-");
+                return false; // 不判定失败
+            }
+
+            //用过复活机会才真正失败
             TipsManager.Instance.ShowTips("-玩家队伍全灭！战斗失败-");
             isGameOver = true;
             GameOverView.SetActive(true);
@@ -1467,24 +1487,24 @@ public class BattleSceneMain1 : MonoBehaviour
         Vector2 startLocalPos = targetObj.transform.localPosition;
         float elapsedTime = 0f;
 
-        // 3. 平滑移动逻辑（使用localPosition）
+        //平滑移动逻辑（localPosition）
         while (elapsedTime < duration)
         {
             elapsedTime += Time.deltaTime;
-            float t = Mathf.Clamp01(elapsedTime / duration); // 确保t在0~1之间，避免超界
-                                                             // 线性插值计算当前位置，赋值给localPosition
+            float t = Mathf.Clamp01(elapsedTime / duration); //确保t在0-1之间，避免超界
+                                                             //线性插值计算当前位置，赋值给localPosition
             targetObj.transform.localPosition = Vector2.Lerp(startLocalPos, targetLocalPos, t);
 
             //Debug.Log($"移动中：{targetObj.name} | 当前位置：{targetObj.transform.localPosition} | 进度：{t:F2}");
-            yield return null; // 等待一帧，保证平滑移动
+            yield return null; //等待一帧，保证平滑移动
         }
 
-        // 4. 强制修正最终位置（避免插值精度问题导致的偏移）
+        //强制修正最终位置（避免插值精度问题导致的偏移）
         targetObj.transform.localPosition = targetLocalPos;
     }
 
     /// <summary>
-    /// 外部调用：移动并阻塞主流程（需在协程中调用）
+    /// 外部调用：移动并阻塞主流程
     /// </summary>
     /// <param name="from">待移动的RectTransform</param>
     /// <param name="to">目标位置的RectTransform</param>
@@ -1493,6 +1513,97 @@ public class BattleSceneMain1 : MonoBehaviour
     public Coroutine MoveTo(GameObject from, Vector2 to, float duration = 0.3f)
     {
         return StartCoroutine(MoveGameObjectToLocalPos(from, to, duration));
+    }
+
+    #region 复活机制
+    private void StartReviveWindow(float duration)
+    {
+        _isInReviveWindow = true;
+        RegenerationView.SetActive(true);
+        state = BattleState.Failure;
+        UseSkillButton.interactable = false;
+        _revivePressCount = 0; // 重置按次数
+
+        UpdateReviveUI(); // 立刻刷新UI
+
+        if (_reviveWindowCoroutine != null)
+            StopCoroutine(_reviveWindowCoroutine);
+        _reviveWindowCoroutine = StartCoroutine(ReviveWindowTimer(duration));
+    }
+
+    private IEnumerator ReviveWindowTimer(float duration)
+    {
+        //yield return new WaitForSeconds(duration);
+
+        _reviveRemainingTime = duration;
+
+        while (_reviveRemainingTime > 0 && _isInReviveWindow)
+        {
+            yield return null;
+            _reviveRemainingTime -= Time.deltaTime;
+            UpdateReviveUI(); // 每帧更新倒计时
+        }
+
+        _hasUsedReviveChance = true;
+        _isInReviveWindow = false;
+        RegenerationView.SetActive(false);
+        //时间到仍全灭 
+        if (GameData.playerTeam.AllIsDead())
+        {
+            TipsManager.Instance.ShowTips("-复活时间结束！-");
+            isGameOver = true;
+            GameOverView.SetActive(true);
+            StopBattleCoroutine();
+        }
+        else
+        {
+            //救回来了，恢复战斗状态
+            _isInReviveWindow = false;
+            state = BattleState.ChooseSkill;
+            UseSkillButton.interactable = true;
+            TipsManager.Instance.ShowTips("-成功续命！-");
+        }
+    }
+
+    private void ReviveTeam()
+    {
+        Debug.Log("全队回血");
+        _revivePressCount++;
+        GameData.playerTeam.ExecuteForAllMonsters(m =>
+        {
+            if (!m.isAlive)
+            {
+                m.isAlive = true;
+                m.health = 2;
+            }
+            else
+            {
+                m.Heal(null, 2, false);
+            }
+        }, onlyAlive: false);
+
+        UpdateReviveUI();
+        ShowMonsterInfo();
+        CheckBattleEndCondition();
+    }
+    #endregion
+
+    public void SkipPlayerTurn()
+    {
+        GameData.playerTeam.ExecuteForAllMonsters(m => m.health = 1);
+        GameData.playerTeam.ExecuteForAllMonsters(m => m.alreadyAction = true);
+    }
+
+    /// <summary>
+    /// 刷新复活UI显示
+    /// </summary>
+    private void UpdateReviveUI()
+    {
+        if (reviveCountdownText != null)
+            reviveCountdownText.text = $"剩余时间：{_reviveRemainingTime:F1} 秒";
+
+        if (revivePressCountText != null)
+            revivePressCountText.text = $"已经恢复 {_revivePressCount * 2} 点血量！";
     }
 }
 

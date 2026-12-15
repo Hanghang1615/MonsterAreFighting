@@ -62,10 +62,3 @@
 | `Assets/Scripts/UI/` | 各场景 UI 控制脚本 |
 | `Assets/Scenes/` | `StartScene` / `ChooseMonsterScene` / `LevelMapScene` / `BattleScene1` / `ShopScene` / `SpecialEventScene` |
 
-## 如何运行
-
-1. 点击仓库页面 `Code → Download ZIP`，或 `git clone` 到本地。
-2. 使用 **Unity Hub** 安装并打开 **Unity 2021.3.34f1**，选择项目根目录。
-3. 打开 `Assets/Scenes/StartScene.unity`，点击 Play 即可开始游戏。
-
-> 说明：仓库未提交 `Library/`、`Temp/` 等 Unity 缓存目录，首次打开需要等待 Unity 重新导入资源。

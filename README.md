@@ -48,10 +48,6 @@
 
 - 战斗信息面板、技能 / 遗物 / Buff 详情页、图鉴页、地图节点、升级选择界面、飘字（FloatingText）等。
 
-## 界面预览
-
-![UI Preview](Assets/Resources/01_TravelBook/Preview/Preview_UI_TravelBook_Inventory.png)
-
 ## 代码导览
 
 | 路径 | 说明 |
